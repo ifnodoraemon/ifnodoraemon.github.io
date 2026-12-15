@@ -530,6 +530,8 @@ When operating multi-node `verl` colocated training jobs on Kubernetes + KubeRay
    - **Root Cause**: `RayPPOTrainer` requests `STRICT_PACK` placement groups across all $8 \times 8 = 64$ GPUs before initializing distributed process groups; under Kubernetes' default pod-by-pod scheduler, two competing 64-GPU jobs can each claim 32 GPUs and deadlock forever.
    - **Fix**: Attach Volcano `PodGroup` or Kueue `All-or-Nothing` admission policies to KubeRay `RayCluster` manifests, enforcing atomic Gang Scheduling as detailed in [Hacking the Kubernetes Scheduler: Custom Plugins via Scheduling Framework, Volcano DRF Math, and Descheduler Dynamic Rebalancing](/en/articles/k8s-scheduling-framework-custom-plugin-gang-scheduling/).
 
+When scaling post-training and RL clusters to thousands of GPUs where hardware failures strike every few hours, see the next chapter—[Hyperscale LLM Training Fault Tolerance: Async Checkpointing, NCCL Flight Recorder, and SDC Defense](/en/articles/fault-tolerant-llm-training-async-checkpoint-nccl-sdc/)—for two-stage async in-memory checkpointing, black-box hang forensics, and Silent Data Corruption mitigation.
+
 ---
 
 ## Frequently Asked Questions (FAQ)

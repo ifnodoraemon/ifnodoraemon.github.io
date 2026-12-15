@@ -6,7 +6,7 @@ tag: 异构算力
 tagClass: tag-cyan
 category: 推理系统
 series: llm-inference
-seriesOrder: 20
+seriesOrder: 22
 description: "剖析达芬奇 Cube/Vector 架构与平头哥真武 PPU 810E 硬件差异，实战落地 MindIE 与 vllm-ascend 部署、msModelSlim W8A8 精度对齐、HCCL 调优及 K8s+GPUStack 混部。"
 featured: true
 featuredStats:

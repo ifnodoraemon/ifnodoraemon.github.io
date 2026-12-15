@@ -5,8 +5,48 @@
   <link>https://blog.llmgo.top/</link>
   <description>本站是大模型推理架构与系统工程笔记（更新至 2026.11）：覆盖 vLLM/SGLang/DeepInfer 推理、DeepSeek MLA、分布式 RL (verl)、Firecracker 沙箱、InfiniBand/NVL72 网络与前沿模型选型。</description>
   <language>zh-CN</language>
-  <pubDate>Wed, 18 Nov 2026 07:18:19 GMT</pubDate>
+  <pubDate>Tue, 15 Dec 2026 10:18:13 GMT</pubDate>
   <atom:link href="https://blog.llmgo.top/feed.xml" rel="self" type="application/rss+xml" />
+  <item>
+    <title>分层 KV Cache 池化与分布式卸载架构：从 LMCache、Mooncake Store 到 GPUDirect Storage</title>
+    <link>https://blog.llmgo.top/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/</link>
+    <guid>https://blog.llmgo.top/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/</guid>
+    <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+    <dc:creator>ifnodoraemon</dc:creator>
+    <category>KV 缓存池化</category>
+    <description>从重算与传输交叉点数学推导切入，深度拆解 vLLM KVConnector V1 逐层异步流水线、LMCache 分块哈希、Mooncake RDMA 全局内存池与 cuFile GPUDirect Storage 零拷贝架构。</description>
+    <enclosure url="https://blog.llmgo.top/og/zh/tiered-kv-cache-offloading-lmcache-mooncake-gds.png" length="150000" type="image/png" />
+  </item>
+  <item>
+    <title>CLI 编程智能体与本地受治理 Agent OS 架构：Plan/Execute 状态机、原子编辑与 Bubblewrap 沙箱</title>
+    <link>https://blog.llmgo.top/articles/cli-coding-agent-governed-agent-os-architecture/</link>
+    <guid>https://blog.llmgo.top/articles/cli-coding-agent-governed-agent-os-architecture/</guid>
+    <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
+    <dc:creator>ifnodoraemon</dc:creator>
+    <category>Coding Agent 架构</category>
+    <description>从 Claude Code、Doraemon Code 与 Navi 的底层工程切入，深度拆解读写分离 Plan/Execute 状态机、乐观锁与 AST 校验原子编辑引擎、Linux Bubblewrap 零特权沙箱、Git Worktree 并发隔离及前缀缓存友好的上下文压缩。</description>
+    <enclosure url="https://blog.llmgo.top/og/zh/cli-coding-agent-governed-agent-os-architecture.png" length="150000" type="image/png" />
+  </item>
+  <item>
+    <title>万卡训练集群高可用容错与自愈实战：异步内存 Checkpoint、NCCL Flight Recorder 与静默数据损坏排障</title>
+    <link>https://blog.llmgo.top/articles/fault-tolerant-llm-training-async-checkpoint-nccl-sdc/</link>
+    <guid>https://blog.llmgo.top/articles/fault-tolerant-llm-training-async-checkpoint-nccl-sdc/</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <dc:creator>ifnodoraemon</dc:creator>
+    <category>集群容错</category>
+    <description>基于 Young-Daly 最优快照方程量化万卡 MTBF，深入拆解 PyTorch DCP 两阶段异步内存 Checkpoint、NCCL Flight Recorder 黑匣子死锁定位、Xid 硬件故障分类与 SDC 静默数据损坏防御。</description>
+    <enclosure url="https://blog.llmgo.top/og/zh/fault-tolerant-llm-training-async-checkpoint-nccl-sdc.png" length="150000" type="image/png" />
+  </item>
+  <item>
+    <title>结构化输出与约束解码内核剖析：从 Outlines 状态机、XGrammar 下推自动机到投机采样协同</title>
+    <link>https://blog.llmgo.top/articles/structured-output-constrained-decoding-xgrammar-fsm/</link>
+    <guid>https://blog.llmgo.top/articles/structured-output-constrained-decoding-xgrammar-fsm/</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <dc:creator>ifnodoraemon</dc:creator>
+    <category>约束解码</category>
+    <description>深入 BPE 子词词表与字节级语法的对齐难题，拆解 Outlines 正则 FSM 状态爆炸、XGrammar 下推自动机自适应掩码缓存、CPU-GPU 异步重叠及 EAGLE-3/MTP 投机解码协同。</description>
+    <enclosure url="https://blog.llmgo.top/og/zh/structured-output-constrained-decoding-xgrammar-fsm.png" length="150000" type="image/png" />
+  </item>
   <item>
     <title>AI Agent 安全沙箱终极架构：从容器逃逸防御、Firecracker 微虚拟机毫秒级快照恢复到零信任环境隔离</title>
     <link>https://blog.llmgo.top/articles/agent-sandbox-firecracker-microvm-snapshot-isolation/</link>

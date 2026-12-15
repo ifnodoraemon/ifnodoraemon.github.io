@@ -187,6 +187,8 @@ graph TD
 * **单请求或低并发（Concurrency $\le 16$）**：GPU 的 Tensor Core 严重空闲，此时开启投机采样，利用空闲算力并行推测验证，端到端延迟（ITL，Inter-Token Latency）立竿见影缩减 60%~75%；
 * **超高并发批处理（Concurrency $\ge 128$）**：当请求队列已经把 GPU 的 Tensor Core 喂得非常饱满（算术强度已经进入 Compute-bound 区间）时，推测验证阶段增加的额外前向计算会反噬正常请求的调度，此时**系统整体吞吐量可能反而下跌 10%~15%**。
 
+此外，在 Tool Calling 与 JSON Schema 强约束场景下，如何让 EAGLE-3/MTP 草稿验证与下推自动机掩码协同并支持 $O(1)$ 状态回滚，可继续深入下一章 [结构化输出与约束解码内核剖析：从 Outlines 状态机、XGrammar 下推自动机到投机采样协同](/articles/structured-output-constrained-decoding-xgrammar-fsm/)。
+
 ---
 
 ## 常见问题 (FAQ)

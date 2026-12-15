@@ -6,7 +6,7 @@ tag: LLM Evaluation
 tagClass: tag-amber
 category: Evaluation & Trends
 series: llm-post-training
-seriesOrder: 8
+seriesOrder: 9
 description: Cease the obsession with writing more code; shift focus to deep evaluation thinking. We deconstruct LLM-as-a-Judge biases, the mathematics behind metrics, and reshaping CI/CD defenses for probabilistic systems.
 updated: 2026-10-20
 ---

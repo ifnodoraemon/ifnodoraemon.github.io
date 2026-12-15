@@ -6,7 +6,7 @@ tag: Tech Trends
 tagClass: tag-amber
 category: Evaluation & Trends
 series: llm-post-training
-seriesOrder: 11
+seriesOrder: 12
 description: From Thinking reasoning modes to Agentic applications, a deep dive into the top 11 trends in AI foundation models for 2026.
 ---
 

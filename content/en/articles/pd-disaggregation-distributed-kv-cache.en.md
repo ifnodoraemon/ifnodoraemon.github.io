@@ -6,7 +6,7 @@ tag: Inference Systems
 tagClass: tag-purple
 category: Inference Systems
 series: llm-inference
-seriesOrder: 14
+seriesOrder: 15
 description: "Why prefill and decode belong on separate pools, how RDMA moves KV cache between those nodes, and how a cluster schedules the pooled cache across the cluster."
 extraTags:
   - Disaggregated Serving
@@ -316,6 +316,8 @@ flowchart LR
 1. **Physical Soundness**: It honors the immutable divergence of the Roofline model by separating Compute-bound and Memory-bound regimes into isolated hardware tiers;
 2. **Fabric Modernization**: It elevates GPUDirect RDMA from an HPC nicety into standard inference infrastructure;
 3. **Algorithmic Synergy**: It achieves peak cost efficiency when coupled with latent-compressed attention mechanisms like DeepSeek MLA.
+
+Once multi-turn agentic contexts outgrow single-node HBM capacity, P/D disaggregation naturally extends into a four-tier memory pool spanning GPU HBM, pinned host DRAM, local NVMe GPUDirect Storage (`cuFile`), and cluster-wide RDMA—explored in depth in the next chapter, [Tiered KV Cache Pooling & Offloading: LMCache, Mooncake Store, and GPUDirect Storage](/en/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/).
 
 With the foundations of P/D disaggregation established, we are ready to examine the codebase architectures of the leading open-source engines. In **Chapter 09**, we will explore: **Production Engine Source Code Teardown: vLLM v1 vs. SGLang vs. TensorRT-LLM vs. llama.cpp**, comparing their scheduler internals, runtime execution loops, and C++ kernels.
 

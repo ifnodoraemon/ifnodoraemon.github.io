@@ -12,21 +12,25 @@
 ## 核心专栏体系 / Topic Series & Clusters
 
 ### 中文专栏 (Chinese Series)
-- [《大模型推理系统全栈：从算子内核、压缩加速到超节点部署》](https://blog.llmgo.top/articles/nvidia-gpu-package-architecture/): 以第一性原理贯通现代大模型推理全栈：从 GPU 驱动栈、Roofline 物理边界、PagedAttention 与连续批处理，深入 CUDA/Triton 融合算子、FlashAttention/FlashInfer、MLA 与 KDA/CSA 百万上下文缓存，再到 FP8/INT4 量化、EAGLE-3 投机解码、MoE 专家并行、P/D 分离、四大引擎源码与 DeepInfer 超节点生产落地。 (21 篇文章，开篇：[nvidia-gpu-package-architecture](https://blog.llmgo.top/articles/nvidia-gpu-package-architecture/))
-- [《大模型分布式训练、强化学习对齐与评估工程手册》](https://blog.llmgo.top/articles/prompt-engineering-guide/): 打通从基础对齐到百卡强化学习的模型工程闭环：涵盖提示词与多模态基线、企业级 RAG、SFT/LoRA 微调数学、ZeRO/FSDP2/TP/PP/CP 4D 分布式训练第一性原理、GRPO 算法推导、基于 verl 的训推混部与异步 Rollout，以及严谨的 Eval 门禁与 2026.11 海内外前沿模型选型。 (12 篇文章，开篇：[prompt-engineering-guide](https://blog.llmgo.top/articles/prompt-engineering-guide/))
-- [《AI Agent 生产级架构师手册》](https://blog.llmgo.top/articles/build-ai-agent/): 按架构师五阶路径系统掌握生产级 AI Agent：从 Loop 控制面演进、有限状态机与 MCTS 自修正，到 Context RAM 管理与分层记忆，再到 MCP/Skills 协议、Firecracker 微虚机毫秒级快照沙箱、间接提示注入与 CaMeL 污点安全防御、自研多智能体并发框架及 Environment Scaling 评估治理。 (19 篇文章，开篇：[build-ai-agent](https://blog.llmgo.top/articles/build-ai-agent/))
+- [《大模型推理系统全栈：从算子内核、压缩加速到超节点部署》](https://blog.llmgo.top/articles/nvidia-gpu-package-architecture/): 以第一性原理贯通现代大模型推理全栈：从 GPU 驱动栈、Roofline 物理边界、PagedAttention 与连续批处理，深入 CUDA/Triton 融合算子、FlashAttention/FlashInfer、MLA 与 KDA/CSA 百万上下文缓存，再到 FP8/INT4 量化、EAGLE-3 投机解码、XGrammar 约束解码内核、MoE 专家并行、P/D 分离、LMCache/Mooncake 分层 KV 池化卸载、四大引擎源码与 DeepInfer 超节点生产落地。 (23 篇文章，开篇：[nvidia-gpu-package-architecture](https://blog.llmgo.top/articles/nvidia-gpu-package-architecture/))
+- [《大模型分布式训练、强化学习对齐与评估工程手册》](https://blog.llmgo.top/articles/prompt-engineering-guide/): 打通从基础对齐到万卡容错强化学习的模型工程闭环：涵盖提示词与多模态基线、企业级 RAG、SFT/LoRA 微调数学、ZeRO/FSDP2/TP/PP/CP 4D 分布式训练第一性原理、GRPO 算法推导、基于 verl 的训推混部与异步 Rollout、异步内存 Checkpoint 与 NCCL Flight Recorder/SDC 集群自愈，以及严谨的 Eval 门禁与前沿模型选型。 (13 篇文章，开篇：[prompt-engineering-guide](https://blog.llmgo.top/articles/prompt-engineering-guide/))
+- [《AI Agent 生产级架构师手册》](https://blog.llmgo.top/articles/build-ai-agent/): 按架构师五阶路径系统掌握生产级 AI Agent：从 Loop 控制面演进、有限状态机与 MCTS 自修正，到 Context RAM 管理与分层记忆，再到 MCP/Skills 协议、Firecracker 微虚机毫秒级快照沙箱、间接提示注入与 CaMeL 污点安全防御、自研多智能体并发框架、CLI Coding Agent 与 Bubblewrap 本地受治理 Agent OS，最终落地 Environment Scaling 评估治理。 (20 篇文章，开篇：[build-ai-agent](https://blog.llmgo.top/articles/build-ai-agent/))
 - [《从 Docker 到 Kubernetes：云原生容器与 AI 智算编排指南》](https://blog.llmgo.top/articles/docker-internals-namespace-cgroups-overlayfs/): 从底层内核直达云原生 AI 智算编排：剖析 Linux Namespace/cgroups v2、veth 网桥、SwarmKit Raft 与 K8s 控制面原理；深入 gRPC 平滑切流与本地 NVMe Fencing；进阶定制 Scheduling Framework Gang 插件、NRI/Kata 运行时与聚合 APIServer；最终会师 GPU Operator、LeaderWorkerSet 多机编排与 KV 缓存感知推理网关。 (14 篇文章，开篇：[docker-internals-namespace-cgroups-overlayfs](https://blog.llmgo.top/articles/docker-internals-namespace-cgroups-overlayfs/))
 - [《深入浅出计算机网络：从以太网原理到万卡 InfiniBand 与超节点实战》](https://blog.llmgo.top/articles/network-fundamentals-bits-cables-hubs-switches-mac-arp/): 零基础直通万卡智算与机柜级超节点：从电光信号、交换机 MAC/ARP、IP/CIDR 二进制推导、VLAN/NAT，到 DNS/Socket、TCP 状态机与 BBR/QUIC、Linux 内核 NAPI/XDP、数据中心 Leaf-Spine EVPN-VXLAN，最终登顶 RoCEv2 无损网络、纯血 InfiniBand 胖树/SHARP/NCCL 与 GB200 NVL72 铜缆/全光超节点集合通信。 (13 篇文章，开篇：[network-fundamentals-bits-cables-hubs-switches-mac-arp](https://blog.llmgo.top/articles/network-fundamentals-bits-cables-hubs-switches-mac-arp/))
 
 ### 英文专栏 (English Series)
-- [Full-Stack LLM Inference Systems: Kernels, Compression, and Supernode Serving](https://blog.llmgo.top/en/articles/nvidia-gpu-package-architecture/): First-principles mastery of full-stack LLM inference: GPU driver stacks, Roofline bounds, PagedAttention, continuous batching, CUDA/Triton fused kernels, FlashAttention/FlashInfer, MLA & KDA/CSA caches, FP8/INT4 quantization, EAGLE-3 speculative decoding, MoE EP, P/D disaggregation, and multi-node production serving. (21 articles, opening chapter: [nvidia-gpu-package-architecture](https://blog.llmgo.top/en/articles/nvidia-gpu-package-architecture/))
-- [Distributed LLM Training, RL Post-Training, and Evaluation Engineering](https://blog.llmgo.top/en/articles/prompt-engineering-guide/): End-to-end model engineering from SFT to multi-node RL: prompting & multimodal baselines, enterprise RAG, LoRA/QLoRA fine-tuning, 4D distributed training (ZeRO/FSDP2, TP/SP, 1F1B/DualPipe, Context Parallelism), GRPO math, verl rollout-training colocation, rigorous Evals, and Nov 2026 frontier benchmarks. (12 articles, opening chapter: [prompt-engineering-guide](https://blog.llmgo.top/en/articles/prompt-engineering-guide/))
-- [The Production AI Agent Architect Handbook](https://blog.llmgo.top/en/articles/build-ai-agent/): Progressive 5-stage handbook for production AI Agents: deterministic FSM control loops & MCTS reflection, Context Engineering & hierarchical memory, MCP/Skills protocols, sub-15ms Firecracker MicroVM sandboxes, indirect prompt-injection & CaMeL taint security, custom concurrent frameworks, and Environment Scaling. (19 articles, opening chapter: [build-ai-agent](https://blog.llmgo.top/en/articles/build-ai-agent/))
+- [Full-Stack LLM Inference Systems: Kernels, Compression, and Supernode Serving](https://blog.llmgo.top/en/articles/nvidia-gpu-package-architecture/): First-principles mastery of full-stack LLM inference: GPU driver stacks, Roofline bounds, PagedAttention, continuous batching, CUDA/Triton fused kernels, FlashAttention/FlashInfer, MLA & KDA/CSA caches, FP8/INT4 quantization, EAGLE-3 speculative decoding, XGrammar constrained decoding, MoE EP, P/D disaggregation, LMCache/Mooncake tiered KV offloading, and multi-node production serving. (23 articles, opening chapter: [nvidia-gpu-package-architecture](https://blog.llmgo.top/en/articles/nvidia-gpu-package-architecture/))
+- [Distributed LLM Training, RL Post-Training, and Evaluation Engineering](https://blog.llmgo.top/en/articles/prompt-engineering-guide/): End-to-end model engineering from SFT to hyperscale fault-tolerant RL: prompting & multimodal baselines, enterprise RAG, LoRA/QLoRA fine-tuning, 4D distributed training (ZeRO/FSDP2, TP/SP, 1F1B/DualPipe, Context Parallelism), GRPO math, verl rollout-training colocation, async in-memory checkpointing & NCCL Flight Recorder / SDC fault tolerance, rigorous Evals, and frontier benchmarks. (13 articles, opening chapter: [prompt-engineering-guide](https://blog.llmgo.top/en/articles/prompt-engineering-guide/))
+- [The Production AI Agent Architect Handbook](https://blog.llmgo.top/en/articles/build-ai-agent/): Progressive 5-stage handbook for production AI Agents: deterministic FSM control loops & MCTS reflection, Context Engineering & hierarchical memory, MCP/Skills protocols, sub-15ms Firecracker MicroVM sandboxes, indirect prompt-injection & CaMeL taint security, custom concurrent frameworks, CLI Coding Agents & Bubblewrap local governed Agent OS, and Environment Scaling. (20 articles, opening chapter: [build-ai-agent](https://blog.llmgo.top/en/articles/build-ai-agent/))
 - [From Docker to Kubernetes: Cloud-Native & AI Inference Orchestration Handbook](https://blog.llmgo.top/en/articles/docker-internals-namespace-cgroups-overlayfs/): From Linux namespaces, cgroups v2, and K8s control-plane reconciliation to zero-downtime gRPC drains, local NVMe fencing, custom Gang Scheduling plugins, NRI/Kata runtimes, Aggregated APIServers, GPU Operator MIG, multi-node LeaderWorkerSet (LWS), and KV-cache-aware Inference Gateways. (14 articles, opening chapter: [docker-internals-namespace-cgroups-overlayfs](https://blog.llmgo.top/en/articles/docker-internals-namespace-cgroups-overlayfs/))
 - [Computer Networking Masterclass: Ethernet Principles to InfiniBand & NVL72 SuperPoDs](https://blog.llmgo.top/en/articles/network-fundamentals-bits-cables-hubs-switches-mac-arp/): Ground-zero to hyperscale AI fabrics: physical layer & MAC/ARP, bitwise IP/CIDR, VLAN/NAT, DNS/Sockets, TCP & BBR/QUIC, Linux NAPI/sk_buff/XDP, Leaf-Spine EVPN-VXLAN, lossless RoCEv2, InfiniBand NDR/XDR Fat-Trees & SHARP, and rack-scale GB200 NVL72 / optical SuperPoD NCCL collectives. (13 articles, opening chapter: [network-fundamentals-bits-cables-hubs-switches-mac-arp](https://blog.llmgo.top/en/articles/network-fundamentals-bits-cables-hubs-switches-mac-arp/))
 
-## 中文文章索引 / Chinese Technical Articles (79 篇)
+## 中文文章索引 / Chinese Technical Articles (83 篇)
 
+- [分层 KV Cache 池化与分布式卸载架构：从 LMCache、Mooncake Store 到 GPUDirect Storage](https://blog.llmgo.top/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/): 从重算与传输交叉点数学推导切入，深度拆解 vLLM KVConnector V1 逐层异步流水线、LMCache 分块哈希、Mooncake RDMA 全局内存池与 cuFile GPUDirect Storage 零拷贝架构。
+- [CLI 编程智能体与本地受治理 Agent OS 架构：Plan/Execute 状态机、原子编辑与 Bubblewrap 沙箱](https://blog.llmgo.top/articles/cli-coding-agent-governed-agent-os-architecture/): 从 Claude Code、Doraemon Code 与 Navi 的底层工程切入，深度拆解读写分离 Plan/Execute 状态机、乐观锁与 AST 校验原子编辑引擎、Linux Bubblewrap 零特权沙箱、Git Worktree 并发隔离及前缀缓存友好的上下文压缩。
+- [万卡训练集群高可用容错与自愈实战：异步内存 Checkpoint、NCCL Flight Recorder 与静默数据损坏排障](https://blog.llmgo.top/articles/fault-tolerant-llm-training-async-checkpoint-nccl-sdc/): 基于 Young-Daly 最优快照方程量化万卡 MTBF，深入拆解 PyTorch DCP 两阶段异步内存 Checkpoint、NCCL Flight Recorder 黑匣子死锁定位、Xid 硬件故障分类与 SDC 静默数据损坏防御。
+- [结构化输出与约束解码内核剖析：从 Outlines 状态机、XGrammar 下推自动机到投机采样协同](https://blog.llmgo.top/articles/structured-output-constrained-decoding-xgrammar-fsm/): 深入 BPE 子词词表与字节级语法的对齐难题，拆解 Outlines 正则 FSM 状态爆炸、XGrammar 下推自动机自适应掩码缓存、CPU-GPU 异步重叠及 EAGLE-3/MTP 投机解码协同。
 - [AI Agent 安全沙箱终极架构：从容器逃逸防御、Firecracker 微虚拟机毫秒级快照恢复到零信任环境隔离](https://blog.llmgo.top/articles/agent-sandbox-firecracker-microvm-snapshot-isolation/): 深入剖析面向 Coding Agent 与强化学习 Rollout 的 Firecracker MicroVM 安全沙箱架构：横评 gVisor 与硬件虚拟化，详解 Snapshot 与 userfaultfd 毫秒级恢复及状态分叉，并落地 virtio-vsock 零密钥凭证代填网关。
 - [AI Agent 安全攻防：间接提示注入、MCP 投毒防御与最小权限架构](https://blog.llmgo.top/articles/agent-security-prompt-injection-mcp-permission-governance/): 拆解智能体致命三角与间接提示注入、MCP 工具投毒与 Rug-Pull 攻击链，落地双模型隔离、CaMeL 污点追踪与最小权限策略引擎。
 - [分布式训练第一性原理：ZeRO/FSDP2、TP、PP 与 Context Parallelism](https://blog.llmgo.top/articles/distributed-llm-training-4d-parallelism-zero-fsdp2-pp-cp/): 从混合精度显存账本出发，推导 ZeRO-1/2/3 与 PyTorch FSDP2 DTensor、TP/SP、1F1B/DualPipe 流水线气泡及 ZigZag 环状注意力通信数学与配置。
@@ -107,8 +111,12 @@
 - [多模态大模型入门指南](https://blog.llmgo.top/articles/multimodal-guide/): 探索 GPT-5.4、Gemini 3.1 Pro 等多模态模型的图文理解能力，附带图像分析、视频理解等实际应用案例。
 - [大模型微调全流程指南：底层工作原理、高价值落地用例与生产实战](https://blog.llmgo.top/articles/fine-tuning-guide/): 深入剖析大模型微调底层工作原理（交叉熵损失与 LoRA 机制），全景盘点 5 大企业级高 ROI 微调业务场景，对比 Full Fine-Tuning、LoRA 与 QLoRA，提供从数据清洗到 vLLM 部署的完整规范。
 
-## 英文文章索引 / English Technical Articles (79 Articles)
+## 英文文章索引 / English Technical Articles (83 Articles)
 
+- [Tiered KV Cache Pooling & Offloading: LMCache, Mooncake Store, and GPUDirect Storage](https://blog.llmgo.top/en/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/): First-principles engineering guide to 4-tier KV cache offloading (HBM, Host DRAM, cuFile GPUDirect Storage, RDMA), dissecting vLLM KVConnector V1 layer pipelining, LMCache chunk hashing, and Mooncake Store.
+- [CLI Coding Agents & Local Governed Agent OS: Plan/Execute FSMs, Atomic Patching, and Bubblewrap Sandboxes](https://blog.llmgo.top/en/articles/cli-coding-agent-governed-agent-os-architecture/): Systems teardown of production CLI coding agents and local-first governed Agent OS runtimes: read-only Plan/Execute state machines, optimistic-locked AST file patching, Linux Bubblewrap (bwrap) sandboxes, Git worktree concurrency, and cache-aligned compaction.
+- [Hyperscale LLM Training Fault Tolerance: Async Checkpointing, NCCL Flight Recorder, and SDC Defense](https://blog.llmgo.top/en/articles/fault-tolerant-llm-training-async-checkpoint-nccl-sdc/): First-principles reliability engineering for multi-thousand-GPU training: Young-Daly MTBF math, PyTorch DCP two-stage async in-memory checkpointing, NCCL Flight Recorder deadlock forensics, Xid faults, and Silent Data Corruption.
+- [Structured Outputs & Constrained Decoding: Outlines FSM, XGrammar PDA, and Speculative Synergy](https://blog.llmgo.top/en/articles/structured-output-constrained-decoding-xgrammar-fsm/): Deep dive into BPE-to-grammar boundary alignment, Outlines regex DFA compilation bounds, XGrammar pushdown automata with adaptive token mask caching, CPU-GPU overlap, and EAGLE-3/MTP speculative decoding.
 - [Architecting AI Agent Security Sandboxes: Container Escape Defense, Sub-15ms Firecracker MicroVM Snapshots, and Zero-Trust Isolation](https://blog.llmgo.top/en/articles/agent-sandbox-firecracker-microvm-snapshot-isolation/): Architecting zero-trust Firecracker MicroVM sandboxes for Coding Agents and RL rollouts: benchmarking gVisor vs KVM isolation, sub-15ms snapshot forking via userfaultfd and CoW block storage, plus secretless virtio-vsock egress proxies.
 - [AI Agent Security: Indirect Prompt Injection, MCP Poisoning & Least Privilege](https://blog.llmgo.top/en/articles/agent-security-prompt-injection-mcp-permission-governance/): Dissecting the Lethal Trifecta, indirect prompt injection, and MCP tool poisoning/rug-pull attacks, with runnable CaMeL taint-tracking and capability-scoped defenses.
 - [Distributed LLM Training: ZeRO/FSDP2, TP, Pipeline & Context Parallelism](https://blog.llmgo.top/en/articles/distributed-llm-training-4d-parallelism-zero-fsdp2-pp-cp/): First-principles guide to 4D LLM training: mixed-precision 16Ψ memory math, ZeRO-1/2/3 vs PyTorch FSDP2 DTensor, TP/SP, 1F1B/DualPipe bubbles, and ZigZag Context Parallelism.
@@ -201,6 +209,50 @@
 
 ## 中文文章深度 FAQ 与要点汇总
 
+### [分层 KV Cache 池化与分布式卸载架构：从 LMCache、Mooncake Store 到 GPUDirect Storage](https://blog.llmgo.top/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/)
+- 发布日期: 2026-12-15 | 标签: KV 缓存池化 | 预计阅读: 预计阅读 29 分钟 | 字数: 约 7229 字
+- 概述: 从重算与传输交叉点数学推导切入，深度拆解 vLLM KVConnector V1 逐层异步流水线、LMCache 分块哈希、Mooncake RDMA 全局内存池与 cuFile GPUDirect Storage 零拷贝架构。
+- 核心 FAQ 解答:
+  * Q: Q1: 分层 KV 池化与 P/D 分离（Prefill/Decode Disaggregation）是替代还是互补关系？
+    A: 两者严格正交且高度互补。P/D 分离消除的是同一时刻 Prefill 与 Decode 在单卡上的算力/延迟争抢；分层 KV 池化解决的是跨分钟至跨小时多轮上下文无法常驻 HBM 的时间留存问题。在 vLLM V1（MultiConnector）与 Mooncake 生产架构中，Prefill 节点先从四级缓存池逐层异步回捞历史前缀，仅对增量后缀做极短 Prefill，再经 RDMA 推送至 Decode 节点并异步持久化回全局池。...
+  * Q: Q2: 卸载时对 KV Cache 做 FP8 或 INT4 量化，会破坏长上下文检索（NIAH）与推理精度吗？
+    A: 采用按 Tile/组缩放的 FP8（E4M3）KV 缓存 在主流 GQA 与 DeepSeek-V3 MLA 上的 128K NIAH 与代码推理掉点通常 < 0.3%，却能使四级容量翻倍、RDMA 传输耗时减半（DeepSeek-V3 从 156 ms 降至 78 ms），是 400Gb/s 集群的最佳默认配置。但粗粒度 INT4/INT2（尤其未对 RoPE 敏感的 Key 通道单独保护时）在多跳推理中易引发幻觉，仅建议在极窄 WAN 带宽下审慎启用。...
+  * Q: Q3: 为什么不能直接用 Linux `mmap` 或 CUDA 统一虚拟内存（UVM / `cudaMallocManaged`）代替 LMCache 与 `cuFile`？
+    A: CUDA UVM 的被动缺页中断（4–64 KiB 粒度）会在核函数执行中途令整个 SM 停顿数百微秒，彻底摧毁 FlashAttention 流水线且无法提前一层预取；mmap 强走 Linux Page Cache，不仅无法触发 cuFile PCIe BAR1 P2P 直通，还会浪费双倍 DDR5 带宽；此外操作系统通用淘汰算法不理解 Transformer 前缀因果链，误换出中间一页即令整个后续前缀逻辑作废。...
+
+### [CLI 编程智能体与本地受治理 Agent OS 架构：Plan/Execute 状态机、原子编辑与 Bubblewrap 沙箱](https://blog.llmgo.top/articles/cli-coding-agent-governed-agent-os-architecture/)
+- 发布日期: 2026-12-14 | 标签: Coding Agent 架构 | 预计阅读: 预计阅读 29 分钟 | 字数: 约 7078 字
+- 概述: 从 Claude Code、Doraemon Code 与 Navi 的底层工程切入，深度拆解读写分离 Plan/Execute 状态机、乐观锁与 AST 校验原子编辑引擎、Linux Bubblewrap 零特权沙箱、Git Worktree 并发隔离及前缀缓存友好的上下文压缩。
+- 核心 FAQ 解答:
+  * Q: Q1: 团队何时选本地 `Bubblewrap (bwrap)`，何时必须上云端 `Firecracker MicroVM`？`bwrap` 能防御 Linux 内核零日逃逸吗？
+    A: bwrap 不能防御宿主机 Linux 内核 Ring 0 零日提权漏洞。 它与标准容器同样共享宿主机内核，定位非常明确：在单用户本地开发机上，以 < 5 ms、零守护进程的极低代价，拦截 Agent 越界删改工作区外文件、阻断间接提示注入读取 ~/.ssh / ~/.aws / .env 与环境变量密钥，并默认封锁外联网络。一旦进入云端多租户平台、不可信第三方 PR 执行或大规模强化学习 Rollout，攻击者可蓄意投放内核漏洞利用载荷，此时必须采用[Firecracker MicroVM 硬件虚拟化沙箱](/articles/agent-sandbox-firecracker-microv...
+  * Q: Q2: 双水位离散压缩（`85% -> 30%`）为什么远胜滑动窗口？如何防止压缩后出现“上下文失忆”？
+    A: 滑动窗口触顶后每轮弹出最早消息，导致后续十几万 Token 的起始位置持续平移，使 RadixAttention/PagedAttention 每轮遭遇一次 100% 对话 KV 缓存未命中；双水位离散压缩通过滞回区间，让每段 15–20 轮轨迹保持严格 Append-Only，把重置成本摊销到极少数检查点。为避免失忆，压缩产物绝不能是泛泛的散文摘要，而应遵循结构化检查点 Schema：强制保留不可变用户目标与验收预言机、已改文件路径与当前 SHA-256 摘要、已验证失败的根因黑名单（防止重蹈覆辙）、剩余 Plan 步骤，以及最近 2–3 轮未经裁剪的原始工具输出。...
+  * Q: Q3: macOS 与 Windows 上没有原生 `bwrap`，本地 CLI Coding Agent 如何落地等价沙箱？
+    A: 跨平台本地 Agent OS 采用统一 CapabilityManifest 声明层 + 分平台 OS 沙箱后端。Linux 直连 bwrap；macOS 轻量方案通过 Seatbelt（sandbox-exec + 动态生成的 SBPL 规则）收紧写路径并默认 (deny network)（鉴于苹果已将 sandbox-exec 标为 deprecated，强隔离场景正转向基于 Apple Virtualization.framework 的轻量本地 Linux 微虚机）；Windows 优先推荐运行于 WSL2 Linux 内直接复用 bwrap 链，原生 Win32 进程则依赖 AppC...
+
+### [万卡训练集群高可用容错与自愈实战：异步内存 Checkpoint、NCCL Flight Recorder 与静默数据损坏排障](https://blog.llmgo.top/articles/fault-tolerant-llm-training-async-checkpoint-nccl-sdc/)
+- 发布日期: 2026-12-13 | 标签: 集群容错 | 预计阅读: 预计阅读 30 分钟 | 字数: 约 7381 字
+- 概述: 基于 Young-Daly 最优快照方程量化万卡 MTBF，深入拆解 PyTorch DCP 两阶段异步内存 Checkpoint、NCCL Flight Recorder 黑匣子死锁定位、Xid 硬件故障分类与 SDC 静默数据损坏防御。
+- 核心 FAQ 解答:
+  * Q: Q1: 既然 `TORCH_NCCL_TRACE_CPP_STACK=1` 能精确定位失步代码行，为何万卡集群不建议常态开启？
+    A: A: TORCH_NCCL_TRACE_BUFFER_SIZE=2000 仅写轻量级内存结构体，常态开销 < 0.1%，应 7×24 小时默认常开；但 TORCH_NCCL_TRACE_CPP_STACK=1 每次入队都要在 CPU 实时回溯（Unwind）调用栈，在高频 TP（单步数千次集合通信）作业中会拉长主机派发延迟并拉低 Raw MFU。生产规范是常态开启 TRACE_BUFFER_SIZE=2000 + DUMP_ON_TIMEOUT=1，仅当离线归因判定为 COLLECTIVE_DESYNC 或灰度新分支时临时打开抓栈。...
+  * Q: Q2: 若 Stage 2 写 Lustre/S3 耗时超过 Young-Daly 最优间隔 τ* = 180s，会发生什么？如何解耦？
+    A: A: 因铁律一要求下一次 async_save 前必须 prev_future.result()，若后台落盘耗时 240 s > 180 s，主循环将在 180 s 处被迫额外阻塞 60 s，同步停顿退化回 61.5 s。正确架构是双层快照节奏解耦：每 3 min 的高频快照仅落至锁页主机内存 + 跨机架 RDMA 对等内存环（Stage 1 < 1.5 s，Stage 2 < 0.5 s，零反压），而将 Lustre/S3 持久冷落盘降频至每 15–30 min 一次以兜底机房级断电。...
+  * Q: Q3: 训练突发 Loss Spike 时，如何区分脏数据样本异常、FP8 数值溢出与硬件 SDC，避免误杀健康 GPU？
+    A: A: 采用三步甄别法：先由 Pre-AllReduce 监控锁定异常局部梯度 Rank 及其微批次数据 ID；再将该微批次交给另一张健康备用卡在相同权重下跨卡确定性重放——若健康卡复现同样尖峰或 NaN，则实锤为脏数据或 FP8 缩放溢出（跳过坏批次即可）；若健康卡平滑且原嫌疑卡 run_sdc_gemm_canary 摘要偏离集群共识，则 100% 坐实硬件 SDC，立即隔离换卡。...
+
+### [结构化输出与约束解码内核剖析：从 Outlines 状态机、XGrammar 下推自动机到投机采样协同](https://blog.llmgo.top/articles/structured-output-constrained-decoding-xgrammar-fsm/)
+- 发布日期: 2026-12-12 | 标签: 约束解码 | 预计阅读: 预计阅读 29 分钟 | 字数: 约 7209 字
+- 概述: 深入 BPE 子词词表与字节级语法的对齐难题，拆解 Outlines 正则 FSM 状态爆炸、XGrammar 下推自动机自适应掩码缓存、CPU-GPU 异步重叠及 EAGLE-3/MTP 投机解码协同。
+- 核心 FAQ 解答:
+  * Q: Q1: `XGrammar` 和 `llguidance` 在生产中应如何选型？
+    A: 两者核心差异在编译策略与文法通用性。对于高并发、热点 Schema 可复用的 JSON 输出与企业级 Agent 工具调用，XGrammar 是 vLLM 与 SGLang 的默认主力，其自适应缓存配合异步重叠能稳定压在 < 40 μs / Step；若每条请求都在动态拼接完全不重复的复杂自定义 EBNF / Lark 文法且极度敏感于首次编译延迟，采用惰性正则导数与 Earley 解析的 llguidance 往往具备更平稳的冷启动 TTFT。...
+  * Q: Q2: 开启约束解码后为什么有时业务准确率反而下降？
+    A: 绝大多数情况不是位图算法 Bug，而是两类分布偏移所致：一是键序倒置或屏蔽了 [think] 思维链，强迫模型未思先答；二是过度压缩空白字符导致 BPE 分词路径偏离模型预训练分布（如强行禁用高频 ": " 迫使模型走罕见词元组合）。采用“先 rationale 后 verdict”、推理模型两阶段切换并贴合模型习惯的 JSON 格式即可彻底消除。...
+  * Q: Q3: 开启 EAGLE-3 / MTP 投机解码后，CPU 掩码生成会成为新瓶颈吗？
+    A: 在合理复用位图的架构下不会。线性 $K$ 步投机只需在草稿阶段计算 $K$ 张位图并直接复用于目标并行验证，总 CPU 耗时仅百微秒级，远低于单次目标前向（6–18 ms）。但对超大并发下的宽推测树（如 60+ 节点），必须依赖持久化共享栈避免深拷贝，并按 CPU 核数动态限制树宽。...
+
 ### [AI Agent 安全沙箱终极架构：从容器逃逸防御、Firecracker 微虚拟机毫秒级快照恢复到零信任环境隔离](https://blog.llmgo.top/articles/agent-sandbox-firecracker-microvm-snapshot-isolation/)
 - 发布日期: 2026-11-18 | 标签: 安全沙箱 | 预计阅读: 预计阅读 49 分钟 | 字数: 约 12042 字
 - 概述: 深入剖析面向 Coding Agent 与强化学习 Rollout 的 Firecracker MicroVM 安全沙箱架构：横评 gVisor 与硬件虚拟化，详解 Snapshot 与 userfaultfd 毫秒级恢复及状态分叉，并落地 virtio-vsock 零密钥凭证代填网关。
@@ -235,7 +287,7 @@
     A: 在 64 卡以上的大规模分布式预训练与强化学习后训练中，非常值得，甚至是防发散刚需。当全局数据并行度 $N_d \ge 64$ 时，若采用预除以 $N_d$ 的平均归约或小微批次累加，许多层（尤其是残差深层与 Embedding 层）的单卡局部梯度幅值本身已小至 $10^{-5}\text{--}10^{-4}$；在 BF16 仅有 7 位尾数的限制下，跨 64–256 张卡逐跳累加会产生严重的非结合律截断误差乃至梯度归零。开启 reduce_dtype=torch.float32 虽然将 ReduceScatter 流量从 $2\Psi\text{ Bytes}$ 增至 $4\Psi\tex...
 
 ### [大模型后训练分布式强化学习架构实战：基于 verl 与 3D-HybridEngine 的训推混布、秒级重分片与长尾异步调度](https://blog.llmgo.top/articles/distributed-rl-post-training-verl-colocation/)
-- 发布日期: 2026-11-18 | 标签: 分布式 RL | 预计阅读: 预计阅读 47 分钟 | 字数: 约 11505 字
+- 发布日期: 2026-11-18 | 标签: 分布式 RL | 预计阅读: 预计阅读 47 分钟 | 字数: 约 11611 字
 - 概述: 深度剖析百卡级大模型后训练 RL 系统架构：从 Qwen2.5-72B 显存与算力第一性原理账本出发，拆解 verl 3D-HybridEngine 秒级权重重分片、vLLM Sleep Mode 虚拟显存卸载、DAPO 与 Partial Rollout 长尾消除及多机实战配置。
 - 核心 FAQ 解答:
   * Q: Q1: 在 `verl` 中，什么时候应该选择 `strategy=fsdp2`，什么时候必须切换到 `strategy=megatron`？
@@ -653,7 +705,7 @@
     A: 完全没有冲突，两者是底层显存管理与上层算子维度的完美互补：  [Kimi KDA 与 DeepSeek MLA](/articles/kimi-kda-deepseek-mla-architecture/) 是在算法数学层面，将原本庞大的 KV 向量投影压缩成极小的潜在向量（Latent Vector），从而在源头上将每个 Token 所需的显存字节数砍掉数倍；  PagedAttention 是在系统存储层面，负责为这些被压缩后的向量提供无碎片的虚拟分页管理。两者的结合使得 2026 年单台 8 卡服务器并发支撑数十万乃至百万长文本交互成为工程现实。...
 
 ### [P/D 分离：Prefill 与 Decode 解耦及 KV 传输](https://blog.llmgo.top/articles/pd-disaggregation-distributed-kv-cache/)
-- 发布日期: 2026-09-24 | 标签: 推理架构 | 预计阅读: 预计阅读 27 分钟 | 字数: 约 6731 字
+- 发布日期: 2026-09-24 | 标签: 推理架构 | 预计阅读: 预计阅读 28 分钟 | 字数: 约 6813 字
 - 概述: 说明 Prefill 与 Decode 为什么要分池部署，KV Cache 如何经 RDMA 在节点间传递，以及集群怎样把这些缓存池化调度。
 - 核心 FAQ 解答:
   * Q: Q1: P/D 分离相比单机混合部署，一定会带来更高的整体吞吐（Throughput）吗？
@@ -730,7 +782,7 @@
     A: 没有。本文提供来源可核查的机制与实验设计；上线选择需要保留可复现日志的本地评测。...
 
 ### [投机解码：从 Draft Model 到 EAGLE-3](https://blog.llmgo.top/articles/speculative-decoding-eagle-guide/)
-- 发布日期: 2026-09-18 | 标签: 投机采样 | 预计阅读: 预计阅读 15 分钟 | 字数: 约 3659 字
+- 发布日期: 2026-09-18 | 标签: 投机采样 | 预计阅读: 预计阅读 15 分钟 | 字数: 约 3746 字
 - 概述: 说明投机解码为何可以不改变采样分布，以及从草稿模型、Medusa 到 EAGLE-3，在 vLLM 和 SGLang 里怎样打开这项加速，可对照配置。
 - 核心 FAQ 解答:
   * Q: Q1: 投机采样是否需要重新训练原始大模型？
@@ -880,7 +932,7 @@
     A: 不能盲目依赖模型标称的百万 Token 窗口，应严格遵循 W-S-C-I 框架中的写入与检索策略。将长文本和中间执行产物交由外部存储与 [RAG 检索增强架构](/articles/rag-in-practice/) 按需切片拉取，同时限制单次加载的上下文长度，彻底规避“迷失在中间（Lost in the Middle）”与上下文污染。...
 
 ### [AI 编程驾驭指南：从「帮我写个 XX」到架构编排者](https://blog.llmgo.top/articles/ai-coding-mastery/)
-- 发布日期: 2026-05-04 | 标签: AI 编程 | 预计阅读: 预计阅读 26 分钟 | 字数: 约 6257 字
+- 发布日期: 2026-05-04 | 标签: AI 编程 | 预计阅读: 预计阅读 26 分钟 | 字数: 约 6356 字
 - 概述: 工具再多也没用——决定 AI 编程质量的是驾驭方法论。本文深入拆解六大核心方法（Spec-Driven、上下文工程、TDD 验证环、多 Agent 编排、高级 Prompt、会话卫生），附 20+ 工具矩阵、五大反模式避坑指南和完整实战工作流。
 - 核心 FAQ 解答:
   * Q: Q1: 项目中的 `AGENTS.md` 规则文件与模块化 `Skills` 应该如何协同配合？
@@ -1062,6 +1114,50 @@
 
 ## English Articles Technical FAQ & Key Takeaways
 
+### [Tiered KV Cache Pooling & Offloading: LMCache, Mooncake Store, and GPUDirect Storage](https://blog.llmgo.top/en/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/)
+- Date: 2026-12-15 | Tag: KV Cache Pooling | Read: 20 min read | Words: 4795 words
+- Summary: First-principles engineering guide to 4-tier KV cache offloading (HBM, Host DRAM, cuFile GPUDirect Storage, RDMA), dissecting vLLM KVConnector V1 layer pipelining, LMCache chunk hashing, and Mooncake Store.
+- Key FAQ Insights:
+  * Q: Q1: Does tiered KV cache pooling replace Prefill/Decode (P/D) disaggregation, or do they compose?
+    A: They are strictly orthogonal and deeply synergistic. P/D disaggregation removes intra-step compute-vs-memory interference between Prefill and Decode, whereas tiered KV pooling solves multi-minute and multi-hour temporal retention after HBM eviction. In mature vLLM V1 (MultiConnector) and Mooncake fl...
+  * Q: Q2: Does FP8 or INT4 KV quantization during offloading harm long-context NIAH or reasoning accuracy?
+    A: Fine-grained FP8 (E4M3) KV caching (per-tile or head-group scaled) incurs minimal degradation (typically < 0.3% across 128K NIAH and reasoning benchmarks) on both GQA and DeepSeek-V3 MLA while doubling four-tier capacity and halving RDMA load latency (e.g., 156 ms down to 78 ms on DeepSeek-V3). Coar...
+  * Q: Q3: Why not use Linux `mmap` over NVMe or CUDA Unified Virtual Memory (`cudaMallocManaged`) instead of LMCache and `cuFile`?
+    A: Demand paging destroys LLM throughput: CUDA UVM triggers reactive 4–64 KiB GPU page faults mid-kernel that stall SMs for hundreds of microseconds and break deterministic layer-ahead prefetching; mmap forces reads through Linux Page Cache, disabling cuFile PCIe BAR1 P2P DMA and doubling DDR5 consumpt...
+
+### [CLI Coding Agents & Local Governed Agent OS: Plan/Execute FSMs, Atomic Patching, and Bubblewrap Sandboxes](https://blog.llmgo.top/en/articles/cli-coding-agent-governed-agent-os-architecture/)
+- Date: 2026-12-14 | Tag: Coding Agent Infra | Read: 17 min read | Words: 4165 words
+- Summary: Systems teardown of production CLI coding agents and local-first governed Agent OS runtimes: read-only Plan/Execute state machines, optimistic-locked AST file patching, Linux Bubblewrap (bwrap) sandboxes, Git worktree concurrency, and cache-aligned compaction.
+- Key FAQ Insights:
+  * Q: Q1: When should teams pick local `Bubblewrap (bwrap)` vs. cloud `Firecracker MicroVMs`, and can `bwrap` stop kernel zero-days?
+    A: bwrap does not stop Ring-0 host Linux kernel zero-day escapes. Like Docker, it shares the host kernel. On a single-user developer workstation, it delivers < 5 ms, daemonless containment against hallucinated edits outside --bind {workspace}, prompt injection reading ~/.ssh / ~/.aws / .env and env key...
+  * Q: Q2: Why does Two-Watermark Compaction (`85% -> 30%`) beat sliding windows, and how do you avoid post-compaction amnesia?
+    A: Once saturated, a FIFO sliding window pops message 0 every turn, shifting all subsequent token offsets and causing a 100% conversation KV cache miss every turn in RadixAttention/PagedAttention. Two-watermark hysteresis keeps 15–20 consecutive turns strictly append-only between resets. To prevent amn...
+  * Q: Q3: How do local CLI coding agents sandbox commands on macOS and Windows without Linux `bwrap`?
+    A: Cross-platform Agent OS runtimes pair one CapabilityManifest schema with OS-specific backends. Linux calls bwrap; macOS lightweight setups use Seatbelt (sandbox-exec + generated SBPL rules restricting writes and setting (deny network), while noting Apple deprecated sandbox-exec and heavier containme...
+
+### [Hyperscale LLM Training Fault Tolerance: Async Checkpointing, NCCL Flight Recorder, and SDC Defense](https://blog.llmgo.top/en/articles/fault-tolerant-llm-training-async-checkpoint-nccl-sdc/)
+- Date: 2026-12-13 | Tag: Fault Tolerance | Read: 18 min read | Words: 4360 words
+- Summary: First-principles reliability engineering for multi-thousand-GPU training: Young-Daly MTBF math, PyTorch DCP two-stage async in-memory checkpointing, NCCL Flight Recorder deadlock forensics, Xid faults, and Silent Data Corruption.
+- Key FAQ Insights:
+  * Q: Q1: Why shouldn't `TORCH_NCCL_TRACE_CPP_STACK=1` stay enabled 24/7 across 16,384 GPUs?
+    A: A: TORCH_NCCL_TRACE_BUFFER_SIZE=2000 logs compact metadata in lock-free host memory at < 0.1% overhead and should stay enabled 24/7. By contrast, TORCH_NCCL_TRACE_CPP_STACK=1 unwinds C++/Python stacks on the host CPU on every collective enqueue. In high-frequency TP jobs issuing thousands of AllGath...
+  * Q: Q2: What happens if Stage 2 storage persistence exceeds Young-Daly τ* = 180s, and how do we decouple tiers?
+    A: A: Because Invariant 1 awaits prev_future.result() before the next async_save, a 240 s Lustre write at a 180 s cadence stalls the training loop for an extra 60 s—degrading effective stall $C$ back to 61.5 s. Solve this via two-tier cadence decoupling: run 3-minute snapshots strictly into pinned host...
+  * Q: Q3: How can we distinguish a dirty data outlier or FP8 overflow from hardware SDC during a sudden loss spike?
+    A: A: Never quarantine a GPU on a single spike. First, inspect Pre-AllReduce local stats to identify the outlier rank and microbatch ID. Second, perform cross-rank deterministic replay on a healthy spare GPU with identical weights—if the spare reproduces the spike or NaN, it is dirty data or FP8 scalin...
+
+### [Structured Outputs & Constrained Decoding: Outlines FSM, XGrammar PDA, and Speculative Synergy](https://blog.llmgo.top/en/articles/structured-output-constrained-decoding-xgrammar-fsm/)
+- Date: 2026-12-12 | Tag: Constrained Decoding | Read: 20 min read | Words: 4937 words
+- Summary: Deep dive into BPE-to-grammar boundary alignment, Outlines regex DFA compilation bounds, XGrammar pushdown automata with adaptive token mask caching, CPU-GPU overlap, and EAGLE-3/MTP speculative decoding.
+- Key FAQ Insights:
+  * Q: Q1: How should teams choose between `XGrammar` and `llguidance` in vLLM or SGLang?
+    A: The primary trade-off is caching amortization vs. dynamic cold-start latency. For high-concurrency JSON Schema serving and recurring enterprise agent tool schemas, XGrammar excels: its Adaptive Token Mask Cache and persistent compiled grammar cache keep per-step CPU overhead below 40 μs with mature ...
+  * Q: Q2: Why does enabling strict JSON constrained decoding sometimes lower downstream reasoning accuracy?
+    A: Accuracy drops almost never stem from a bitmasking bug; they arise from two distributional shifts: suppressing reasoning tokens (either masking out [think] on reasoning models or placing decision enums before rationale strings), and tokenization boundary distortion (for example, forbidding standard ...
+  * Q: Q3: Does XGrammar become a CPU bottleneck when combined with `EAGLE-3` or `MTP` speculative decoding?
+    A: Not when bitmasks are cached and reused across draft and verification steps. In linear $K$-step MTP (K = 4), drafting computes $K$ bitmasks (~140 μs total per sequence) and reuses those exact masks directly during parallel target verification, requiring only one fresh mask for the bonus token—easily...
+
 ### [Architecting AI Agent Security Sandboxes: Container Escape Defense, Sub-15ms Firecracker MicroVM Snapshots, and Zero-Trust Isolation](https://blog.llmgo.top/en/articles/agent-sandbox-firecracker-microvm-snapshot-isolation/)
 - Date: 2026-11-18 | Tag: Agent Sandbox | Read: 25 min read | Words: 6237 words
 - Summary: Architecting zero-trust Firecracker MicroVM sandboxes for Coding Agents and RL rollouts: benchmarking gVisor vs KVM isolation, sub-15ms snapshot forking via userfaultfd and CoW block storage, plus secretless virtio-vsock egress proxies.
@@ -1096,7 +1192,7 @@
     A: At data-parallel scales of $N_d \ge 64$, FP32 gradient reduction is critical for numerical stability. When per-rank gradients are pre-divided by $N_d$ or accumulated across microbatches, deep residual and embedding gradients routinely dip to $10^{-5}\text{--}10^{-4}$. Summing 64–256 BF16 tensors (7 ...
 
 ### [Distributed RL Post-Training with verl: Colocation, Weight Resharding & Async Rollouts](https://blog.llmgo.top/en/articles/distributed-rl-post-training-verl-colocation/)
-- Date: 2026-11-18 | Tag: Distributed RL | Read: 23 min read | Words: 5690 words
+- Date: 2026-11-18 | Tag: Distributed RL | Read: 23 min read | Words: 5735 words
 - Summary: Deep dive into multi-node LLM RL post-training systems: first-principles 72B VRAM math, verl 3D-HybridEngine zero-redundancy resharding, vLLM Sleep Mode cuMemUnmap offloading, DAPO, Partial Rollouts, and production configs.
 - Key FAQ Insights:
   * Q: Q1: When should we choose `actor.strategy=fsdp2` versus `actor.strategy=megatron` in `verl`?
@@ -1514,7 +1610,7 @@
     A: PagedAttention operates orthogonally to architectural optimizations like GQA and MLA:  Architectural innovations like [Kimi KDA and DeepSeek MLA](/en/articles/kimi-kda-deepseek-mla-architecture/) compress the dimension of the key-value representation mathematically, reducing the byte size of each to...
 
 ### [Prefill-Decode Split and Distributed KV Transfer](https://blog.llmgo.top/en/articles/pd-disaggregation-distributed-kv-cache/)
-- Date: 2026-09-24 | Tag: Inference Systems | Read: 13 min read | Words: 3135 words
+- Date: 2026-09-24 | Tag: Inference Systems | Read: 13 min read | Words: 3184 words
 - Summary: Why prefill and decode belong on separate pools, how RDMA moves KV cache between those nodes, and how a cluster schedules the pooled cache across the cluster.
 - Key FAQ Insights:
   * Q: Q1: Does P/D disaggregation guarantee higher overall system throughput in all deployments?
@@ -1591,7 +1687,7 @@
     A: No. It provides sourced mechanisms and an experiment design. Production decisions require local measurements with reproducible logs....
 
 ### [Speculative Decoding from Draft Models to EAGLE-3](https://blog.llmgo.top/en/articles/speculative-decoding-eagle-guide/)
-- Date: 2026-09-18 | Tag: Speculative Decoding | Read: 7 min read | Words: 1593 words
+- Date: 2026-09-18 | Tag: Speculative Decoding | Read: 7 min read | Words: 1633 words
 - Summary: Why speculative decoding can speed generation without changing the sampling distribution, and how to enable draft models through EAGLE-3 in vLLM and SGLang.
 - Key FAQ Insights:
   * Q: Q1: Does speculative decoding require retraining the base model?
@@ -1741,7 +1837,7 @@
     A: Rather than naively relying on million-token nominal limits, developers must enforce the Write and Select strategies within the W-S-C-I framework. Offload intermediate step outputs and raw document dumps into external storage and selectively pull high-SNR snippets on demand via [retrieval-augmented ...
 
 ### [AI Coding Mastery: From 'Build Me an X' to Architecture Orchestrator](https://blog.llmgo.top/en/articles/ai-coding-mastery/)
-- Date: 2026-05-04 | Tag: AI Coding | Read: 15 min read | Words: 3700 words
+- Date: 2026-05-04 | Tag: AI Coding | Read: 16 min read | Words: 3757 words
 - Summary: Tools don't matter — methodology does. A deep dive into six core methods for mastering AI coding: Spec-Driven Development, Context Engineering, TDD Verification Loops, Multi-Agent Orchestration, Advanced Prompting, and Session Hygiene. Plus a 20+ tool matrix and five anti-patterns to avoid.
 - Key FAQ Insights:
   * Q: Q1: How should project-level `AGENTS.md` rules coordinate with modular `Skills`?

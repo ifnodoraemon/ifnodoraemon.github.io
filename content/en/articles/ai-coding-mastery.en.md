@@ -476,7 +476,7 @@ Remember these four principles:
 3. **Rule files are permanent memory**. Every pitfall encoded into `AGENTS.md` makes your AI teammate understand your project better forever
 4. **Sessions are disposable**. Don't fear starting new chats. After 30 turns, switch to a fresh session, inject essential docs, and restart — quality is always better than continuing a stale conversation
 
-One final thought: **The ceiling of AI coding tools isn't model intelligence — it's your methodology for wielding them.** The six methods and five anti-patterns in this article are your complete roadmap from "being used by AI" to "using AI."
+One final thought: **The ceiling of AI coding tools isn't model intelligence — it's your methodology for wielding them.** The six methods and five anti-patterns in this article are your complete roadmap from "being used by AI" to "using AI." To go beneath user methodology and dissect how production CLI coding agents and local-first governed Agent OS runtimes (`Claude Code`, `Doraemon Code`, `Navi`) implement dispatcher-enforced Plan/Execute FSMs, optimistic-locked AST patching, Linux Bubblewrap sandboxes, and Git worktree concurrency, continue to the next chapter: [CLI Coding Agents & Local Governed Agent OS: Plan/Execute FSMs, Atomic Patching, and Bubblewrap Sandboxes](/en/articles/cli-coding-agent-governed-agent-os-architecture/).
 
 ---
 

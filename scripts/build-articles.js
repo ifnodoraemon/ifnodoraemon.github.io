@@ -51,8 +51,8 @@ const SERIES_DEFINITIONS = {
     titleEn: 'Full-Stack LLM Inference Systems: Kernels, Compression, and Supernode Serving',
     badgeZh: '推理系统专栏',
     badgeEn: 'Inference Systems Series',
-    descZh: '以第一性原理贯通现代大模型推理全栈：从 GPU 驱动栈、Roofline 物理边界、PagedAttention 与连续批处理，深入 CUDA/Triton 融合算子、FlashAttention/FlashInfer、MLA 与 KDA/CSA 百万上下文缓存，再到 FP8/INT4 量化、EAGLE-3 投机解码、MoE 专家并行、P/D 分离、四大引擎源码与 DeepInfer 超节点生产落地。',
-    descEn: 'First-principles mastery of full-stack LLM inference: GPU driver stacks, Roofline bounds, PagedAttention, continuous batching, CUDA/Triton fused kernels, FlashAttention/FlashInfer, MLA & KDA/CSA caches, FP8/INT4 quantization, EAGLE-3 speculative decoding, MoE EP, P/D disaggregation, and multi-node production serving.',
+    descZh: '以第一性原理贯通现代大模型推理全栈：从 GPU 驱动栈、Roofline 物理边界、PagedAttention 与连续批处理，深入 CUDA/Triton 融合算子、FlashAttention/FlashInfer、MLA 与 KDA/CSA 百万上下文缓存，再到 FP8/INT4 量化、EAGLE-3 投机解码、XGrammar 约束解码内核、MoE 专家并行、P/D 分离、LMCache/Mooncake 分层 KV 池化卸载、四大引擎源码与 DeepInfer 超节点生产落地。',
+    descEn: 'First-principles mastery of full-stack LLM inference: GPU driver stacks, Roofline bounds, PagedAttention, continuous batching, CUDA/Triton fused kernels, FlashAttention/FlashInfer, MLA & KDA/CSA caches, FP8/INT4 quantization, EAGLE-3 speculative decoding, XGrammar constrained decoding, MoE EP, P/D disaggregation, LMCache/Mooncake tiered KV offloading, and multi-node production serving.',
     articles: [
       'nvidia-gpu-package-architecture',
       'inference-roofline-prefill-decode',
@@ -66,8 +66,10 @@ const SERIES_DEFINITIONS = {
       'quantization-precision-guide',
       'quantization-hands-on-guide',
       'speculative-decoding-eagle-guide',
+      'structured-output-constrained-decoding-xgrammar-fsm',
       'moe-expert-parallelism-inference-engine',
       'pd-disaggregation-distributed-kv-cache',
+      'tiered-kv-cache-offloading-lmcache-mooncake-gds',
       'inference-engines-core-architecture-internals',
       'sglang-vs-vllm-architecture',
       'vllm-serving-guide',
@@ -83,8 +85,8 @@ const SERIES_DEFINITIONS = {
     titleEn: 'Distributed LLM Training, RL Post-Training, and Evaluation Engineering',
     badgeZh: '训练与对齐专栏',
     badgeEn: 'Training & RL Series',
-    descZh: '打通从基础对齐到百卡强化学习的模型工程闭环：涵盖提示词与多模态基线、企业级 RAG、SFT/LoRA 微调数学、ZeRO/FSDP2/TP/PP/CP 4D 分布式训练第一性原理、GRPO 算法推导、基于 verl 的训推混部与异步 Rollout，以及严谨的 Eval 门禁与 2026.11 海内外前沿模型选型。',
-    descEn: 'End-to-end model engineering from SFT to multi-node RL: prompting & multimodal baselines, enterprise RAG, LoRA/QLoRA fine-tuning, 4D distributed training (ZeRO/FSDP2, TP/SP, 1F1B/DualPipe, Context Parallelism), GRPO math, verl rollout-training colocation, rigorous Evals, and Nov 2026 frontier benchmarks.',
+    descZh: '打通从基础对齐到万卡容错强化学习的模型工程闭环：涵盖提示词与多模态基线、企业级 RAG、SFT/LoRA 微调数学、ZeRO/FSDP2/TP/PP/CP 4D 分布式训练第一性原理、GRPO 算法推导、基于 verl 的训推混部与异步 Rollout、异步内存 Checkpoint 与 NCCL Flight Recorder/SDC 集群自愈，以及严谨的 Eval 门禁与前沿模型选型。',
+    descEn: 'End-to-end model engineering from SFT to hyperscale fault-tolerant RL: prompting & multimodal baselines, enterprise RAG, LoRA/QLoRA fine-tuning, 4D distributed training (ZeRO/FSDP2, TP/SP, 1F1B/DualPipe, Context Parallelism), GRPO math, verl rollout-training colocation, async in-memory checkpointing & NCCL Flight Recorder / SDC fault tolerance, rigorous Evals, and frontier benchmarks.',
     articles: [
       'prompt-engineering-guide',
       'multimodal-guide',
@@ -93,6 +95,7 @@ const SERIES_DEFINITIONS = {
       'distributed-llm-training-4d-parallelism-zero-fsdp2-pp-cp',
       'test-time-compute-grpo',
       'distributed-rl-post-training-verl-colocation',
+      'fault-tolerant-llm-training-async-checkpoint-nccl-sdc',
       'llm-evaluation-guide',
       'model-comparison-2026',
       'domestic-llm-comparison-2026',
@@ -106,8 +109,8 @@ const SERIES_DEFINITIONS = {
     titleEn: 'The Production AI Agent Architect Handbook',
     badgeZh: 'AI Agent 架构师专栏',
     badgeEn: 'AI Agent Architect Series',
-    descZh: '按架构师五阶路径系统掌握生产级 AI Agent：从 Loop 控制面演进、有限状态机与 MCTS 自修正，到 Context RAM 管理与分层记忆，再到 MCP/Skills 协议、Firecracker 微虚机毫秒级快照沙箱、间接提示注入与 CaMeL 污点安全防御、自研多智能体并发框架及 Environment Scaling 评估治理。',
-    descEn: 'Progressive 5-stage handbook for production AI Agents: deterministic FSM control loops & MCTS reflection, Context Engineering & hierarchical memory, MCP/Skills protocols, sub-15ms Firecracker MicroVM sandboxes, indirect prompt-injection & CaMeL taint security, custom concurrent frameworks, and Environment Scaling.',
+    descZh: '按架构师五阶路径系统掌握生产级 AI Agent：从 Loop 控制面演进、有限状态机与 MCTS 自修正，到 Context RAM 管理与分层记忆，再到 MCP/Skills 协议、Firecracker 微虚机毫秒级快照沙箱、间接提示注入与 CaMeL 污点安全防御、自研多智能体并发框架、CLI Coding Agent 与 Bubblewrap 本地受治理 Agent OS，最终落地 Environment Scaling 评估治理。',
+    descEn: 'Progressive 5-stage handbook for production AI Agents: deterministic FSM control loops & MCTS reflection, Context Engineering & hierarchical memory, MCP/Skills protocols, sub-15ms Firecracker MicroVM sandboxes, indirect prompt-injection & CaMeL taint security, custom concurrent frameworks, CLI Coding Agents & Bubblewrap local governed Agent OS, and Environment Scaling.',
     articles: [
       'build-ai-agent',
       'loop-engineering',
@@ -124,6 +127,7 @@ const SERIES_DEFINITIONS = {
       'multi-agent-collaboration-and-concurrency',
       'browser-use-agent-architecture',
       'ai-coding-mastery',
+      'cli-coding-agent-governed-agent-os-architecture',
       'agent-runtime-practices',
       'agent-orchestration-evals',
       'agent-observability-debugging',
@@ -944,11 +948,11 @@ function buildSeriesCardBottom(article, allArticlesInLang, isEn) {
     let completeDescZh = '';
     let completeDescEn = '';
     if (seriesId === 'llm-inference') {
-      completeDescZh = `恭喜读完《大模型推理系统全栈：从算子内核、压缩加速到超节点部署》全套 ${totalParts} 篇内容！你已建立起从 GPU 驱动栈、Roofline 模型、PagedAttention、CUDA/Triton 融合算子，到 MLA/KDA、量化、EAGLE-3 投机采样、P/D 分离与 DeepInfer 超节点部署的完整硬核认知。`;
-      completeDescEn = `Congratulations on completing all ${totalParts} chapters of Full-Stack LLM Inference Systems! You have mastered the entire serving stack from GPU drivers, Roofline bounds, and CUDA/Triton kernels to MLA/KDA, quantization, EAGLE-3, P/D disaggregation, and supernode production serving.`;
+      completeDescZh = `恭喜读完《大模型推理系统全栈：从算子内核、压缩加速到超节点部署》全套 ${totalParts} 篇内容！你已建立起从 GPU 驱动栈、Roofline 模型、PagedAttention、CUDA/Triton 融合算子，到 MLA/KDA、量化、EAGLE-3 投机采样、XGrammar 约束解码、P/D 分离、LMCache/Mooncake 分层 KV 池化与 DeepInfer 超节点部署的完整硬核认知。`;
+      completeDescEn = `Congratulations on completing all ${totalParts} chapters of Full-Stack LLM Inference Systems! You have mastered the entire serving stack from GPU drivers, Roofline bounds, and CUDA/Triton kernels to MLA/KDA, quantization, EAGLE-3, XGrammar constrained decoding, P/D disaggregation, LMCache/Mooncake tiered KV offloading, and supernode production serving.`;
     } else if (seriesId === 'llm-post-training') {
-      completeDescZh = `恭喜读完《大模型分布式训练、强化学习对齐与评估工程手册》全套 ${totalParts} 篇内容！你已贯通从提示词/RAG/微调基础、ZeRO/FSDP2/TP/PP/CP 4D 分布式训练，到 GRPO 与 verl 百卡训推混部强化学习、严谨评估门禁与前沿模型选型的全链路模型工程体系。`;
-      completeDescEn = `Congratulations on completing all ${totalParts} chapters of Distributed LLM Training, RL Post-Training, and Evaluation Engineering! You have built an end-to-end command of RAG, LoRA/QLoRA, 4D distributed training, GRPO, verl rollout-training colocation, and rigorous evaluation.`;
+      completeDescZh = `恭喜读完《大模型分布式训练、强化学习对齐与评估工程手册》全套 ${totalParts} 篇内容！你已贯通从提示词/RAG/微调基础、ZeRO/FSDP2/TP/PP/CP 4D 分布式训练，到 GRPO、verl 百卡训推混部强化学习、异步内存 Checkpoint 与 NCCL/SDC 容错自愈、严谨评估门禁与前沿模型选型的全链路模型工程体系。`;
+      completeDescEn = `Congratulations on completing all ${totalParts} chapters of Distributed LLM Training, RL Post-Training, and Evaluation Engineering! You have built an end-to-end command of RAG, LoRA/QLoRA, 4D distributed training, GRPO, verl rollout-training colocation, async checkpointing & NCCL/SDC fault tolerance, and rigorous evaluation.`;
     } else if (seriesId === 'container-k8s') {
       completeDescZh = `恭喜读完《从 Docker 到 Kubernetes：云原生容器与 AI 智算编排指南》全套 ${totalParts} 篇硬核内容！你已打通从 Linux 内核隔离、K8s 控制面与有状态存储网络，到自定义 Gang 调度插件、NRI/Kata 运行时、GPU Operator 以及 LeaderWorkerSet + KV 缓存感知推理网关的完整架构版图。`;
       completeDescEn = `Congratulations on completing all ${totalParts} chapters of the Cloud-Native & AI Inference Orchestration Handbook! You have mastered container internals, K8s control planes, stateful NVMe fencing, custom Gang schedulers, NRI/Kata runtimes, LeaderWorkerSet, and KV-aware Inference Gateways.`;
@@ -956,8 +960,8 @@ function buildSeriesCardBottom(article, allArticlesInLang, isEn) {
       completeDescZh = `恭喜读完《深入浅出计算机网络：从以太网原理到万卡 InfiniBand 与超节点实战》全套 ${totalParts} 篇内容！你已打通从物理电光信号、IP/TCP 状态机、Linux 内核 XDP、数据中心 EVPN-VXLAN 到 RoCEv2、纯血 InfiniBand 胖树/SHARP 以及 GB200 NVL72 超节点集合通信的完整网络知识图谱。`;
       completeDescEn = `Congratulations on completing all ${totalParts} chapters of the Computer Networking Masterclass! You have built a first-principles mental model spanning Ethernet physics, IP/TCP internals, Linux kernel XDP, EVPN-VXLAN, RoCEv2, InfiniBand Fat-Trees, and GB200 NVL72 SuperPoD NCCL collectives.`;
     } else {
-      completeDescZh = `恭喜读完《AI Agent 生产级架构师手册》全套 ${totalParts} 篇内容！你已建立起从确定性状态机控制流、Context/Memory 架构、MCP/Skills 协议，到 Firecracker 微虚机沙箱、间接提示注入与 CaMeL 污点防御、高并发多智能体框架与环境缩放的完整工业级认知。`;
-      completeDescEn = `Congratulations on completing all ${totalParts} chapters of The Production AI Agent Architect Handbook! You have mastered deterministic FSM loops, Context & Memory systems, MCP/Skills, Firecracker MicroVM sandboxes, CaMeL prompt-injection defense, multi-agent concurrency, and Environment Scaling.`;
+      completeDescZh = `恭喜读完《AI Agent 生产级架构师手册》全套 ${totalParts} 篇内容！你已建立起从确定性状态机控制流、Context/Memory 架构、MCP/Skills 协议，到 Firecracker 微虚机沙箱、间接提示注入与 CaMeL 污点防御、高并发多智能体框架、CLI Coding Agent 与 Bubblewrap 受治理 Agent OS 以及环境缩放的完整工业级认知。`;
+      completeDescEn = `Congratulations on completing all ${totalParts} chapters of The Production AI Agent Architect Handbook! You have mastered deterministic FSM loops, Context & Memory systems, MCP/Skills, Firecracker MicroVM sandboxes, CaMeL prompt-injection defense, multi-agent concurrency, CLI Coding Agents & Bubblewrap Agent OS, and Environment Scaling.`;
     }
 
     bodyHtml = `

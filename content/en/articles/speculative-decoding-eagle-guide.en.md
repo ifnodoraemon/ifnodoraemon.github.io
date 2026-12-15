@@ -185,6 +185,8 @@ graph TD
 * **Low Concurrency (Concurrency $\le 16$)**: GPU Tensor Cores sit underutilized during decoding. Speculative verification leverages idle compute to accelerate Inter-Token Latency (ITL) by 60%~75%.
 * **High-Throughput Concurrency (Concurrency $\ge 128$)**: Batches are already dense enough to saturate memory bandwidth into a Compute-Bound state. Adding speculative verification passes can **reduce overall system throughput by 10%~15%**.
 
+When deploying speculative drafting alongside strict JSON Schema or Tool Calling constraints, coordinating draft verification with pushdown-automaton bitmasks and $O(1)$ matcher rollback becomes critical—covered in the next chapter, [Structured Outputs & Constrained Decoding: Outlines FSM, XGrammar PDA, and Speculative Synergy](/en/articles/structured-output-constrained-decoding-xgrammar-fsm/).
+
 ---
 
 ## Frequently Asked Questions (FAQ)

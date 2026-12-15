@@ -6,7 +6,7 @@ tag: 推理架构
 tagClass: tag-purple
 category: 推理系统
 series: llm-inference
-seriesOrder: 14
+seriesOrder: 15
 description: "说明 Prefill 与 Decode 为什么要分池部署，KV Cache 如何经 RDMA 在节点间传递，以及集群怎样把这些缓存池化调度。"
 extraTags:
   - Disaggregated Serving
@@ -337,6 +337,8 @@ flowchart LR
 1. 它在**物理本质**上承认了 Prefill 与 Decode 之间不可调和的 Roofline 撕裂，用**空间隔离**彻底终结了单机混合调度的互相伤害；
 2. 它在**硬件拓扑**上倒逼了网络协议栈向 GPUDirect RDMA 硬件直通全面升级，使分布式显存池化成为可能；
 3. 它在**算法演进**上与 DeepSeek MLA、KDA 等低显存占用注意力机制形成了绝妙的协同互哺。
+
+当多轮长会话与 Agent 上下文超出单机 HBM 上限时，P/D 分离会进一步演进为横跨 GPU HBM、Host DRAM、本地 NVMe GPUDirect Storage（`cuFile`）与集群 RDMA 的四级缓存架构——详见下一章 [分层 KV Cache 池化与分布式卸载架构：从 LMCache、Mooncake Store 到 GPUDirect Storage](/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/)。
 
 掌握了 P/D 分离与分布式显存池化，我们便拥有了驾驭成百上千卡大规模集群的核心内功。在接下来的**专栏第九章**中，我们将正式推开生产级推理引擎的源码大门，直面当今开源世界最受瞩目的四座高山：**《主流生产级推理引擎架构横评与调度器内核拆解：vLLM v1 vs SGLang vs TensorRT-LLM vs llama.cpp》**，深度解密它们在异步调度器、执行引擎与底层算子运行时设计上的终极对决。
 

@@ -5,8 +5,48 @@
   <link>https://blog.llmgo.top/en/</link>
   <description>Engineering notes on LLM inference (vLLM, SGLang, DeepInfer, MLA), distributed RL (verl), Firecracker Agent sandboxes, InfiniBand/NVL72 fabrics, and Nov 2026 frontier models.</description>
   <language>en</language>
-  <pubDate>Wed, 18 Nov 2026 07:18:19 GMT</pubDate>
+  <pubDate>Tue, 15 Dec 2026 10:18:13 GMT</pubDate>
   <atom:link href="https://blog.llmgo.top/en/feed.xml" rel="self" type="application/rss+xml" />
+  <item>
+    <title>Tiered KV Cache Pooling &amp; Offloading: LMCache, Mooncake Store, and GPUDirect Storage</title>
+    <link>https://blog.llmgo.top/en/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/</link>
+    <guid>https://blog.llmgo.top/en/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/</guid>
+    <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+    <dc:creator>ifnodoraemon</dc:creator>
+    <category>KV Cache Pooling</category>
+    <description>First-principles engineering guide to 4-tier KV cache offloading (HBM, Host DRAM, cuFile GPUDirect Storage, RDMA), dissecting vLLM KVConnector V1 layer pipelining, LMCache chunk hashing, and Mooncake Store.</description>
+    <enclosure url="https://blog.llmgo.top/og/en/tiered-kv-cache-offloading-lmcache-mooncake-gds.png" length="150000" type="image/png" />
+  </item>
+  <item>
+    <title>CLI Coding Agents &amp; Local Governed Agent OS: Plan/Execute FSMs, Atomic Patching, and Bubblewrap Sandboxes</title>
+    <link>https://blog.llmgo.top/en/articles/cli-coding-agent-governed-agent-os-architecture/</link>
+    <guid>https://blog.llmgo.top/en/articles/cli-coding-agent-governed-agent-os-architecture/</guid>
+    <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
+    <dc:creator>ifnodoraemon</dc:creator>
+    <category>Coding Agent Infra</category>
+    <description>Systems teardown of production CLI coding agents and local-first governed Agent OS runtimes: read-only Plan/Execute state machines, optimistic-locked AST file patching, Linux Bubblewrap (bwrap) sandboxes, Git worktree concurrency, and cache-aligned compaction.</description>
+    <enclosure url="https://blog.llmgo.top/og/en/cli-coding-agent-governed-agent-os-architecture.png" length="150000" type="image/png" />
+  </item>
+  <item>
+    <title>Hyperscale LLM Training Fault Tolerance: Async Checkpointing, NCCL Flight Recorder, and SDC Defense</title>
+    <link>https://blog.llmgo.top/en/articles/fault-tolerant-llm-training-async-checkpoint-nccl-sdc/</link>
+    <guid>https://blog.llmgo.top/en/articles/fault-tolerant-llm-training-async-checkpoint-nccl-sdc/</guid>
+    <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+    <dc:creator>ifnodoraemon</dc:creator>
+    <category>Fault Tolerance</category>
+    <description>First-principles reliability engineering for multi-thousand-GPU training: Young-Daly MTBF math, PyTorch DCP two-stage async in-memory checkpointing, NCCL Flight Recorder deadlock forensics, Xid faults, and Silent Data Corruption.</description>
+    <enclosure url="https://blog.llmgo.top/og/en/fault-tolerant-llm-training-async-checkpoint-nccl-sdc.png" length="150000" type="image/png" />
+  </item>
+  <item>
+    <title>Structured Outputs &amp; Constrained Decoding: Outlines FSM, XGrammar PDA, and Speculative Synergy</title>
+    <link>https://blog.llmgo.top/en/articles/structured-output-constrained-decoding-xgrammar-fsm/</link>
+    <guid>https://blog.llmgo.top/en/articles/structured-output-constrained-decoding-xgrammar-fsm/</guid>
+    <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+    <dc:creator>ifnodoraemon</dc:creator>
+    <category>Constrained Decoding</category>
+    <description>Deep dive into BPE-to-grammar boundary alignment, Outlines regex DFA compilation bounds, XGrammar pushdown automata with adaptive token mask caching, CPU-GPU overlap, and EAGLE-3/MTP speculative decoding.</description>
+    <enclosure url="https://blog.llmgo.top/og/en/structured-output-constrained-decoding-xgrammar-fsm.png" length="150000" type="image/png" />
+  </item>
   <item>
     <title>Architecting AI Agent Security Sandboxes: Container Escape Defense, Sub-15ms Firecracker MicroVM Snapshots, and Zero-Trust Isolation</title>
     <link>https://blog.llmgo.top/en/articles/agent-sandbox-firecracker-microvm-snapshot-isolation/</link>

@@ -7,7 +7,7 @@
     <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://blog.llmgo.top/" />
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
@@ -16,7 +16,7 @@
     <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/about/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/about/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://blog.llmgo.top/about/" />
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -25,7 +25,7 @@
     <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/articles/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/articles/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://blog.llmgo.top/articles/" />
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
@@ -240,6 +240,20 @@
     </image:image>
   </url>
   <url>
+    <loc>https://blog.llmgo.top/articles/cli-coding-agent-governed-agent-os-architecture/</loc>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/articles/cli-coding-agent-governed-agent-os-architecture/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/articles/cli-coding-agent-governed-agent-os-architecture/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blog.llmgo.top/articles/cli-coding-agent-governed-agent-os-architecture/" />
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://blog.llmgo.top/og/zh/cli-coding-agent-governed-agent-os-architecture.png</image:loc>
+      <image:title>CLI 编程智能体与本地受治理 Agent OS 架构：Plan/Execute 状态机、原子编辑与 Bubblewrap 沙箱</image:title>
+      <image:caption>从 Claude Code、Doraemon Code 与 Navi 的底层工程切入，深度拆解读写分离 Plan/Execute 状态机、乐观锁与 AST 校验原子编辑引擎、Linux Bubblewrap 零特权沙箱、Git Worktree 并发隔离及前缀缓存友好的上下文压缩。</image:caption>
+    </image:image>
+  </url>
+  <url>
     <loc>https://blog.llmgo.top/articles/container-networking-veth-bridge-iptables/</loc>
     <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/articles/container-networking-veth-bridge-iptables/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/articles/container-networking-veth-bridge-iptables/" />
@@ -419,6 +433,20 @@
       <image:loc>https://blog.llmgo.top/og/zh/environment-scaling-agent-guide.png</image:loc>
       <image:title>Agent 环境缩放：任务分布、复位与验收</image:title>
       <image:caption>说明 Agent 环境缩放要准备多样任务、可复位状态和独立验收，如何看待终端任务分数，以及容器超时后怎样清理现场。文中用容器执行接口做演示。</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://blog.llmgo.top/articles/fault-tolerant-llm-training-async-checkpoint-nccl-sdc/</loc>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/articles/fault-tolerant-llm-training-async-checkpoint-nccl-sdc/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/articles/fault-tolerant-llm-training-async-checkpoint-nccl-sdc/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blog.llmgo.top/articles/fault-tolerant-llm-training-async-checkpoint-nccl-sdc/" />
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://blog.llmgo.top/og/zh/fault-tolerant-llm-training-async-checkpoint-nccl-sdc.png</image:loc>
+      <image:title>万卡训练集群高可用容错与自愈实战：异步内存 Checkpoint、NCCL Flight Recorder 与静默数据损坏排障</image:title>
+      <image:caption>基于 Young-Daly 最优快照方程量化万卡 MTBF，深入拆解 PyTorch DCP 两阶段异步内存 Checkpoint、NCCL Flight Recorder 黑匣子死锁定位、Xid 硬件故障分类与 SDC 静默数据损坏防御。</image:caption>
     </image:image>
   </url>
   <url>
@@ -1080,6 +1108,20 @@
     </image:image>
   </url>
   <url>
+    <loc>https://blog.llmgo.top/articles/structured-output-constrained-decoding-xgrammar-fsm/</loc>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/articles/structured-output-constrained-decoding-xgrammar-fsm/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/articles/structured-output-constrained-decoding-xgrammar-fsm/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blog.llmgo.top/articles/structured-output-constrained-decoding-xgrammar-fsm/" />
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://blog.llmgo.top/og/zh/structured-output-constrained-decoding-xgrammar-fsm.png</image:loc>
+      <image:title>结构化输出与约束解码内核剖析：从 Outlines 状态机、XGrammar 下推自动机到投机采样协同</image:title>
+      <image:caption>深入 BPE 子词词表与字节级语法的对齐难题，拆解 Outlines 正则 FSM 状态爆炸、XGrammar 下推自动机自适应掩码缓存、CPU-GPU 异步重叠及 EAGLE-3/MTP 投机解码协同。</image:caption>
+    </image:image>
+  </url>
+  <url>
     <loc>https://blog.llmgo.top/articles/tcp-congestion-control-reno-cubic-bbr-quic-http3/</loc>
     <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/articles/tcp-congestion-control-reno-cubic-bbr-quic-http3/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/articles/tcp-congestion-control-reno-cubic-bbr-quic-http3/" />
@@ -1105,6 +1147,20 @@
       <image:loc>https://blog.llmgo.top/og/zh/test-time-compute-grpo.png</image:loc>
       <image:title>GRPO 与 Test-Time Compute：从 PPO 到无 Critic</image:title>
       <image:caption>说明测试时计算把算力挪到生成阶段之后，GRPO 如何去掉 PPO 的 Critic，改为用同一组采样的相对优势更新策略。文中给出可复现的实现要点。</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://blog.llmgo.top/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/</loc>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blog.llmgo.top/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/" />
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://blog.llmgo.top/og/zh/tiered-kv-cache-offloading-lmcache-mooncake-gds.png</image:loc>
+      <image:title>分层 KV Cache 池化与分布式卸载架构：从 LMCache、Mooncake Store 到 GPUDirect Storage</image:title>
+      <image:caption>从重算与传输交叉点数学推导切入，深度拆解 vLLM KVConnector V1 逐层异步流水线、LMCache 分块哈希、Mooncake RDMA 全局内存池与 cuFile GPUDirect Storage 零拷贝架构。</image:caption>
     </image:image>
   </url>
   <url>
@@ -1140,7 +1196,7 @@
     <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://blog.llmgo.top/" />
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
@@ -1149,7 +1205,7 @@
     <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/about/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/about/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://blog.llmgo.top/about/" />
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1158,7 +1214,7 @@
     <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/articles/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/articles/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://blog.llmgo.top/articles/" />
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
@@ -1373,6 +1429,20 @@
     </image:image>
   </url>
   <url>
+    <loc>https://blog.llmgo.top/en/articles/cli-coding-agent-governed-agent-os-architecture/</loc>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/articles/cli-coding-agent-governed-agent-os-architecture/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/articles/cli-coding-agent-governed-agent-os-architecture/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blog.llmgo.top/articles/cli-coding-agent-governed-agent-os-architecture/" />
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://blog.llmgo.top/og/en/cli-coding-agent-governed-agent-os-architecture.png</image:loc>
+      <image:title>CLI Coding Agents &amp; Local Governed Agent OS: Plan/Execute FSMs, Atomic Patching, and Bubblewrap Sandboxes</image:title>
+      <image:caption>Systems teardown of production CLI coding agents and local-first governed Agent OS runtimes: read-only Plan/Execute state machines, optimistic-locked AST file patching, Linux Bubblewrap (bwrap) sandboxes, Git worktree concurrency, and cache-aligned compaction.</image:caption>
+    </image:image>
+  </url>
+  <url>
     <loc>https://blog.llmgo.top/en/articles/container-networking-veth-bridge-iptables/</loc>
     <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/articles/container-networking-veth-bridge-iptables/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/articles/container-networking-veth-bridge-iptables/" />
@@ -1552,6 +1622,20 @@
       <image:loc>https://blog.llmgo.top/og/en/environment-scaling-agent-guide.png</image:loc>
       <image:title>Agent Environment Scaling: Tasks, Reset, and Checks</image:title>
       <image:caption>What agent environment scaling needs: varied tasks, a resettable state, independent checks, a careful reading of terminal scores, and cleanup after a timeout.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://blog.llmgo.top/en/articles/fault-tolerant-llm-training-async-checkpoint-nccl-sdc/</loc>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/articles/fault-tolerant-llm-training-async-checkpoint-nccl-sdc/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/articles/fault-tolerant-llm-training-async-checkpoint-nccl-sdc/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blog.llmgo.top/articles/fault-tolerant-llm-training-async-checkpoint-nccl-sdc/" />
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://blog.llmgo.top/og/en/fault-tolerant-llm-training-async-checkpoint-nccl-sdc.png</image:loc>
+      <image:title>Hyperscale LLM Training Fault Tolerance: Async Checkpointing, NCCL Flight Recorder, and SDC Defense</image:title>
+      <image:caption>First-principles reliability engineering for multi-thousand-GPU training: Young-Daly MTBF math, PyTorch DCP two-stage async in-memory checkpointing, NCCL Flight Recorder deadlock forensics, Xid faults, and Silent Data Corruption.</image:caption>
     </image:image>
   </url>
   <url>
@@ -2213,6 +2297,20 @@
     </image:image>
   </url>
   <url>
+    <loc>https://blog.llmgo.top/en/articles/structured-output-constrained-decoding-xgrammar-fsm/</loc>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/articles/structured-output-constrained-decoding-xgrammar-fsm/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/articles/structured-output-constrained-decoding-xgrammar-fsm/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blog.llmgo.top/articles/structured-output-constrained-decoding-xgrammar-fsm/" />
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://blog.llmgo.top/og/en/structured-output-constrained-decoding-xgrammar-fsm.png</image:loc>
+      <image:title>Structured Outputs &amp; Constrained Decoding: Outlines FSM, XGrammar PDA, and Speculative Synergy</image:title>
+      <image:caption>Deep dive into BPE-to-grammar boundary alignment, Outlines regex DFA compilation bounds, XGrammar pushdown automata with adaptive token mask caching, CPU-GPU overlap, and EAGLE-3/MTP speculative decoding.</image:caption>
+    </image:image>
+  </url>
+  <url>
     <loc>https://blog.llmgo.top/en/articles/tcp-congestion-control-reno-cubic-bbr-quic-http3/</loc>
     <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/articles/tcp-congestion-control-reno-cubic-bbr-quic-http3/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/articles/tcp-congestion-control-reno-cubic-bbr-quic-http3/" />
@@ -2238,6 +2336,20 @@
       <image:loc>https://blog.llmgo.top/og/en/test-time-compute-grpo.png</image:loc>
       <image:title>GRPO and Test-Time Compute without a Critic</image:title>
       <image:caption>What test-time compute moves into the generation step, and how GRPO removes PPO&apos;s critic and updates the policy from advantages inside a sampled group.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://blog.llmgo.top/en/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/</loc>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://blog.llmgo.top/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/" />
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://blog.llmgo.top/og/en/tiered-kv-cache-offloading-lmcache-mooncake-gds.png</image:loc>
+      <image:title>Tiered KV Cache Pooling &amp; Offloading: LMCache, Mooncake Store, and GPUDirect Storage</image:title>
+      <image:caption>First-principles engineering guide to 4-tier KV cache offloading (HBM, Host DRAM, cuFile GPUDirect Storage, RDMA), dissecting vLLM KVConnector V1 layer pipelining, LMCache chunk hashing, and Mooncake Store.</image:caption>
     </image:image>
   </url>
   <url>
@@ -2273,7 +2385,7 @@
     <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/models/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/models/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://blog.llmgo.top/models/" />
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2282,7 +2394,7 @@
     <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/projects/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/projects/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://blog.llmgo.top/projects/" />
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2291,7 +2403,7 @@
     <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/tools/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/tools/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://blog.llmgo.top/tools/" />
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -2300,7 +2412,7 @@
     <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/models/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/models/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://blog.llmgo.top/models/" />
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2309,7 +2421,7 @@
     <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/projects/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/projects/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://blog.llmgo.top/projects/" />
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2318,7 +2430,7 @@
     <xhtml:link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/tools/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/tools/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://blog.llmgo.top/tools/" />
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>

@@ -6,7 +6,7 @@ tag: Heterogeneous AI
 tagClass: tag-cyan
 category: Inference Systems
 series: llm-inference
-seriesOrder: 20
+seriesOrder: 22
 description: "First-principles guide to migrating LLM inference from CUDA/vLLM to Huawei Ascend (DaVinci Cube/Vector, MindIE, vllm-ascend, msModelSlim W8A8, HCCL) and Alibaba T-Head Zhenwu PPU 810E."
 featured: true
 featuredStats:

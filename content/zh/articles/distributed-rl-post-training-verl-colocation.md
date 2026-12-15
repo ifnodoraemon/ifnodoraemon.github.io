@@ -532,6 +532,8 @@ tools:
    - **根因定位**：`RayPPOTrainer` 启动 `ActorRolloutRefWorker` 时会申请 `STRICT_PACK` 放置组（Placement Group），要求全部 $8 \times 8 = 64$ 张 GPU 同时到齐才能完成分布式世界大小（World Size）建链；若底层 Kubernetes 使用默认逐 Pod 调度器，两个 64 卡作业各抢到 32 张卡便会永久互锁。
    - **根治手段**：在 Kubernetes 编排层强制为 KubeRay `RayCluster` 注入 Volcano `PodGroup` 或 Kueue 批处理准入控制，实施 `All-or-Nothing` 成组调度，核心调度器插件机制详见 [对 K8s 调度器动刀：基于 Scheduling Framework 插件架构定制开发、Gang Scheduling 批处理调度与 Descheduler 重调度](/articles/k8s-scheduling-framework-custom-plugin-gang-scheduling/)。
 
+当训练与 RL 集群规模继续扩展到数千乃至上万卡时，如何借助两阶段异步内存 Checkpoint、`NCCL Flight Recorder` 死锁黑匣子与 SDC 静默数据损坏金丝雀探针保障长期稳定训练，可参阅下一章 [万卡训练集群高可用容错与自愈实战：异步内存 Checkpoint、NCCL Flight Recorder 与静默数据损坏排障](/articles/fault-tolerant-llm-training-async-checkpoint-nccl-sdc/)。
+
 ---
 
 ## 常见问题 (FAQ)

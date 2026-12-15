@@ -476,7 +476,7 @@ graph TD
 3. **规则文件是永久记忆**。每次踩坑都编码进 `AGENTS.md`，你的 AI 队友就会越来越懂你的项目
 4. **会话是消耗品**。别惧怕开新 chat。30 轮后换新会话，注入必要文档重新开始，质量比续聊高得多
 
-最后一句话：**AI 编程工具的天花板，不是模型智商，而是你驾驭它的方法论。** 本文的六大方法加上五大反模式，就是你从"被 AI 用"到"用 AI"的完整路线图。
+最后一句话：**AI 编程工具的天花板，不是模型智商，而是你驾驭它的方法论。** 本文的六大方法加上五大反模式，就是你从"被 AI 用"到"用 AI"的完整路线图。如果你想进一步深入 Claude Code、`Doraemon Code` 与 `Navi` 背后的底层系统实现（读写分离 Plan/Execute 状态机、乐观锁与 AST 校验原子编辑引擎、Linux Bubblewrap 沙箱与 Git Worktree 并发隔离），请继续阅读下一章 [CLI 编程智能体与本地受治理 Agent OS 架构：Plan/Execute 状态机、原子编辑与 Bubblewrap 沙箱](/articles/cli-coding-agent-governed-agent-os-architecture/)。
 
 ---
 
