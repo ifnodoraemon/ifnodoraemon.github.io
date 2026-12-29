@@ -168,9 +168,9 @@ import asyncio
 from browser_use import Agent, BrowserProfile, BrowserSession, ChatOpenAI
 
 # 1. Configure the multimodal vision backbone
-# For production, utilize models with strong spatial grounding (GPT-5.4, Claude Sonnet 4.6, Gemini 3.1 Pro, or Qwen2.5-VL)
+# For production, use models with strong spatial grounding (GPT-6.3 Astra, Claude Sonnet 5.6, Gemini Helium, or open-weight VLMs)
 llm = ChatOpenAI(
-    model="gpt-5.4",
+    model="gpt-6.2-sol",
     temperature=0.0,
     api_key=os.getenv("OPENAI_API_KEY"),
 )
@@ -242,7 +242,7 @@ Autonomous web agents do not completely supplant direct API calls. Production sy
 ## Frequently Asked Questions (FAQ)
 
 ### Q1: Does capturing screenshots on every step cause token costs to explode?
-No. Browser-use automatically compresses and resizes screenshots (typically capping resolution at 1280px width), keeping per-image consumption within a few hundred tokens. Combined with distilled DOM pruning, the average per-step cost remains between **800 and 2,500 tokens**. For high-volume private workflows, hosting open-weight models (such as Qwen2.5-VL-72B via [vLLM Serving](/en/articles/vllm-serving-guide/)) reduces per-token marginal costs to near zero.
+No. Browser-use automatically compresses and resizes screenshots (typically capping resolution at 1280px width), keeping per-image consumption within a few hundred tokens. Combined with distilled DOM pruning, the average per-step cost remains between **800 and 2,500 tokens**. For high-volume private workflows, hosting open-weight multimodal models (such as Qwen4-35B-A3B or Qwen2.5-VL via [vLLM Serving](/en/articles/vllm-serving-guide/)) reduces per-token marginal costs to near zero.
 
 ### Q2: How does the agent track state across multi-tab popups?
 Browser-use maintains an integrated tab manager. When a click triggers `window.open` or a popup, Playwright catches the `context.on('page')` event and injects the active tab list (`available_tabs: [Tab 0: Home, Tab 1: Checkout]`) into the prompt state. The model issues `switch_tab(tab_id=1)` commands while maintaining unified execution history in the primary controller.

@@ -9,14 +9,14 @@ series: llm-post-training
 seriesOrder: 1
 description: An in-depth exploration of designing effective prompts to improve model output quality. Covers core techniques like Few-Shot, Chain-of-Thought, and ReAct with practical examples.
 extraTags:
-  - GPT-5.4
-  - Claude 4.6
+  - GPT-6.3 Astra
+  - Claude 5.6
   - Prompt
 ---
 
 ## What is Prompt Engineering?
 
-Prompt Engineering is the technique of designing and optimizing input prompts to guide large language models to produce desired outputs. As the reasoning capabilities of models like GPT-5.4 and Claude Sonnet 4.6 continue to grow, prompt engineering has evolved from simple instruction drafting into a systematic technical discipline.
+Prompt Engineering is the technique of designing and optimizing input prompts to guide large language models to produce desired outputs. As adaptive reasoning capabilities in models like GPT-6.3 Astra, Claude Opus/Sonnet 5.6, and Gemini 4 continue to mature, prompt engineering has evolved from simple instruction drafting into a systematic technical discipline.
 
 A good prompt strikes a balance between **clarity**, **contextual richness**, and **constraint precision**. This guide will systematically cover best practices in prompt engineering, from core strategies to practical tips.
 
@@ -46,7 +46,7 @@ Input: "Large Language Model" → Output:
 
 ### 2. Chain-of-Thought (CoT)
 
-Encourages the model to reason step-by-step rather than jumping straight to the answer. The GPT-5.4 Thinking mode essentially internalizes CoT as a native capability of the model.
+Encourages the model to reason step-by-step rather than jumping straight to the answer. Modern reasoning engines (such as GPT-6.3 Astra and Claude 5.6's always-on Adaptive Thinking) internalize CoT as a budget-controlled native capability.
 
 ```text
 Question: A store offers a 20% discount. For an item originally priced at $250,
@@ -94,7 +94,7 @@ Earlier `BootstrapFewShot` algorithms merely utilized a teacher model to generat
 import dspy
 from dspy.teleprompt import MIPROv2
 
-dspy.configure(lm=dspy.LM("openai/gpt-5.4"))
+dspy.configure(lm=dspy.LM("openai/gpt-6.2-sol"))
 
 # Prepare labeled training examples
 my_dataset = [
@@ -169,7 +169,7 @@ final_prompt = ChatPromptTemplate.from_messages([
     ("human", "{user_query}")
 ])
 
-llm = ChatOpenAI(model="gpt-5.4")
+llm = ChatOpenAI(model="gpt-6.2-sol")
 response = llm.invoke(final_prompt.format_messages(user_query="How to resolve a database deadlock?"))
 ```
 
@@ -183,7 +183,7 @@ prompts:
   - file://prompts/system_v1.txt
   - file://prompts/system_v2_dspy_optimized.txt
 providers:
-  - openai:gpt-5.4
+  - openai:gpt-6.2-sol
   - anthropic:messages:claude-sonnet-4-6
 tests:
   - vars:
@@ -235,7 +235,7 @@ class SecurityException(PermissionError):
     """Raised when a high-risk prompt injection or jailbreak payload is detected."""
 
 
-# Before ever hitting the core GPT-5.4, pass the input through the extremely fast, cheap Guard model for binary classification
+# Before hitting the frontier model (e.g., Claude Opus 5.6 / GPT-6.3 Astra), run a fast, cheap Guard model for binary classification
 tokenizer = AutoTokenizer.from_pretrained("meta-llama/Llama-Prompt-Guard-2-86M")
 model = AutoModelForSequenceClassification.from_pretrained("meta-llama/Llama-Prompt-Guard-2-86M")
 
@@ -256,9 +256,9 @@ Different models respond to prompts in varying ways. Here are the prompting tips
 
 | Model | Best Suited For | Prompting Tip |
 |------|----------|----------|
-| GPT-5.4 | Complex reasoning, code generation | Use Thinking mode, explicitly ask to show reasoning steps |
-| Claude Sonnet 4.6 | Long document analysis, Agent tasks | Leverage the 200K standard / 1M Beta context window |
-| Gemini 3.1 Pro | Multimodal, ultra-long context | Pair with image/video/audio inputs, utilize 1M+ window |
+| GPT-6.3 Astra | Hard science, cross-file coding, native multimodal | Bound reasoning budgets; watch the `>272K` input pricing tier |
+| Claude Opus / Sonnet 5.6 | Autonomous coding, long documents, agent workers | Keep system prefixes byte-stable for Prompt Caching; tune Adaptive Thinking |
+| Gemini 4 Carbon / Helium | Multimodal reasoning and concise generation | Use 1M native window; prefer Helium for cost-efficient high-throughput workers |
 
 ## Practical Advice
 

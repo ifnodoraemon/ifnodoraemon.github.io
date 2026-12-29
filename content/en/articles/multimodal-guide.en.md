@@ -7,7 +7,8 @@ tagClass: tag-emerald
 category: Model Engineering
 series: llm-post-training
 seriesOrder: 2
-description: Explore the vision and text capabilities of multimodal models like GPT-5.4 and Gemini 3.1 Pro, with practical use cases in image and video analysis.
+description: Explore the text, image, audio, and video capabilities of GPT-6.3 Astra, Gemini 4 Carbon / Helium, and Claude Sonnet 5.6, with practical engineering examples.
+updated: 2026-12-29
 ---
 
 ## What is Multimodal AI?
@@ -16,11 +17,12 @@ Multimodal AI refers to artificial intelligence systems capable of simultaneousl
 
 | Model | Text | Image | Audio | Video | Code |
 |------|:----:|:----:|:----:|:----:|:----:|
-| GPT-5.4 | ✅ | ✅ | ✅ | ❌ | ✅ |
-| Claude Sonnet 4.6 | ✅ | ✅ | ❌ | ❌ | ✅ |
-| Gemini 3.1 Pro | ✅ | ✅ | ✅ | ✅ | ✅ |
+| GPT-6.3 Astra | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Claude Sonnet 5.6 | ✅ | ✅ | ❌ | ❌ | ✅ |
+| Gemini 4 Carbon / Helium | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Kimi K3.2 Flash | ✅ | ✅ | — | ✅ | ✅ |
 
-> Gemini 3.1 Pro is currently the only model with native support for **all five modalities**, with a significant advantage in video understanding.
+> As of December 2026, both GPT-6.3 Astra and the Gemini 4 family natively cover **all five modalities**, and Kimi K3.2 Flash adds native image and video input; always confirm exact API modality endpoints against vendor release notes.
 
 ## Core Capabilities
 
@@ -30,7 +32,7 @@ In 2026, if you treat multimodal models simply as a "give it a picture, get some
 
 All foundational vision models operate on underlying **Vision Transformers (ViT)**. They don't process the entire image at once; they chop it up and compress it into specific resolution blocks (Patches):
 
-- **Base Token Overhead**: Using GPT-5.4 as an example, every image first deducts an initialization overhead of 85 base tokens.
+- **Base Token Overhead (Classic ViT Tile Example)**: Using OpenAI's classic 512px tiling formula as an illustration, every image starts with 85 base tokens (always verify current flagship tokenizer billing docs).
 - **Patch Scaling**: Assuming it slices the image into 512x512 blocks (Tiles), each Tile corresponds to 170 tokens.
 - **The Cost Assassin**: If you upload a raw 4K resolution (3840 × 2160) high-definition image, it is first proportionally scaled to fit within 2048 × 2048 (becoming 2048 × 1152), and then scaled again so the shortest side is 768px (becoming 1365 × 768). Sliced into 512 × 512 tiles, this produces `ceil(1365/512) * ceil(768/512) = 3 * 2 = 6` tiles.
 - **The Final Bill**: `85 + (6 * 170) = 1,105 Tokens`. That is just the starting cost of "glancing" at a single image! Without automatic downscaling (40 raw 512 × 512 tiles), the token bill would be astronomical.
@@ -60,7 +62,7 @@ def resize_for_llm(img_path, max_edge=1024):
 
 ### 2. Video Understanding (Gemini's Exclusive Advantage)
 
-Gemini 3.1 Pro's video understanding capability is currently the most advanced:
+Both Gemini 4 Carbon / Helium and GPT-6.3 Astra support native video understanding (shown below with the Gemini Files API):
 
 ```python
 import time
@@ -79,9 +81,9 @@ while video_file.state.name == "PROCESSING":
 if video_file.state.name != "ACTIVE":
     raise RuntimeError(f"Video processing failed with state: {video_file.state.name}")
 
-# 3. Analyze video content (use gemini-3.1-pro or gemini-3.1-pro-preview per your account's model list)
+# 3. Analyze video content (match your account's active model ID, e.g., gemini-4-carbon or gemini-helium)
 response = client.models.generate_content(
-    model="gemini-3.1-pro",
+    model="gemini-helium",
     contents=[
         video_file,
         "Please analyze this product demo video in detail:\n"
@@ -108,11 +110,11 @@ A massive watershed in 2026 for multimodal AI lies in the **Latency of Voice Con
 
 **The "Cascading Latency" Disaster of Traditional Pipeline Architectures**:
 - **Step 1 (ASR)**: Speech-to-Text (Whisper, ~300ms overhead)
-- **Step 2 (LLM)**: Text-to-Text (GPT-4, Time-To-First-Token ~400ms)
+- **Step 2 (LLM)**: Text-to-Text (standard text LLM, typical TTFT ~400ms)
 - **Step 3 (TTS)**: Text-to-Speech (ElevenLabs streaming, ~300ms overhead)
 - **Total Latency**: Easily breeches 1000ms (1 second), and **completely loses the user's tone, laughter, and emphasis** (it's entirely flattened by the ASR into cold text).
 
-**Native End-to-End Architectures (e.g., GPT-5.4 Voice Mode APIs)**:
+**Native End-to-End Architectures (e.g., GPT-6.3 Astra / Gemini native audio APIs)**:
 Native multimodal models entirely skip the intermediate text-translation middleman. They directly consume the audio waveform array and predict the output audio waveform array.
 - **Time Advantage**: Response latency is reliably rock-solid at **250ms - 320ms** (hugging the threshold of natural human conversational reaction times).
 - **Spatial Advantage**: It retains 100% of spatial and emotional prompt hints. You can literally instruct it to "whisper in a sarcastic tone"—an impossible feat for traditional text-stitched pipelines.
@@ -169,7 +171,7 @@ class InvoiceData(BaseModel):
 client = instructor.from_openai(OpenAI())
 
 invoice_info = client.chat.completions.create(
-    model="gpt-5.4",
+    model="gpt-6.3-astra",
     response_model=InvoiceData, # Enforce outputting this exact schema
     messages=[
         {
@@ -187,17 +189,17 @@ print(invoice_info.model_dump_json(indent=2))
 
 ### Key Challenges in Multimodal Pipelines
 - **Concurrency & Retry Mechanisms**: Because image processing is time-consuming, production environments must process requests asynchronously using message queues (like RabbitMQ / Kafka) and implement automatic retries on `json_decode_error`.
-- **Cost Efficiency (Vision Routing)**: When processing video streams (like anomaly detection in security cameras), use a lightweight local vision model (e.g., Llama-Vision-8B) to pre-filter frames. Only send frames suspected of anomalies to GPT-5.4 or Gemini 3.1 Pro for deep analysis. This can save up to 90% of API costs.
+- **Cost Efficiency (Vision Routing)**: When processing video streams (like anomaly detection in security cameras), use a lightweight local vision model (e.g., Llama-Vision-8B) to pre-filter frames. Only send frames suspected of anomalies to GPT-6.3 Astra or Gemini Helium for deep analysis. This can save up to 90% of vision token costs.
 
 ## Model Selection Guide
 
 | Scenario | Recommended Model | Reason |
 |------|----------|------|
-| Image OCR / Document Analysis | GPT-5.4 or Claude Sonnet 4.6 | High accuracy in text extraction |
-| Video Content Understanding | Gemini 3.1 Pro | Only one with native video support |
-| UI/UX Review | Claude Sonnet 4.6 | Superior in design understanding and suggestions |
-| Audio Transcription & Analysis | GPT-5.4 | Native audio support with accurate recognition |
-| Mixed Modality Reasoning | Gemini 3.1 Pro | Strongest in multimodal reasoning |
+| Image OCR / Document Analysis | GPT-6.3 Astra or Claude Sonnet 5.6 | High-accuracy OCR and layout parsing |
+| Video Content Understanding | Gemini 4 Carbon / Helium or GPT-6.3 Astra | Native video frame and temporal reasoning |
+| UI/UX Review | Claude Sonnet 5.6 | Strong visual-to-code feedback |
+| Audio Transcription & Analysis | GPT-6.3 Astra or Gemini Helium | Native audio ingestion and semantic analysis |
+| High-Volume Video / Image Batch | Kimi K3.2 Flash or Qwen4-35B-A3B | Ultra-low token pricing and cache discounts |
 
 ## Best Practices & Caveats
 
@@ -211,7 +213,7 @@ print(invoice_info.model_dump_json(indent=2))
 ## Frequently Asked Questions (FAQ)
 
 ### Q1: How do multimodal models handle long video inputs?
-Models like Gemini 3.1 Pro natively support long video understanding. In practice, developers can extract keyframes or process videos in segments, combined with [Prompt Engineering Practice Guide](/en/articles/prompt-engineering-guide/) to optimize analysis accuracy and efficiency.
+Models such as Gemini 4 Carbon / Helium and GPT-6.3 Astra natively support long video understanding. In practice, developers can extract keyframes or process videos in segments, combined with [Prompt Engineering Practice Guide](/en/articles/prompt-engineering-guide/) to optimize analysis accuracy and efficiency.
 
 ### Q2: How are Vision Tokens calculated?
 Multimodal models typically split images into Patches based on Vision Transformers (ViT). High-resolution images lead to massive token consumption, so performing downsampling in the backend is recommended to balance costs and parsing precision.

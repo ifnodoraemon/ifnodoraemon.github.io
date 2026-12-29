@@ -7,110 +7,151 @@ tagClass: tag-purple
 category: AI Agent
 series: ai-agent
 seriesOrder: 2
-description: A deep dive into the evolution of AI Agent architectures, exploring the 4-layer control plane extrapolation from Prompt, Context, Harness to Loop Engineering, and the 4 diseases of the ReAct architecture.
+description: "Concentric Prompt→Context→Harness→Loop control planes, absorbing Markov chain compounding-error math vs local retry-with-verifier, 5-tuple convergence controller, and a sliding-window Doom-loop detector in Python."
+updated: 2026-12-29
 ---
 
-In today's AI Agent development circle, you must have been bombarded by a sea of jargon: ReAct, Plan-and-Execute, RAG, MCP, Doom-loop, Maker-checker, LangGraph, State Machines... 
-These concepts are often scattered, leading us to blindly tweak Prompts based on intuition when encountering "poor AI performance".
+## 1. Four Concentric Control Planes: Prompt → Context → Harness → Loop
 
-This article combines the latest industry engineering practices with deep thinking to outline a clear causal chain for you. You will see that AI Agent development has undergone four paradigm shifts: **Prompt Engineering -> Context Engineering -> Harness Engineering -> Loop Engineering**.
+Agent architecture has steadily shifted outward from phrasing tweaks toward **autonomous, convergent, cost-bounded runtimes**. Each outer plane bounds the blast radius of failures inside the inner planes:
 
-These are not four completely different technologies, but **four nested levels of "control plane extrapolation"**. Each layer attempts to address the structural blind spots left by the previous one.
+```mermaid
+flowchart TB
+    subgraph L4["Loop Engineering (Convergence / Circuit Breakers / Loop Detection)"]
+        subgraph L3["Harness Engineering (Sandbox / Tool Contracts / Idempotency)"]
+            subgraph L2["Context Engineering (Virtual RAM / Prefix Stability / Compaction)"]
+                subgraph L1["Prompt Engineering (Instructions / Constraints / Few-Shot)"]
+                end
+            end
+        end
+    end
+    L4 -->|"Exit Code / State Digest / Budget"| OUT["Deterministic Terminal State (Converged / Escalated / Aborted)"]
+```
 
----
+| Control Plane | Primary Responsibility | Failure Mode Mitigated | Companion Guide |
+|---------------|------------------------|------------------------|-----------------|
+| **Prompt Engineering** | Single-turn instructions & formatting | Instruction drift, schema violations | [Prompt Engineering Guide](/en/articles/prompt-engineering-guide/) |
+| **Context Engineering** | Bounded token RAM & external paging | Attention dilution, cache busts, poisoning | [Context Engineering Guide](/en/articles/context-engineering-guide/) |
+| **Harness Engineering** | Sandboxes, tool permissions, side effects | Escapes, duplicate mutations, dirty state | [Agent Environment Scaling](/en/articles/environment-scaling-agent-guide/) |
+| **Loop Engineering** | Multi-step convergence, recovery & stop rules | **ReAct's 4 failures: doom loops, drift, runaway cost, fake completion** | This guide |
 
-## 0. The Origin and Dilemma: The 4 Chronic Diseases of ReAct Architecture
+## 2. Why Bare ReAct Fails: Absorbing Markov Compounding Error Math
 
-It all started with the **ReAct (Reasoning + Acting)** architecture proposed in 2022. It gave large models the ability to interact with the environment using a minimalist three-step logic (Thought -> Action -> Observation).
+Model a bare, unverified $T$-step ReAct chain with per-step success probability $p$:
 
-However, when deploying ReAct into real, long-horizon production environments, it exposed four structural diseases that could not be solved simply by "making the model smarter":
+$$P_{\text{chain}} = p^T$$
 
-1. **Error Compounding**: The iron law of probability. With a 95% accuracy rate per step, the overall success rate drops to about 36% after 20 steps. Long-term tasks must have error correction mechanisms rather than unidirectional accumulation.
-2. **Doom-loop**: After a model encounters a failure, because the context is filled with "failed" records, it paradoxically reinforces its tendency to blindly retry. Without external interruption mechanisms, an Agent can fall into an infinite reboot or repeat tool-call death spiral.
-3. **Context Explosion and Pollution**: The intermediate products of every attempt are appended to the history, making the context increasingly dirty. The model's attention is severely diluted, and performance experiences a measurable cliff-like drop.
-4. **Lack of Independent Verification**: In the ReAct architecture, the model acts as both the "athlete" and the "referee". A successful tool call doesn't mean the task is advancing in the right direction, and the model easily falls into "blind confidence".
+Even at a strong `p = 0.95`:
+- At `T = 5`: $0.95^5 \approx 77.4\%$;
+- At `T = 15`: $0.95^{15} \approx 46.3\%$;
+- At `T = 30`: $0.95^{30} \approx 21.5\%$ (nearly four in five runs fail).
 
-To solve these four chronic diseases, the Agent engineering system began its outward four-stage evolution.
+Viewed as an **absorbing Markov chain**, entering an unverified bad state (corrupted edit or poisoned premise) traps the rest of the trajectory.
 
----
+**Loop engineering flips the curve via local retry-with-verifier.** Suppose a deterministic verifier (compiler, unit test, schema check) catches failures with recall $r$, and each step permits up to $k$ bounded recovery attempts with conditional recovery probability $p'$:
 
-## Layer 1: Prompt Engineering (Controlling "How to Say")
+$$p_{\text{eff}} = p + (1 - p)\cdot r \cdot \left[1 - (1 - p')^k\right]$$
 
-*   **Core Action**: Adjusting the conditional probability distribution of the large model and narrowing the variance of the sampling space through techniques like Few-shot, Chain of Thought (CoT), and Role-playing.
-*   **Control Plane**: **Message Layer**. You control how instructions are precisely expressed in this round of conversation.
-*   **Fatal Blind Spot**: A prompt is a static manual. When the system needs to process real-time data sources or updated codebases, even the best-written Prompt cannot cope with dynamic information changes. You cannot deal with a dynamic world using static instructions.
+Plugging in $p = 0.95$, $r = 0.95$, $p' = 0.60$, and $k = 2$:
 
----
+$$p_{\text{eff}} = 0.95 + 0.05 \times 0.95 \times (1 - 0.4^2) = 0.9899$$
 
-## Layer 2: Context Engineering (Controlling "What to See")
+Over `T = 30` steps, end-to-end chain success jumps from **`21.5%` to `0.9899^30 ≈ 73.7%`**—powered by cheap local verification rather than blindly buying larger models.
 
-To solve information obsolescence and absence, engineers began building RAG (Retrieval-Augmented Generation), memory management systems, and progressive disclosure mechanisms.
-*   **Core Action**: Filling the context window with exactly the right amount of valid information. Filtering out noisy Context that distracts attention through Recall and Rerank.
-*   **Control Plane**: **Session Layer**. You control the data sources the model can access before reasoning.
-*   **Fatal Blind Spot**: **Seeing the right information ≠ Making the right decision**. Even if the Context is fed extremely accurately, the model might still make unauthorized, dangerous, or redundant operations based on the correct knowledge (e.g., understanding the architecture diagram and taking the initiative to delete the database). What it lacks is not information input, but action constraints.
+## 3. Four Production Diseases of Bare ReAct Loops
 
----
+1. **Doom loops**: issuing identical tool calls or oscillating `A → B → A → B`.
+2. **Goal drift**: fixing an unrelated lint warning on step 8 and refactoring half the repo by step 12.
+3. **Budget runaway**: replaying 100K contexts repeatedly against flaky `429` endpoints with no hard cap.
+4. **Premature victory**: trusting an empty test run or model assertion `"DONE"` without running final invariants.
 
-## Layer 3: Harness Engineering (Controlling "How to Do")
+## 4. The 5-Tuple Convergence Controller
 
-*"Agent = Model + Harness"*
+Design every production agent loop as an explicit 5-tuple:
 
-At this layer, development focus shifted to the **Harness/scaffolding** built around the model. For example, using frameworks like LangGraph to design strict state machine boundaries (see our guide on [Building AI Agent Applications from Scratch](/en/articles/build-ai-agent/)).
-*   **Core Action**: Introducing permission controls, tool standardization (like the MCP protocol), and crucially, **Maker-Checker separation (separation of execution and acceptance)**.
-*   **Operation Mechanism**: The model (Maker) is only responsible for generating artifacts (like a piece of code). The Harness is responsible for executing real verification in a sandbox (like running `npm run test`). The test suite (Checker) gives an objective physical judgment, rather than letting the model say "I think it's done well".
-*   **Control Plane**: **System Layer**. The Agent can only operate within a whitelist, and all actions are anchored by physical facts (like Exit code 0).
-*   **Fatal Blind Spot**: Harness is a perfect quality inspection line, but it is not a production scheduling system. It can prevent the Agent from making mistakes at every step, but it doesn't know **when to stop the task**. As long as it is not called to stop, the Agent might burn thousands of dollars wildly within a compliant boundary.
+$$\mathcal{L} = (\mathcal{B}, \mathcal{V}, \mathcal{D}, \mathcal{R}, \mathcal{E})$$
 
----
+- **Budget envelope $\mathcal{B}$**: hard external caps on `max_steps`, `max_wall_seconds`, `max_total_tokens`, and `max_cost_usd`.
+- **Stopping verifier $\mathcal{V}$**: independent deterministic checks distinguishing real completion from self-reported claims.
+- **Doom-loop detector $\mathcal{D}$**: sliding-window action and state hashes catching repeats and short cycles.
+- **Tiered recovery $\mathcal{R}$**: traceback injection on first miss → isolated critique or checkpoint rollback on repeat (see [Agent Reflection & Self-Correction](/en/articles/agent-reflection-self-correction/)).
+- **Explicit escape exits $\mathcal{E}$**: emit typed exit codes (`STEP_BUDGET`, `DOOM_LOOP`, `COST_CAP`, `VERIFIER_REJECT`, `HUMAN_ESCALATION`) plus the last checkpoint snapshot.
 
-## Layer 4: Loop Engineering (Controlling "When to Stop")
+## 5. Runnable Python: Sliding-Window Doom-Loop Detector
 
-**"You are no longer writing prompts for the Agent; you are designing a loop that prompts the Agent."**
+This dependency-free detector catches **Period-1 repeats**, **Period-2/3 oscillations**, and **state stagnation**:
 
-True Loop Engineering is absolutely not simply writing a `while(true)`. It is a **Convergence Control System**. A production-grade Loop must strictly consist of the following five components:
+```python
+from collections import deque
+import hashlib
+import json
+from typing import Any, Optional
 
-1. **Goal and Termination Conditions (GOAL)**:
-   It must be metrics that can be objectively judged by machines and code (e.g., all tests pass and coverage > 90%). This is the soul of the Loop. If you can't write termination conditions, absolutely do not start the loop.
-2. **Drive (DRIVE)**:
-   Automatically assembles the Prompt based on the current state to drive the next action.
-3. **Execution Constraints (HARNESS)**:
-   Inherits all security protections, tool calls, and sandbox execution mechanisms from the third layer (detailed in [7 Runtime Practices for Building AI Agents](/en/articles/agent-runtime-practices/)).
-4. **Independent Referee (CHECKER)**:
-   An independent verification node with an **isolated context**. The evaluator cannot see the Agent's original reasoning path, only the final artifact and scoring rubric. This eliminates the model's cognitive bias (preventing the model from being "convinced" by its own previous faulty reasoning).
-5. **Safety Gates (GATES)**:
-   The ultimate weapon to terminate Doom-loops. You must set a Max Iterations limit, a Max Budget, and No-Progress Detection (forcefully blocking and requesting human intervention / Human-in-the-loop when continuous cyclic calls are detected).
+class DoomLoopDetector:
+    """Sliding-window detector using canonical action and state hashes."""
 
-*   **Control Plane**: **Lifecycle Layer**. You design the entire process of a task from startup to convergence and completion.
+    def __init__(self, window_size: int = 12, max_repeat: int = 3, max_stagnant: int = 4) -> None:
+        self.window: deque[tuple[str, str]] = deque(maxlen=window_size)
+        self.max_repeat = max_repeat
+        self.max_stagnant = max_stagnant
+        self.stagnant_steps = 0
+        self.last_state_hash: Optional[str] = None
 
----
+    @staticmethod
+    def _digest(payload: Any) -> str:
+        raw = json.dumps(payload, sort_keys=True, ensure_ascii=False, default=str)
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
 
-## Endgame: Four-Layer Nesting and Troubleshooting Guide
+    def record(self, tool_name: str, tool_args: dict[str, Any], state_snapshot: Any) -> Optional[str]:
+        """Return a structured loop code if stuck, or None when progressing."""
+        action_fp = self._digest({"tool": tool_name, "args": tool_args})
+        state_fp = self._digest(state_snapshot)
+        self.window.append((action_fp, state_fp))
 
-Understanding the evolution of these four layers, you will find they are **nested**:
-`The Loop runs the Harness internally -> Every step of the Harness assembles Context -> The assembled Context finally forms the Prompt.`
+        # 1. Identical (action, state) repeated within sliding window
+        matches = sum(1 for item in self.window if item == (action_fp, state_fp))
+        if matches >= self.max_repeat:
+            return f"REPEATED_ACTION_STATE(count={matches}, tool={tool_name})"
 
-Mastering this causal chain, the next time your Agent crashes, you won't need to blindly modify the System Prompt. Please refer to the following quick reference table for dimensionality reduction strikes:
+        # 2. Period-2 / Period-3 oscillation cycles (A -> B -> A -> B)
+        items = list(self.window)
+        for period in (2, 3):
+            if len(items) >= period * 2 and items[-period:] == items[-period * 2 : -period]:
+                return f"OSCILLATION_LOOP(period={period})"
 
-| The Symptom You Encounter | The Layer the Problem is Likely In | Recommended Solution |
-| :--- | :--- | :--- |
-| Agent gives irrelevant answers, chaotic format, or wrong roleplay | **Prompt Layer** | Modify instruction wording, add high-quality Few-shot examples, force JSON mode. |
-| Agent confidently hallucinates facts, cites expired docs/APIs | **Context Layer** | Optimize RAG recall and rerank strategies, clean dirty data in vector DB, crop irrelevant context. |
-| Agent oversteps authority, ignores errors, verifies itself | **Harness Layer** | Build a clear Maker-Checker separation verification chain; tighten tool permission whitelist (MCP auth). |
-| Agent loops repeating the same error, burns Token budget | **Loop Layer** | Perfect the termination condition (Goal); add hard max iterations limit, state deduplication, and HitL breakpoints. |
+        # 3. Consecutive steps with zero external state change (stagnation)
+        if self.last_state_hash == state_fp:
+            self.stagnant_steps += 1
+            if self.stagnant_steps >= self.max_stagnant:
+                return f"STATE_STAGNATION(steps={self.stagnant_steps})"
+        else:
+            self.stagnant_steps = 0
+            self.last_state_hash = state_fp
 
-## Conclusion
+        return None
+```
 
-From "how to say" to "when to stop", AI engineering is rapidly converging with traditional software engineering. Future excellent Agent developers must be **Loop Engineers** who are proficient in state management, convergence judgment, and system architecture.
+Wire this into every `post_tool_hook` inside your state machine (see [Build a Lightweight Agent Framework](/en/articles/build-lightweight-agent-framework/)) and emit loop events into distributed traces (see [Agent Observability & Debugging](/en/articles/agent-observability-debugging/)).
+
+## 6. Production Release Checklist
+
+- Are `max_steps`, `max_cost_usd`, and `max_wall_seconds` externalized configs rather than hardcoded constants?
+- Do side-effecting tools require stable idempotency keys before retries?
+- Does termination depend on independent verification rather than the string `"DONE"`?
+- Are aborted `DOOM_LOOP` and `COST_CAP` trajectories persisted for offline regression review?
 
 ---
 
 ## Frequently Asked Questions (FAQ)
 
-### Q1: How should termination conditions be designed in Loop Engineering?
-Termination conditions must be metrics that can be objectively judged by machines. In Agent development, this is typically determined by test coverage or returns from independent verification nodes to avoid subjective bias. For more practices, refer to [7 Runtime Practices for Building AI Agents](/en/articles/agent-runtime-practices/).
+### Q1: Do stronger frontier models remove the need for Loop Engineering?
+No. Smarter models raise per-step reliability $p$, yet long 20–50 step runs facing real environment noise and side effects still suffer exponential error compounding and rare stalls without local verification, loop detection, and 4D budget caps.
 
-### Q2: Why is the ReAct architecture prone to doom-loops?
-Because every failed attempt is appended to the context, causing context pollution and amplifying the model's error bias. By isolating the context with Loop Engineering's independent referee (Checker) mechanism and setting safety gates, doom-loops can be effectively blocked.
+### Q2: Won't stagnation detection falsely kill legitimate polling loops (e.g., waiting for CI)?
+Yes, if polling tools share the same stagnation counter. Exempt explicitly declared idempotent pollers into a dedicated exponential-backoff wait primitive with a wall-clock cap, keeping strict fingerprint checks on mutating and reasoning actions.
 
-### Q3: Why must the Checker node's context be strictly isolated from the Maker's reasoning trace?
-When a Checker shares the Maker's full chain-of-thought history, LLMs exhibit strong self-consistency bias and frequently rationalize earlier flawed assumptions into false approvals. Stripping the intermediate reasoning trace and feeding the independent Checker only the final artifact, objective rubric, and deterministic execution signals (such as test exit codes; see [Agent Execution Loops and State Machines](/en/articles/agent-loop-state-machine/)) guarantees unbiased convergence verification.
+### Q3: In a 30-step workflow, what yields better ROI: a pricier model or deterministic local verifiers?
+Cheap local verifiers almost always win first. Pushing bare reliability from `0.95` to `0.98` may require far pricier models, whereas millisecond AST/unit/schema checks plus 2 bounded retries raise 30-step success from `21.5%` to `70%+` at far lower cost.
+
+### Q4: Should a triggered Doom-loop abort immediately or nudge the model once?
+Use a two-tier response: first trigger performs one controlled escalation (inject the failed-action denylist, compact context, or bump reasoning tier); a second trigger hard-aborts with `DOOM_LOOP_ABORT` and preserves the checkpoint for human review.

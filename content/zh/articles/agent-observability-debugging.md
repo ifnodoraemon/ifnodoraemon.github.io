@@ -7,93 +7,150 @@ tagClass: tag-purple
 category: AI Agent
 series: ai-agent
 seriesOrder: 19
-description: AI Agent 不再是传统软件，调试的是推理过程而非代码。本文详细探讨 Trajectory Evaluation、LLM-as-a-Judge 和主流 Agent 观测工具（LangSmith, Langfuse 等）的实战应用。
+description: "系统拆解生产级 Agent 可观测性架构：OpenTelemetry GenAI / OpenInference 语义约定、跨异步与 MCP 的 traceparent 透传、尾部采样成本模型、检查点确定性回放与轨迹评测。"
 extraTags:
   - Observability
   - Debugging
   - Trajectory Evaluation
-  - LangSmith
+  - OpenTelemetry
+updated: 2026-12-29
 ---
 
-到了 2026 年，如果你还在用 `print()` 或者查看简单的文本日志来调试你的 AI Agent，那你一定体会过那种绝望：Agent 陷入了无限的工具调用死循环，或者莫名其妙地在第四步“忘记”了第一步的指令。
+## 一、为什么传统 APM 对 AI Agent 失效？
 
-AI Agent 与传统软件最大的区别在于它是**非确定性（Non-deterministic）**的。它会经历多轮的思考、自我反思、工具调用和状态流转。因此，调试 Agent 已经不再是检查某行代码是否被执行，而是**调试它的“推理过程”（Reasoning Process）**。
+传统微服务 APM 关注的是 HTTP 状态码、`p99` 延迟与未捕获异常栈；但在生产级 AI Agent 系统中，**最危险的故障往往返回 `HTTP 200 OK`**：
+- 模型编造了一个不存在的工具参数或错误结论，静默推进到下一步；
+- 某次 RAG 召回漏掉了核心制度条款，导致整条推理链在错误前提下自洽运行；
+- 循环陷入“改文件 → 单测失败 → 回滚 → 再改回去”的死循环，在超时前烧掉数美元 Token。
 
-这就要求我们将 Agent 从一个“黑盒”变成“白盒”，建立完善的 **Agentic Observability（智能体可观测性）**。
+因此，Agent 可观测性调试的不是静态代码分支，而是**多步非确定性推理轨迹（Reasoning & Action Trajectory）**。工程上必须建立四大支柱：**统一 Span 语义、跨边界 Trace 透传、分层尾部采样、与确定性检查点回放**。
 
-## 为什么传统监控对 Agent 失效了？
+```mermaid
+flowchart TB
+    A["Gateway / API 入口 (生成 traceparent)"] --> B["agent.run (Root Span: run_id / budget / outcome)"]
+    B --> C["context.assemble (Prefix Hash / Hit Ratio)"]
+    B --> D["llm.generate (gen_ai.* 属性 / Token / Cost)"]
+    B --> E["tool.execute (MCP _meta.traceparent 透传)"]
+    E --> F["远端 MCP Server (子 Span: SQL / Shell / HTTP)"]
+    B --> G["eval.guardrail (确定性校验 / 异步裁判)"]
+    B --> H["Tail-Based Sampler (100% 异常 + 慢尾 / 5% 正常)"]
+    H --> I["Trace 存储 (Langfuse / Phoenix / OTel Collector)"]
+```
 
-在传统的 Web 服务中，我们关心的是接口的 Latency（延迟）、Error Rate（错误率）和吞吐量。但在 Agent 系统中，一次用户请求可能会触发：
-1. 三次内部的思考（Chain-of-Thought）
-2. 五次对外部工具的调用（包含成功和重试）
-3. 两次 RAG 检索
-4. 甚至唤起其他的 Sub-Agent
+## 二、统一语义约定：OpenTelemetry GenAI 与 OpenInference
 
-传统的扁平日志（Flat Logs）无法呈现这种**深度的树状执行结构**。当你看到一条最终返回给用户的回答存在幻觉时，你很难立刻定位：是 RAG 没搜到正确内容？还是 Prompt 写得不够清晰？或者是工具返回了脏数据误导了模型？在运行时构建规范的状态暴露与审计机制至关重要，具体实践可参考 [做 AI Agent 的 7 条运行时实践](/articles/agent-runtime-practices/)。
+切忌自造私有 JSON 日志格式导致无法跨团队复用仪表盘。目前行业已收敛到两套兼容的开放标准：**OpenTelemetry GenAI Semantic Conventions（`gen_ai.*`）** 与 **OpenInference（Phoenix / Langfuse 等生态广泛支持）**。
 
-## Agent 调试的核心理念：Execution Trees
+核心 Span 树层级与必采字段如下：
 
-为了解决上述问题，现在的标准做法是将 Agent 的运行轨迹（Trajectory）记录为一棵 **执行树（Execution Tree）** 或 **多跨度追踪（Multi-span Trace）**。
+| Span 名称 | 层级定位 | 必采核心属性 |
+|------|------|------|
+| `agent.run` | 根 Span | `agent.run_id`, `agent.max_steps`, `agent.exit_reason`, `agent.total_cost_usd` |
+| `llm.generate` | 模型推理 | `gen_ai.system`, `gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`, `llm.cache_read_tokens`, `llm.prefix_hash` |
+| `tool.execute` | 工具调用 | `tool.name`, `tool.idempotency_key`, `tool.exit_code`, `tool.offloaded_artifact_id` |
+| `retrieval.query` | 检索换页 | `retrieval.index`, `retrieval.top_k`, `retrieval.doc_ids`, `retrieval.rerank_score_max` |
+| `guardrail.check` | 安全/校验 | `guardrail.policy`, `guardrail.passed`, `guardrail.violation_code` |
 
-在这棵树中，每个节点（Span）代表 Agent 的一个动作：
-- 🟢 **LLM Call**：记录准确的 Prompt、生成的输出、Token 消耗以及耗时。
-- 🔵 **Tool Call**：记录传入的参数、工具内部执行情况以及返回的结果（或错误栈）。
-- 🟡 **Retrieval**：记录用户的 Query 以及向量库召回的 Document Chunk。
+> **脱敏与隐私红线**：在生产 OTel Collector 中务必挂载 `attributes` / `redaction` Processor，对 Prompt 与工具响应中的手机号、身份证、API Key 与 Bearer Token 先做掩码或仅存 SHA-256 哈希，再落盘至可观测平台。
 
-借助 OpenTelemetry (OTel) 和 OpenInference 这样的语义标准，我们可以在专用的面板上（如 LangSmith、Langfuse、Arize Phoenix）清晰地展开这棵树，精确定位到是哪一个节点让 Agent 的智商“掉线”。
+## 三、跨异步循环与 MCP 工具边界透传 `traceparent`
 
-## 进阶玩法：Trajectory Evaluation (轨迹评估)
+多步 Agent 普遍使用 `asyncio.gather` 派生并发 Sub-Agent，或通过 **MCP（Model Context Protocol）** 调用远程工具服务。一旦上下文没显式传递 W3C Trace Context（`traceparent`），分布式执行树就会断成一堆孤立的碎片。
 
-有了执行树的记录，我们就能够进行更高级的评估。以前我们只能做“结果评估”（比如用户问了 A，Agent 答得对不对）。现在我们需要做 **轨迹评估（Trajectory Evaluation）**。
+- **进程内异步并发**：Python 标准库 `contextvars` 会随 `asyncio.create_task` 自动拷贝上下文，但向线程池（`run_in_executor`）或队列投递消息时，**必须显式序列化注入 `carrier` 字典**。
+- **跨 MCP 调用**：在 JSON-RPC 请求的 `_meta` 字段中携带 W3C `traceparent` 与 `tracestate`，远端 MCP Server 启动时调用 `extract()` 接续同一棵 Trace 树：
 
-轨迹评估不仅看结果，还看过程。例如：
-- **工具选择准确率**：Agent 是否第一下就选对了工具？
-- **冗余操作率**：Agent 是否多次调用了同一个无用的 API？
-- **检索效率**：RAG 召回的 5 个片段中，到底有几个对最终回答有帮助？
+```python
+from opentelemetry import trace
+from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
 
-### LLM-as-a-Judge 的引入
+propagator = TraceContextTextMapPropagator()
+tracer = trace.get_tracer("llmgo.agent.runtime")
 
-面对海量的 Trace 数据，人工逐一查看是不现实的。在 2026 年，标准的做法是使用 **LLM-as-a-Judge（把大模型当裁判）**。
+def build_mcp_call_params(tool_name: str, arguments: dict) -> dict:
+    """将当前 W3C traceparent 显式注入 MCP 请求 _meta，打通客户端与工具服务端链路。"""
+    carrier: dict[str, str] = {}
+    propagator.inject(carrier)
+    return {
+        "name": tool_name,
+        "arguments": arguments,
+        "_meta": carrier,
+    }
 
-我们可以配置一个后台自动运行的 Judge Agent（通常使用更强大但也更贵的模型，如 Claude Opus 4.6 或 GPT-5.4）。当业务 Agent 完成一次任务并生成了一棵 Trace 树后，Judge Agent 会分析这棵树，并在特定的 Span 上打标签：
-- `hallucination=True` （发现幻觉）
-- `tool_efficiency=Low` （工具调用啰嗦）
-- `score=4/5` （总体质量评分）
+def handle_mcp_request(params: dict):
+    """MCP 服务端提取上游 traceparent，建立挂载在正确父节点的工具子 Span。"""
+    parent_ctx = propagator.extract(params.get("_meta", {}))
+    with tracer.start_as_current_span(f"mcp.tool.{params['name']}", context=parent_ctx) as span:
+        span.set_attribute("tool.name", params["name"])
+        return {"ok": True}
+```
 
-## 业界主流观测工具对比 (2026 版)
+关于 MCP 权限治理与提示注入边界，详见 [Agent 安全、提示注入与 MCP 权限治理](/articles/agent-security-prompt-injection-mcp-permission-governance/)。
 
-目前市场上有很多专门针对 LLM/Agent 场景的观测和评估工具，以下是几个主流选择的特点：
+## 四、尾部采样（Tail-Based Sampling）与存储成本计算
 
-1. **LangSmith**
-   - **优势**：如果你在使用 LangChain 或 LangGraph，这是毋庸置疑的首选。它的 Trace 可视化极其流畅，且与 LangGraph 的状态机结合得天衣无缝。
-   - **特点**：支持实时修改 Prompt 并在 Web 界面直接重播（Replay）出错的 Trace。
+Agent 轨迹体积远高于普通 HTTP 日志：假设单次运行包含 `12` 个 LLM/Tool Span，每条含 Prompt 与响应快照约 `40 KB`，日均 `100,000` 次运行（`100K` traces/day）：
 
-2. **Langfuse**
-   - **优势**：开源且轻量，对纯 Prompt 驱动的工作流支持极佳。非常适合不想被特定生态绑定的团队。
-   - **特点**：强大的实验管理（Experiment Management）和版本控制。
+$$\text{原始日增量} = 100{,}000 \times 12 \times 40\text{ KB} \approx 48\text{ GB/天} \approx 1.44\text{ TB/月}$$
 
-3. **Arize Phoenix**
-   - **优势**：深度拥抱 OpenTelemetry，适合企业级的统一可观测性架构。
-   - **特点**：强于发现“数据漂移（Data Drift）”和嵌入（Embedding）层面的异常分析。
+如果采用简单**头部采样（Head-Based Sampling 5%）**，你会把 `95%` 的罕见线上崩溃、死循环与越权操作直接丢掉！正确解法是把大体积正文写入对象存储（仅保留指针 ID）并在 OTel Collector 上启用**尾部分层采样（Tail-Based Sampling）**：
 
-4. **Laminar**
-   - **优势**：专门为长生命周期的 Agent 设计，能够极好地展示复杂的文字交互和跨度极长的运行周期。
+1. **100% 保留**：`status == ERROR`、触发 `doom_loop` / `budget_exceeded`、触碰高危审批或安全拦截；
+2. **100% 保留**：延迟或成本超过 `P95` 阈值的长尾轨迹（例如单次成本 `> $0.50` 或耗时 `> 60s`）；
+3. **5% 随机保留**：其余全部正常轨迹，用于持续计算基线质量漂移。
 
-## 总结
+按 `1.5%` 异常 + `5%` 慢尾（重叠去重约 `6%`）+ `5%` 正常抽样估算，总保留率约 `10.7%`，**存储账单直降约 `89%`，同时留住 100% 的故障现场**。
 
-在开发单体脚本的时代，你可能不需要复杂的追踪。但当你开始构建多 Agent 协作系统，或者将 Agent 部署到需要为业务结果负责的生产环境时，**可观测性就是你的命门**。
+## 五、确定性检查点回放（Deterministic Replay / Cassette）
 
-建立从 Trace 采集 -> LLM 自动评估 -> 发现错误节点 -> 修改 Prompt 重放 的闭环，才是 2026 年高效开发 AI Agent 的正确姿势。不要再在控制台里盲人摸象了，让你的 Agent 在阳光下奔跑吧！
+Agent 最令人崩溃的调试体验是“线上偶发翻车，本地重跑一次全过了”。因为 LLM 采样温度、实时网页与数据库状态均已改变。
+
+生产级调试器采用 **Cassette 录放模式**：每次关键运行把 `(step_index, input_hash, raw_llm_output, raw_tool_output)` 写入不可变回放包。本地排障时，将外围工具层替换成 Cassette Stub，即可**零成本、零副作用地 100% 复现第 7 步的状态崩塌**，甚至只修改第 5 步的 System Prompt 或 Parser，对后半段做精准反事实（Counterfactual）对照测试：
+
+```python
+import hashlib
+import json
+from dataclasses import dataclass
+
+@dataclass
+class CassetteRecorder:
+    path: str
+    records: list[dict]
+
+    def record(self, step: int, kind: str, req_payload: dict, resp_payload: dict) -> None:
+        digest = hashlib.sha256(
+            json.dumps(req_payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        ).hexdigest()[:16]
+        self.records.append({"step": step, "kind": kind, "req_hash": digest, "resp": resp_payload})
+
+    def replay_lookup(self, step: int, kind: str, req_payload: dict) -> dict:
+        digest = hashlib.sha256(
+            json.dumps(req_payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        ).hexdigest()[:16]
+        for rec in self.records:
+            if rec["step"] == step and rec["kind"] == kind and rec["req_hash"] == digest:
+                return rec["resp"]
+        raise KeyError(f"Cassette miss at step={step}, kind={kind}, req_hash={digest}")
+```
+
+## 六、从可观测到评测闭环：Online vs Offline Trajectory Evals
+
+可观测 Trace 不是写完吃灰的日志，而是持续评测数据集的矿井：
+- **在线轻量护栏（Online Evals）**：异步抽样监测 `prefix_cache_hit_rate`、`tool_schema_error_rate`、重复工具调用率与隐式用户纠正率（如用户在下一轮立刻回复“不对/重做”）。
+- **离线黄金回归集（Offline Golden Set）**：每周从线上高价值失败 Trace 中脱敏提取 `20~50` 条“疑难样本”，纳入 CI 回归集。每次修改 Prompt、模型版本或工具代码前先跑完回归，确保历史 Bug 永不复活，具体指标校准与裁判偏差消除方法见 [Agent 编排与 Evals：控制链路复合误差](/articles/agent-orchestration-evals/) 与 [大模型系统化评测指南](/articles/llm-evaluation-guide/)。
 
 ---
 
 ## 常见问题 (FAQ)
 
-### Q1: 引入全链路 Trace 追踪后，海量 Token 和 Payload 导致存储成本剧增，该如何治理？
-生产环境中应采用分级采样（Tiered Sampling）策略：对成功的简短任务仅保留基础元数据（如耗时、Token 计数和 Exit Code），对非零退出码、异常超时或用户反馈负向评价的 Trajectory 实行 100% 全量 Payload 留存。此外，结合 [做 AI Agent 的 7 条运行时实践](/articles/agent-runtime-practices/) 中的上下文治理原则，在记录前清洗过滤掉冗长的大文件内容或重复数据块，能显著压缩 Trace 存储开销。
+### Q1: 既然已经记录了完整 Prompt 日志，为什么还要引入 OpenTelemetry Span 树？
+扁平文本日志无法表达多步规划、并发 Sub-Agent 派生、检索重排与远端 MCP 调用之间的因果父子关系和耗时占比。OTel Span 树既能定位瓶颈到底在 Prefix Prefill、网络重试还是工具执行，又能无缝对接 Jaeger、Tempo、Langfuse 或 Arize Phoenix 等现成生态。
 
-### Q2: 如何利用 Trajectory Trace 快速定位 Agent 陷入死循环的根本原因？
-在 Trace 树中重点比对连续重复节点的 Input/Output Diff。如果工具返回相同的错误信息而 LLM 在多次重试中生成了几乎一致的 Tool Call 参数，表明提示词缺乏失败自省逻辑或系统缺乏显式的 Loop 计数器。此时应在运行时引入状态回溯与断路器（Circuit Breaker）机制，具体控制流设计可参考 [从 Prompt 到 Loop 工程架构演进](/articles/loop-engineering/)。
+### Q2: 头部采样和尾部采样对 Agent 排障有什么本质区别？
+头部采样在请求入口随机丢弃流量，会连带丢掉 `95%` 的罕见长尾死循环与高成本异常轨迹；尾部采样等整条 `agent.run` 完成后再根据退出状态、成本与延迟做决策，能在大幅削减存储费用的前提下 100% 保留故障现场。
 
-### Q3: 在 CI/CD 自动化流水线中，如何利用 LLM-as-a-Judge 评估 Agent 的版本迭代？
-建议构建包含历史疑难工单和真实 Trajectory 的黄金基准测试集（Golden Dataset）。在自动化构建流水线中重放待测 Agent 版本，让裁判模型针对“工具选择准确率”、“执行步骤冗余度”与“最终结果一致性”三个维度进行打分，并设定回归门禁阈值，防止 Prompt 或代码变更引入非预期的智能退化。
+### Q3: 如何在不重复调用付费 API、不污染生产数据库的前提下调试历史失败轨迹？
+使用 Cassette 录放与检查点回放模式：把每次 LLM 响应与工具返回按 `(step, kind, req_hash)` 落盘存档，本地调试时替换 IO 层做确定性 Stub 回放，需要验证新 Prompt 时再仅对目标步骤解除 Mock 发起单步对照实验。
+
+### Q4: 记录 Agent 轨迹时最重要的合规红线是什么？
+必须把 PII 脱敏与密钥掩码前置到 OTel Collector / Ingestion Pipeline，对用户证件号、令牌及私有源代码片段进行字段级清洗或哈希化，并将高敏大体积正文独立加密存储在受访问控制与 TTL 过期策略约束的对象存储中。

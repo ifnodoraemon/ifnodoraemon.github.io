@@ -12,21 +12,27 @@
 ## 核心专栏体系 / Topic Series & Clusters
 
 ### 中文专栏 (Chinese Series)
-- [《大模型推理系统全栈：从算子内核、压缩加速到超节点部署》](https://blog.llmgo.top/articles/nvidia-gpu-package-architecture/): 以第一性原理贯通现代大模型推理全栈：从 GPU 驱动栈、Roofline 物理边界、PagedAttention 与连续批处理，深入 CUDA/Triton 融合算子、FlashAttention/FlashInfer、MLA 与 KDA/CSA 百万上下文缓存，再到 FP8/INT4 量化、EAGLE-3 投机解码、XGrammar 约束解码内核、MoE 专家并行、P/D 分离、LMCache/Mooncake 分层 KV 池化卸载、四大引擎源码与 DeepInfer 超节点生产落地。 (23 篇文章，开篇：[nvidia-gpu-package-architecture](https://blog.llmgo.top/articles/nvidia-gpu-package-architecture/))
-- [《大模型分布式训练、强化学习对齐与评估工程手册》](https://blog.llmgo.top/articles/prompt-engineering-guide/): 打通从基础对齐到万卡容错强化学习的模型工程闭环：涵盖提示词与多模态基线、企业级 RAG、SFT/LoRA 微调数学、ZeRO/FSDP2/TP/PP/CP 4D 分布式训练第一性原理、GRPO 算法推导、基于 verl 的训推混部与异步 Rollout、异步内存 Checkpoint 与 NCCL Flight Recorder/SDC 集群自愈，以及严谨的 Eval 门禁与前沿模型选型。 (13 篇文章，开篇：[prompt-engineering-guide](https://blog.llmgo.top/articles/prompt-engineering-guide/))
+- [《大模型推理系统全栈：从算子内核、压缩加速到超节点部署》](https://blog.llmgo.top/articles/nvidia-gpu-package-architecture/): 以第一性原理贯通现代大模型推理全栈：从 GPU 驱动栈、Roofline 物理边界、PagedAttention 与连续批处理，深入 CUDA/Triton 融合算子、FlashAttention/FlashInfer、MLA 与 KDA/CSA 百万上下文缓存，再到 FP8/INT4 量化、EAGLE-3 投机解码、XGrammar 约束解码内核、MoE 专家并行、P/D 分离、LMCache/Mooncake 分层 KV 池化卸载、四大引擎源码与 DeepInfer 超节点生产落地。 (25 篇文章，开篇：[nvidia-gpu-package-architecture](https://blog.llmgo.top/articles/nvidia-gpu-package-architecture/))
+- [《大模型分布式训练、强化学习对齐与评估工程手册》](https://blog.llmgo.top/articles/prompt-engineering-guide/): 打通从基础对齐到万卡容错强化学习的模型工程闭环：涵盖提示词与多模态基线、企业级 RAG、SFT/LoRA 微调数学、ZeRO/FSDP2/TP/PP/CP 4D 分布式训练第一性原理、GRPO 算法推导、基于 verl 的训推混部与异步 Rollout、异步内存 Checkpoint 与 NCCL Flight Recorder/SDC 集群自愈，以及严谨的 Eval 门禁与前沿模型选型。 (15 篇文章，开篇：[prompt-engineering-guide](https://blog.llmgo.top/articles/prompt-engineering-guide/))
 - [《AI Agent 生产级架构师手册》](https://blog.llmgo.top/articles/build-ai-agent/): 按架构师五阶路径系统掌握生产级 AI Agent：从 Loop 控制面演进、有限状态机与 MCTS 自修正，到 Context RAM 管理与分层记忆，再到 MCP/Skills 协议、Firecracker 微虚机毫秒级快照沙箱、间接提示注入与 CaMeL 污点安全防御、自研多智能体并发框架、CLI Coding Agent 与 Bubblewrap 本地受治理 Agent OS，最终落地 Environment Scaling 评估治理。 (20 篇文章，开篇：[build-ai-agent](https://blog.llmgo.top/articles/build-ai-agent/))
-- [《从 Docker 到 Kubernetes：云原生容器与 AI 智算编排指南》](https://blog.llmgo.top/articles/docker-internals-namespace-cgroups-overlayfs/): 从底层内核直达云原生 AI 智算编排：剖析 Linux Namespace/cgroups v2、veth 网桥、SwarmKit Raft 与 K8s 控制面原理；深入 gRPC 平滑切流与本地 NVMe Fencing；进阶定制 Scheduling Framework Gang 插件、NRI/Kata 运行时与聚合 APIServer；最终会师 GPU Operator、LeaderWorkerSet 多机编排与 KV 缓存感知推理网关。 (14 篇文章，开篇：[docker-internals-namespace-cgroups-overlayfs](https://blog.llmgo.top/articles/docker-internals-namespace-cgroups-overlayfs/))
-- [《深入浅出计算机网络：从以太网原理到万卡 InfiniBand 与超节点实战》](https://blog.llmgo.top/articles/network-fundamentals-bits-cables-hubs-switches-mac-arp/): 零基础直通万卡智算与机柜级超节点：从电光信号、交换机 MAC/ARP、IP/CIDR 二进制推导、VLAN/NAT，到 DNS/Socket、TCP 状态机与 BBR/QUIC、Linux 内核 NAPI/XDP、数据中心 Leaf-Spine EVPN-VXLAN，最终登顶 RoCEv2 无损网络、纯血 InfiniBand 胖树/SHARP/NCCL 与 GB200 NVL72 铜缆/全光超节点集合通信。 (13 篇文章，开篇：[network-fundamentals-bits-cables-hubs-switches-mac-arp](https://blog.llmgo.top/articles/network-fundamentals-bits-cables-hubs-switches-mac-arp/))
+- [《从 Docker 到 Kubernetes：云原生容器与 AI 智算编排指南》](https://blog.llmgo.top/articles/docker-internals-namespace-cgroups-overlayfs/): 从底层内核直达云原生 AI 智算编排：剖析 Linux Namespace/cgroups v2、veth 网桥、SwarmKit Raft 与 K8s 控制面原理；深入 gRPC 平滑切流与本地 NVMe Fencing；进阶定制 Scheduling Framework Gang 插件、NRI/Kata 运行时与聚合 APIServer；最终会师 GPU Operator、LeaderWorkerSet 多机编排与 KV 缓存感知推理网关。 (15 篇文章，开篇：[docker-internals-namespace-cgroups-overlayfs](https://blog.llmgo.top/articles/docker-internals-namespace-cgroups-overlayfs/))
+- [《深入浅出计算机网络：从以太网原理到万卡 InfiniBand 与超节点实战》](https://blog.llmgo.top/articles/network-fundamentals-bits-cables-hubs-switches-mac-arp/): 零基础直通万卡智算与机柜级超节点：从电光信号、交换机 MAC/ARP、IP/CIDR 二进制推导、VLAN/NAT，到 DNS/Socket、TCP 状态机与 BBR/QUIC、Linux 内核 NAPI/XDP、数据中心 Leaf-Spine EVPN-VXLAN，最终登顶 RoCEv2 无损网络、纯血 InfiniBand 胖树/SHARP/NCCL 与 GB200 NVL72 铜缆/全光超节点集合通信。 (14 篇文章，开篇：[network-fundamentals-bits-cables-hubs-switches-mac-arp](https://blog.llmgo.top/articles/network-fundamentals-bits-cables-hubs-switches-mac-arp/))
 
 ### 英文专栏 (English Series)
-- [Full-Stack LLM Inference Systems: Kernels, Compression, and Supernode Serving](https://blog.llmgo.top/en/articles/nvidia-gpu-package-architecture/): First-principles mastery of full-stack LLM inference: GPU driver stacks, Roofline bounds, PagedAttention, continuous batching, CUDA/Triton fused kernels, FlashAttention/FlashInfer, MLA & KDA/CSA caches, FP8/INT4 quantization, EAGLE-3 speculative decoding, XGrammar constrained decoding, MoE EP, P/D disaggregation, LMCache/Mooncake tiered KV offloading, and multi-node production serving. (23 articles, opening chapter: [nvidia-gpu-package-architecture](https://blog.llmgo.top/en/articles/nvidia-gpu-package-architecture/))
-- [Distributed LLM Training, RL Post-Training, and Evaluation Engineering](https://blog.llmgo.top/en/articles/prompt-engineering-guide/): End-to-end model engineering from SFT to hyperscale fault-tolerant RL: prompting & multimodal baselines, enterprise RAG, LoRA/QLoRA fine-tuning, 4D distributed training (ZeRO/FSDP2, TP/SP, 1F1B/DualPipe, Context Parallelism), GRPO math, verl rollout-training colocation, async in-memory checkpointing & NCCL Flight Recorder / SDC fault tolerance, rigorous Evals, and frontier benchmarks. (13 articles, opening chapter: [prompt-engineering-guide](https://blog.llmgo.top/en/articles/prompt-engineering-guide/))
+- [Full-Stack LLM Inference Systems: Kernels, Compression, and Supernode Serving](https://blog.llmgo.top/en/articles/nvidia-gpu-package-architecture/): First-principles mastery of full-stack LLM inference: GPU driver stacks, Roofline bounds, PagedAttention, continuous batching, CUDA/Triton fused kernels, FlashAttention/FlashInfer, MLA & KDA/CSA caches, FP8/INT4 quantization, EAGLE-3 speculative decoding, XGrammar constrained decoding, MoE EP, P/D disaggregation, LMCache/Mooncake tiered KV offloading, and multi-node production serving. (25 articles, opening chapter: [nvidia-gpu-package-architecture](https://blog.llmgo.top/en/articles/nvidia-gpu-package-architecture/))
+- [Distributed LLM Training, RL Post-Training, and Evaluation Engineering](https://blog.llmgo.top/en/articles/prompt-engineering-guide/): End-to-end model engineering from SFT to hyperscale fault-tolerant RL: prompting & multimodal baselines, enterprise RAG, LoRA/QLoRA fine-tuning, 4D distributed training (ZeRO/FSDP2, TP/SP, 1F1B/DualPipe, Context Parallelism), GRPO math, verl rollout-training colocation, async in-memory checkpointing & NCCL Flight Recorder / SDC fault tolerance, rigorous Evals, and frontier benchmarks. (15 articles, opening chapter: [prompt-engineering-guide](https://blog.llmgo.top/en/articles/prompt-engineering-guide/))
 - [The Production AI Agent Architect Handbook](https://blog.llmgo.top/en/articles/build-ai-agent/): Progressive 5-stage handbook for production AI Agents: deterministic FSM control loops & MCTS reflection, Context Engineering & hierarchical memory, MCP/Skills protocols, sub-15ms Firecracker MicroVM sandboxes, indirect prompt-injection & CaMeL taint security, custom concurrent frameworks, CLI Coding Agents & Bubblewrap local governed Agent OS, and Environment Scaling. (20 articles, opening chapter: [build-ai-agent](https://blog.llmgo.top/en/articles/build-ai-agent/))
-- [From Docker to Kubernetes: Cloud-Native & AI Inference Orchestration Handbook](https://blog.llmgo.top/en/articles/docker-internals-namespace-cgroups-overlayfs/): From Linux namespaces, cgroups v2, and K8s control-plane reconciliation to zero-downtime gRPC drains, local NVMe fencing, custom Gang Scheduling plugins, NRI/Kata runtimes, Aggregated APIServers, GPU Operator MIG, multi-node LeaderWorkerSet (LWS), and KV-cache-aware Inference Gateways. (14 articles, opening chapter: [docker-internals-namespace-cgroups-overlayfs](https://blog.llmgo.top/en/articles/docker-internals-namespace-cgroups-overlayfs/))
-- [Computer Networking Masterclass: Ethernet Principles to InfiniBand & NVL72 SuperPoDs](https://blog.llmgo.top/en/articles/network-fundamentals-bits-cables-hubs-switches-mac-arp/): Ground-zero to hyperscale AI fabrics: physical layer & MAC/ARP, bitwise IP/CIDR, VLAN/NAT, DNS/Sockets, TCP & BBR/QUIC, Linux NAPI/sk_buff/XDP, Leaf-Spine EVPN-VXLAN, lossless RoCEv2, InfiniBand NDR/XDR Fat-Trees & SHARP, and rack-scale GB200 NVL72 / optical SuperPoD NCCL collectives. (13 articles, opening chapter: [network-fundamentals-bits-cables-hubs-switches-mac-arp](https://blog.llmgo.top/en/articles/network-fundamentals-bits-cables-hubs-switches-mac-arp/))
+- [From Docker to Kubernetes: Cloud-Native & AI Inference Orchestration Handbook](https://blog.llmgo.top/en/articles/docker-internals-namespace-cgroups-overlayfs/): From Linux namespaces, cgroups v2, and K8s control-plane reconciliation to zero-downtime gRPC drains, local NVMe fencing, custom Gang Scheduling plugins, NRI/Kata runtimes, Aggregated APIServers, GPU Operator MIG, multi-node LeaderWorkerSet (LWS), and KV-cache-aware Inference Gateways. (15 articles, opening chapter: [docker-internals-namespace-cgroups-overlayfs](https://blog.llmgo.top/en/articles/docker-internals-namespace-cgroups-overlayfs/))
+- [Computer Networking Masterclass: Ethernet Principles to InfiniBand & NVL72 SuperPoDs](https://blog.llmgo.top/en/articles/network-fundamentals-bits-cables-hubs-switches-mac-arp/): Ground-zero to hyperscale AI fabrics: physical layer & MAC/ARP, bitwise IP/CIDR, VLAN/NAT, DNS/Sockets, TCP & BBR/QUIC, Linux NAPI/sk_buff/XDP, Leaf-Spine EVPN-VXLAN, lossless RoCEv2, InfiniBand NDR/XDR Fat-Trees & SHARP, and rack-scale GB200 NVL72 / optical SuperPoD NCCL collectives. (14 articles, opening chapter: [network-fundamentals-bits-cables-hubs-switches-mac-arp](https://blog.llmgo.top/en/articles/network-fundamentals-bits-cables-hubs-switches-mac-arp/))
 
-## 中文文章索引 / Chinese Technical Articles (83 篇)
+## 中文文章索引 / Chinese Technical Articles (89 篇)
 
+- [K8s 大规模 GPU 批调度实战：Kueue、DRA 动态资源分配与拓扑感知](https://blog.llmgo.top/articles/k8s-batch-scheduling-kueue-dra-gpu-topology/): 从经典 Device Plugin 演进至 Kubernetes 1.34+ GA 的 DRA（resource.k8s.io/v1）与 Kueue（kueue.x-k8s.io/v1beta1）批调度体系：拆解全有或全无 Gang Scheduling、TAS 拓扑感知与多租户配额借用。
+- [大模型数据工程：MinHash LSH 去重、质量过滤与基准防污染实战](https://blog.llmgo.top/articles/llm-data-engineering-minhash-dedup-quality-filtering/): 系统拆解预训练与后训练数据漏斗：启发式清洗、MinHash LSH S 曲线数学与可运行 Python 分桶去重实现、模型质量分类打分、n-gram 基准去污染与数据谱系配比。
+- [LLM 推理 SLO、Goodput 与容量规划：从 Roofline 到多卡冗余计算](https://blog.llmgo.top/articles/llm-inference-slo-goodput-capacity-planning/): 拒绝只看峰值 tok/s：拆解 TTFT/TPOT 与 SLO Goodput、Prefill/Decode Roofline 拐点、利特尔法则并发 KV 显存核算、P/D 分离配比公式与可运行 Python GPU 容量规划器。
+- [AI 集群无损以太网深潜：RoCEv2、PFC 死锁、ECN/DCQCN 与 UEC 演进](https://blog.llmgo.top/articles/lossless-ethernet-rocev2-dcqcn-pfc-deadlock-uec/): 系统拆解万卡 AI 集群 RoCEv2 无损以太网机制：PFC 反压与队头阻塞/死锁成因、ECN/CNP/DCQCN 拥塞控制阈值调优、PFC Watchdog、喷洒负载均衡与 Ultra Ethernet (UEC) 演进。
+- [多 LoRA 并发推理架构：S-LoRA、Punica BGMV 与 SGMV 内核实战](https://blog.llmgo.top/articles/multi-lora-serving-slora-punica-bgmv-sgmv/): 深入拆解单基座多租户 LoRA 并发推理引擎：S-LoRA 统一分页显存池、适配器显存计算、Punica BGMV/SGMV 分组矩阵乘核设计、LRU 换入换出与防抖动路由策略。
+- [RLVR 可验证奖励与沙箱验证器工程：防 Reward Hacking 与 PRM 协同实战](https://blog.llmgo.top/articles/rlvr-verifiable-rewards-sandbox-verifier-prm/): 深入拆解 RLVR（基于可验证奖励的强化学习）：符号数学与代码沙箱验证器契约、Reward Hacking 典型漏洞与防御、GRPO 组内归一化优势与零方差塌陷治理及 PRM 混合打分实战。
 - [分层 KV Cache 池化与分布式卸载架构：从 LMCache、Mooncake Store 到 GPUDirect Storage](https://blog.llmgo.top/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/): 从重算与传输交叉点数学推导切入，深度拆解 vLLM KVConnector V1 逐层异步流水线、LMCache 分块哈希、Mooncake RDMA 全局内存池与 cuFile GPUDirect Storage 零拷贝架构。
 - [CLI 编程智能体与本地受治理 Agent OS 架构：Plan/Execute 状态机、原子编辑与 Bubblewrap 沙箱](https://blog.llmgo.top/articles/cli-coding-agent-governed-agent-os-architecture/): 从 Claude Code、Doraemon Code 与 Navi 的底层工程切入，深度拆解读写分离 Plan/Execute 状态机、乐观锁与 AST 校验原子编辑引擎、Linux Bubblewrap 零特权沙箱、Git Worktree 并发隔离及前缀缓存友好的上下文压缩。
 - [万卡训练集群高可用容错与自愈实战：异步内存 Checkpoint、NCCL Flight Recorder 与静默数据损坏排障](https://blog.llmgo.top/articles/fault-tolerant-llm-training-async-checkpoint-nccl-sdc/): 基于 Young-Daly 最优快照方程量化万卡 MTBF，深入拆解 PyTorch DCP 两阶段异步内存 Checkpoint、NCCL Flight Recorder 黑匣子死锁定位、Xid 硬件故障分类与 SDC 静默数据损坏防御。
@@ -78,21 +84,21 @@
 - [AI Agent 记忆系统设计：从工作记忆、情景记忆到分层 Graph RAG](https://blog.llmgo.top/articles/agent-memory-architecture/): 解析 Agent 工作、情景与长期记忆，结合 MemGPT 和 Generative Agents 解释检索与衰减，并补充来源追踪、权限过滤、冲突处理和删除传播的生产边界。
 - [Agent 执行循环与状态机设计：从 ReAct 到确定性控制流](https://blog.llmgo.top/articles/agent-loop-state-machine/): 为什么单纯的 Prompt 链与自由 ReAct 无法支撑生产级系统？深度拆解 Agent 执行循环的四大失效模式、基于有限状态机 (FSM) 的图控流设计、Tool Calling 容错降级与熔断器机制，并提供生产级状态机实战代码。
 - [Browser-use 架构：DOM 提纯与视觉定位](https://blog.llmgo.top/articles/browser-use-agent-architecture/): 说明 Browser-use 如何精简 DOM、用视觉标记定位可点击元素，并把页面操作放进带状态和重试的 Agent 循环，用于网页自动化。
-- [SGLang 与 vLLM 架构对比：前缀缓存、结构化输出与评测方法](https://blog.llmgo.top/articles/sglang-vs-vllm-architecture/): 比较 SGLang RadixAttention 与 vLLM APC 的前缀复用机制、结构化输出和部署基线，并给出控制变量、冷暖缓存及延迟吞吐的可复现评测方法。
+- [SGLang 与 vLLM 架构对比：前缀缓存、结构化输出与评测方法](https://blog.llmgo.top/articles/sglang-vs-vllm-architecture/): 深度拆解 vLLM V1（EngineCore、扁平 Token 预算、Piecewise CUDA Graph）与 SGLang（RadixCache、零开销重叠调度、Jump-Forward），并给出开环 Poisson 与闭环并发可复现评测脚本。
 - [投机解码：从 Draft Model 到 EAGLE-3](https://blog.llmgo.top/articles/speculative-decoding-eagle-guide/): 说明投机解码为何可以不改变采样分布，以及从草稿模型、Medusa 到 EAGLE-3，在 vLLM 和 SGLang 里怎样打开这项加速，可对照配置。
 - [GRPO 与 Test-Time Compute：从 PPO 到无 Critic](https://blog.llmgo.top/articles/test-time-compute-grpo/): 说明测试时计算把算力挪到生成阶段之后，GRPO 如何去掉 PPO 的 Critic，改为用同一组采样的相对优势更新策略。文中给出可复现的实现要点。
 - [DeepSeek-V4 与 Kimi K3 部署：32 卡拓扑与排障](https://blog.llmgo.top/articles/deepseek-v4-kimi-k3-deployment-guide/): 部署 DeepSeek-V4 与 Kimi K3：四机 32 卡拓扑，并排查 NUMA、MoE 路由、CUDA Graph 伪 OOM 与 PFC 死锁。
-- [2026 年 11 月国产前沿大模型工程选型：Qwen4-Max、Kimi K3.1 Pro、DeepSeek-V4 与 MiniMax M3.1 / GLM-5.3](https://blog.llmgo.top/articles/domestic-llm-comparison-2026/): 截至 2026 年 11 月 18 日的国产大模型架构与选型指南：对比 Qwen4-Max、Kimi K3.1 Pro、DeepSeek-V4-Pro / V4.1-Flash、MiniMax M3.1 Flash 与 GLM-5.3 的稀疏架构、同版本基准、原生量化格式与生产验收方案。
-- [Agent 环境缩放：任务分布、复位与验收](https://blog.llmgo.top/articles/environment-scaling-agent-guide/): 说明 Agent 环境缩放要准备多样任务、可复位状态和独立验收，如何看待终端任务分数，以及容器超时后怎样清理现场。文中用容器执行接口做演示。
+- [2026 年 12 月国产前沿大模型工程选型：Qwen4-Max/35B-A3B、Kimi K3.1/K3.2 Flash、DeepSeek-V4 与 MiniMax M3.1 / GLM-5.3](https://blog.llmgo.top/articles/domestic-llm-comparison-2026/): 截至 2026 年 12 月 29 日的国产大模型选型指南：对比 Qwen4-Max/35B-A3B、Kimi K3.1 Pro/K3.2 Flash、DeepSeek-V4、MiniMax M3.1 Flash 与 GLM-5.3 的架构、基准与成本。
+- [Agent 环境缩放：任务分布、复位与验收](https://blog.llmgo.top/articles/environment-scaling-agent-guide/): 从 POMDP 建模、多层状态复位拓扑、防作弊验收隔离到超时孤儿回收器，系统拆解可验证 Agent 环境缩放的工程架构、预算控制与容器沙箱实战。
 - [Kimi KDA、DeepSeek MLA 与 V4 CSA/HCA：长上下文缓存原理与显存估算](https://blog.llmgo.top/articles/kimi-kda-deepseek-mla-architecture/): 严谨拆解 Kimi Delta Attention (KDA) 门控增量循环状态、DeepSeek MLA 潜变量缓存与 V4 CSA/HCA 序列稀疏压缩，结合 Kimi K3/K3.1 混合层结构推导显存估算公式与可复现测量规范。
-- [Agent 反思与自我修正：从批评到 MCTS](https://blog.llmgo.top/articles/agent-reflection-self-correction/): 说明 Agent 运行时反思如何从 Actor-Critic 的互相检查，走到用蒙特卡洛树搜索展开候选，并把测试时计算用在自我修正上，不改模型权重。
-- [Agent 编排与 Evals：控制链路复合误差](https://blog.llmgo.top/articles/agent-orchestration-evals/): 说明多步 Agent 会把单步误差乘到整条链路上，以及用分布式编排拆分职责、用可重复的 Evals 衡量结果，怎样把复合误差管住，便于上线前验收。
-- [深度解析 AI Agent 架构演进：从 Prompt 到 Loop 工程](https://blog.llmgo.top/articles/loop-engineering/): 深度解析 AI Agent 架构演进，探讨从 Prompt、Context、Harness 到 Loop 工程的四层控制面外推，以及 ReAct 架构的四大顽疾。
+- [Agent 反思与自我修正：从批评到 MCTS](https://blog.llmgo.top/articles/agent-reflection-self-correction/): 拆解纯文本自我反思的确认偏误失效机制，构建基于 AST/Traceback/Rerank 的隔离 grounded Actor-Critic、ORM 与 PRM 过程打分及带 Token 熔断器的 PUCT 剪枝 MCTS 实现。
+- [Agent 编排与 Evals：控制链路复合误差](https://blog.llmgo.top/articles/agent-orchestration-evals/): 拆解 DAG 复合误差分解、Durable Execution + Transactional Outbox + 幂等键 SQLite 实战、基于 Logprob 熵的动态路由，以及消除位置偏置的 Swap 裁判、G-Eval 期望分与 Cohen's κ 校准。
+- [深度解析 AI Agent 架构演进：从 Prompt 到 Loop 工程](https://blog.llmgo.top/articles/loop-engineering/): 系统拆解 Prompt→Context→Harness→Loop 四层嵌套控制面演进、吸收态马尔可夫复合误差与带验证重试数学模型、五元组收敛控制器及滑动窗口动作指纹 Doom-loop 检测器 Python 实现。
 - [Agent 开发中的 Tool Use 进阶：动态发现、沙箱隔离与错误恢复](https://blog.llmgo.top/articles/advanced-agent-tool-use-and-function-calling/): 实现 Agent 动态工具检索、MCP 初始化与分页发现、gVisor 容器执行及有限重试，重点解释超时后清理、错误分类与示例的实际边界。
 - [从零手搓轻量级 Agent 框架：基于状态机与事件流的设计模式](https://blog.llmgo.top/articles/build-lightweight-agent-framework/): 从零实现 Python Agent 状态机：通过 SQLite 保存审批检查点，按挂起节点恢复、拒绝重复审批，并用异步事件流暴露执行过程和步数预算。
 - [多 Agent 协作系统中的通信协议与并发控制实践](https://blog.llmgo.top/articles/multi-agent-collaboration-and-concurrency/): 用 Python asyncio 实现多 Agent 邮箱与消息总线，演示独立消息副本、投递背压、Actor 停机、CAS 文档提交和令牌桶限流。
-- [Agent 可观测性与调试：从黑盒到白盒的进阶之路](https://blog.llmgo.top/articles/agent-observability-debugging/): AI Agent 不再是传统软件，调试的是推理过程而非代码。本文详细探讨 Trajectory Evaluation、LLM-as-a-Judge 和主流 Agent 观测工具（LangSmith, Langfuse 等）的实战应用。
-- [Context Engineering 实战指南：把上下文窗口当 RAM 管理](https://blog.llmgo.top/articles/context-engineering-guide/): 2026 年最火的新概念，从 Prompt Engineering 进化到 Context Engineering。详解如何通过 Write/Select/Compress/Isolate 四大策略管理上下文窗口，解决长对话遗忘、幻觉与上下文污染。
+- [Agent 可观测性与调试：从黑盒到白盒的进阶之路](https://blog.llmgo.top/articles/agent-observability-debugging/): 系统拆解生产级 Agent 可观测性架构：OpenTelemetry GenAI / OpenInference 语义约定、跨异步与 MCP 的 traceparent 透传、尾部采样成本模型、检查点确定性回放与轨迹评测。
+- [Context Engineering 实战指南：把上下文窗口当 RAM 管理](https://blog.llmgo.top/articles/context-engineering-guide/): 将上下文窗口建模为 Agent 虚拟内存：系统拆解 Write/Select/Compress/Isolate 四大原语、字节级 Prefix Cache 稳定性规则、注意力熵与 Lost-in-the-Middle、产物指针卸载、轨迹压缩 Schema 与子 Agent 隔离实现。
 - [AI 编程驾驭指南：从「帮我写个 XX」到架构编排者](https://blog.llmgo.top/articles/ai-coding-mastery/): 工具再多也没用——决定 AI 编程质量的是驾驭方法论。本文深入拆解六大核心方法（Spec-Driven、上下文工程、TDD 验证环、多 Agent 编排、高级 Prompt、会话卫生），附 20+ 工具矩阵、五大反模式避坑指南和完整实战工作流。
 - [拒绝榜单刷分：如何构筑契合业务的 LLM 评估体系](https://blog.llmgo.top/articles/llm-evaluation-guide/): 不再迷恋堆砌代码，建立大模型评估思维才是核心。本文深度剖析 LLM-as-a-Judge 的底层偏差、Ragas 算分的数学机制，以及如何用概率思维重塑 CI/CD 防线。
 - [大模型量化实战手册：从零开始，四条路线全覆盖](https://blog.llmgo.top/articles/quantization-hands-on-guide/): 告别理论焦虑，手把手教你大模型量化全流程实操：涵盖 GGUF 本地运行（Qwen3-8B-Q4_K_M.gguf、llama.cpp、Ollama）、AWQ 与 GPTQ 动手压缩，以及 vLLM FP8 生产部署与 QLoRA 微调，每条路线均附完整代码。
@@ -104,15 +110,21 @@
 - [MCP 协议深度解析：AI 的「USB-C 接口」](https://blog.llmgo.top/articles/mcp-guide/): 从架构原理到实战开发，完整解析 Model Context Protocol。含 Python SDK 实战、安全机制、生态对比。
 - [Skills 深度解析：给 AI 编程助手装上「专业大脑」](https://blog.llmgo.top/articles/skills-guide/): 从核心原理到跨平台实战，完整解析 AI 编程助手的 Skills 系统。涵盖 SKILL.md 机制、六大平台对比、实战编写指南与最佳实践。
 - [大模型提示工程实践指南](https://blog.llmgo.top/articles/prompt-engineering-guide/): 深入探讨如何设计高效的提示词，提升大模型的输出质量与准确性。涵盖 Few-Shot、Chain-of-Thought、ReAct 等核心技巧与实战案例。
-- [2026 年 AI 大模型十一大趋势深度解析](https://blog.llmgo.top/articles/ai-trends-2026/): 从 Thinking 推理模式到 Agent 化应用，深度剖析 2026 年 AI 大模型领域最值得关注的十一大核心发展趋势。
+- [2026 年 AI 大模型十一大趋势深度解析](https://blog.llmgo.top/articles/ai-trends-2026/): 从自适应推理到 Agent 化应用，深度剖析截至 2026 年 12 月 AI 大模型领域最值得关注的十一大核心发展趋势。
 - [从零搭建 AI Agent 应用](https://blog.llmgo.top/articles/build-ai-agent/): 手把手教你使用 LangChain 和 Claude API 构建智能代理系统。包含完整代码与架构设计。
 - [RAG 检索增强生成实战：企业级检索策略与高并发工程最佳实践](https://blog.llmgo.top/articles/rag-in-practice/): 从向量数据库选型到 Embedding 策略，深度剖析 Naive RAG、混合检索、HyDE 与 GraphRAG 架构选型矩阵，总结 7 大企业级检索增强生成最佳实践，含 Pinecone 与 Weaviate 性能实测。
-- [2026.11 模型横评：GPT-6.2 Astra、Claude Fable 5.2 与 Gemini 4](https://blog.llmgo.top/articles/model-comparison-2026/): 截至 2026 年 11 月 18 日的商用大模型选型指南：对比 Claude Fable 5.2、GPT-6.2 Astra/Sol、Gemini 4 Carbon/Hydrogen 与 Muse Wonder 的 API 定价、调用与有效成本公式。
-- [多模态大模型入门指南](https://blog.llmgo.top/articles/multimodal-guide/): 探索 GPT-5.4、Gemini 3.1 Pro 等多模态模型的图文理解能力，附带图像分析、视频理解等实际应用案例。
+- [2026.12 模型横评：GPT-6.3 Astra、Claude Opus 5.6 与 Gemini 4](https://blog.llmgo.top/articles/model-comparison-2026/): 截至 2026 年 12 月 29 日的商用大模型选型指南：对比 Claude Opus 5.6 / Sonnet 5.6、GPT-6.3 Astra、Gemini 4 Carbon / Helium 与 Muse Wonder 的定价、调用与有效成本。
+- [多模态大模型入门指南](https://blog.llmgo.top/articles/multimodal-guide/): 探索 GPT-6.3 Astra、Gemini 4 Carbon / Helium 与 Claude Sonnet 5.6 等多模态模型的图文音视频理解能力与工程实践。
 - [大模型微调全流程指南：底层工作原理、高价值落地用例与生产实战](https://blog.llmgo.top/articles/fine-tuning-guide/): 深入剖析大模型微调底层工作原理（交叉熵损失与 LoRA 机制），全景盘点 5 大企业级高 ROI 微调业务场景，对比 Full Fine-Tuning、LoRA 与 QLoRA，提供从数据清洗到 vLLM 部署的完整规范。
 
-## 英文文章索引 / English Technical Articles (83 Articles)
+## 英文文章索引 / English Technical Articles (89 Articles)
 
+- [K8s Batch GPU Scheduling: Kueue, DRA Dynamic Allocation & Topology Awareness](https://blog.llmgo.top/en/articles/k8s-batch-scheduling-kueue-dra-gpu-topology/): Evolve past integer Device Plugins with Kubernetes 1.34+ GA DRA (resource.k8s.io/v1) and Kueue (kueue.x-k8s.io/v1beta1): gang scheduling, TAS topology placement, and cohort quota borrowing.
+- [LLM Data Engineering: MinHash LSH Dedup, Quality Filtering & Decontamination](https://blog.llmgo.top/en/articles/llm-data-engineering-minhash-dedup-quality-filtering/): Build reproducible pre-training and post-training data pipelines: heuristic filters, MinHash LSH S-curve math, runnable Python LSH dedup with Union-Find, quality classifiers, and 13-gram decontamination.
+- [LLM Inference SLO, Goodput & Capacity Planning: From Roofline to Fleet Sizing](https://blog.llmgo.top/en/articles/llm-inference-slo-goodput-capacity-planning/): Move beyond vanity peak tok/s: model TTFT/TPOT Goodput, H100 Roofline ridge points, Little's Law KV memory ceilings, P/D disaggregation ratios, and a runnable Python GPU fleet planner.
+- [Lossless Ethernet for AI Clusters: RoCEv2, PFC Deadlock, DCQCN & UEC](https://blog.llmgo.top/en/articles/lossless-ethernet-rocev2-dcqcn-pfc-deadlock-uec/): Deep dive into RoCEv2 lossless Ethernet at GPU cluster scale: PFC backpressure and deadlock risks, ECN/CNP/DCQCN threshold math, headroom sizing, PFC Watchdog, packet spraying, and UEC.
+- [Multi-LoRA Serving at Scale: S-LoRA, Punica BGMV & SGMV Kernels](https://blog.llmgo.top/en/articles/multi-lora-serving-slora-punica-bgmv-sgmv/): Architecture guide to serving hundreds of LoRA adapters on one shared LLM backbone: S-LoRA unified paging, adapter VRAM math, Punica BGMV/SGMV kernels, Triton demo, and thrashing-proof routing.
+- [RLVR, Verifiable Rewards & Sandbox Verifiers: Stopping Reward Hacking](https://blog.llmgo.top/en/articles/rlvr-verifiable-rewards-sandbox-verifier-prm/): Engineering guide to Reinforcement Learning with Verifiable Rewards (RLVR): deterministic math/code verifiers, anti-reward-hacking sandboxing, GRPO zero-variance filtering, and PRM hybrids.
 - [Tiered KV Cache Pooling & Offloading: LMCache, Mooncake Store, and GPUDirect Storage](https://blog.llmgo.top/en/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/): First-principles engineering guide to 4-tier KV cache offloading (HBM, Host DRAM, cuFile GPUDirect Storage, RDMA), dissecting vLLM KVConnector V1 layer pipelining, LMCache chunk hashing, and Mooncake Store.
 - [CLI Coding Agents & Local Governed Agent OS: Plan/Execute FSMs, Atomic Patching, and Bubblewrap Sandboxes](https://blog.llmgo.top/en/articles/cli-coding-agent-governed-agent-os-architecture/): Systems teardown of production CLI coding agents and local-first governed Agent OS runtimes: read-only Plan/Execute state machines, optimistic-locked AST file patching, Linux Bubblewrap (bwrap) sandboxes, Git worktree concurrency, and cache-aligned compaction.
 - [Hyperscale LLM Training Fault Tolerance: Async Checkpointing, NCCL Flight Recorder, and SDC Defense](https://blog.llmgo.top/en/articles/fault-tolerant-llm-training-async-checkpoint-nccl-sdc/): First-principles reliability engineering for multi-thousand-GPU training: Young-Daly MTBF math, PyTorch DCP two-stage async in-memory checkpointing, NCCL Flight Recorder deadlock forensics, Xid faults, and Silent Data Corruption.
@@ -164,21 +176,21 @@
 - [AI Agent Memory Architecture: From Working Memory to Episodic Memory & Hierarchical Graph RAG](https://blog.llmgo.top/en/articles/agent-memory-architecture/): Design agent working, episodic, and long-term memory with sourced retrieval concepts, a clearly scoped Python prototype, provenance, ACLs, conflict handling, and deletion.
 - [Agentic Loops & State Machine Design: From ReAct to Deterministic Control Flows](https://blog.llmgo.top/en/articles/agent-loop-state-machine/): Why prompt chaining and unconstrained ReAct loops fail in production AI systems. A deep architectural dissection of agent failure modes, Finite State Machine (FSM) graph flows, tool-calling resilience, and circuit breakers with runnable code.
 - [Browser-use Architecture: DOM Distillation and Vision](https://blog.llmgo.top/en/articles/browser-use-agent-architecture/): How Browser-use distills a page's DOM, grounds clickable elements with vision marks, and runs those actions inside a stateful agent loop that can retry.
-- [SGLang vs vLLM: Prefix Caching, Structured Outputs, and Reproducible Evaluation](https://blog.llmgo.top/en/articles/sglang-vs-vllm-architecture/): Compare SGLang RadixAttention and vLLM APC, structured-output backends, minimal serving baselines, and reproducible cold/warm-cache latency and throughput evaluation.
+- [SGLang vs vLLM: Prefix Caching, Structured Outputs, and Reproducible Evaluation](https://blog.llmgo.top/en/articles/sglang-vs-vllm-architecture/): Deep technical comparison of vLLM V1 (EngineCore, unified token budget, Piecewise CUDA Graph) and SGLang (RadixCache, zero-overhead overlap scheduler, Jump-Forward) with an open-loop Poisson benchmark script.
 - [Speculative Decoding from Draft Models to EAGLE-3](https://blog.llmgo.top/en/articles/speculative-decoding-eagle-guide/): Why speculative decoding can speed generation without changing the sampling distribution, and how to enable draft models through EAGLE-3 in vLLM and SGLang.
 - [GRPO and Test-Time Compute without a Critic](https://blog.llmgo.top/en/articles/test-time-compute-grpo/): What test-time compute moves into the generation step, and how GRPO removes PPO's critic and updates the policy from advantages inside a sampled group.
 - [DeepSeek-V4 and Kimi K3: 32-GPU Topology and Debugging](https://blog.llmgo.top/en/articles/deepseek-v4-kimi-k3-deployment-guide/): Deploy DeepSeek-V4 and Kimi K3 on a 4-node 32-GPU topology, budget memory per GPU, and debug NUMA, MoE skew, CUDA Graph false OOM, and PFC deadlock. See Ray.
-- [November 2026 Chinese Frontier LLMs: Qwen4-Max, Kimi K3.1 Pro, DeepSeek-V4, MiniMax M3.1 & GLM-5.3](https://blog.llmgo.top/en/articles/domestic-llm-comparison-2026/): Engineering comparison of China's November 18, 2026 frontier LLMs—Qwen4-Max, Kimi K3.1 Pro, DeepSeek-V4-Pro / V4.1-Flash, MiniMax M3.1 Flash, and GLM-5.3—covering sparse architectures, matching benchmarks, checkpoint formats, and evaluation plans.
-- [Agent Environment Scaling: Tasks, Reset, and Checks](https://blog.llmgo.top/en/articles/environment-scaling-agent-guide/): What agent environment scaling needs: varied tasks, a resettable state, independent checks, a careful reading of terminal scores, and cleanup after a timeout.
+- [December 2026 Domestic & Open-Weight LLMs: Qwen4-Max/35B-A3B, Kimi K3.1/K3.2 Flash, DeepSeek-V4 & MiniMax M3.1 / GLM-5.3](https://blog.llmgo.top/en/articles/domestic-llm-comparison-2026/): Late-December 2026 engineering guide comparing Qwen4-Max/35B-A3B, Kimi K3.1 Pro/K3.2 Flash, DeepSeek-V4, MiniMax M3.1 Flash, and GLM-5.3 architectures, benchmarks, and API pricing.
+- [Agent Environment Scaling: Tasks, Reset, and Checks](https://blog.llmgo.top/en/articles/environment-scaling-agent-guide/): Deep dive into verifiable agent environment scaling: POMDP framing, reset topologies, anti-reward-hacking verifier isolation, expiry reaper daemons, and budget math.
 - [Kimi KDA, DeepSeek MLA and V4 CSA/HCA: Long-Context Cache Math and GPU Memory](https://blog.llmgo.top/en/articles/kimi-kda-deepseek-mla-architecture/): Rigorous breakdown of Kimi Delta Attention (KDA) gated delta-rule recurrent states, DeepSeek MLA latent caches, and V4 CSA/HCA sequence compression, with exact memory formulas for Kimi K3/K3.1 hybrids.
-- [Agent Reflection and Self-Correction with MCTS](https://blog.llmgo.top/en/articles/agent-reflection-self-correction/): How an agent checks itself with an actor-critic pair, then searches candidate fixes with Monte Carlo tree search, using test-time compute for self-correction.
-- [Agent Orchestration and Evals for Compounding Error](https://blog.llmgo.top/en/articles/agent-orchestration-evals/): How a small per-step error compounds across an agent workflow, and how splitting work with orchestration plus repeatable evals keeps that drift visible.
-- [Deep Dive into AI Agent Architecture Evolution: From Prompt to Loop Engineering](https://blog.llmgo.top/en/articles/loop-engineering/): A deep dive into the evolution of AI Agent architectures, exploring the 4-layer control plane extrapolation from Prompt, Context, Harness to Loop Engineering, and the 4 diseases of the ReAct architecture.
+- [Agent Reflection and Self-Correction with MCTS](https://blog.llmgo.top/en/articles/agent-reflection-self-correction/): Why blind self-reflection fails due to correlated errors, and how to build isolated grounded Actor-Critic loops, ORM vs PRM scoring, and pruned PUCT MCTS with token circuit breakers.
+- [Agent Orchestration and Evals for Compounding Error](https://blog.llmgo.top/en/articles/agent-orchestration-evals/): Control DAG compounding error with Durable Execution, Transactional Outbox and idempotency keys (SQLite code), logprob-entropy routing, position-swap LLM judges, G-Eval expected scores, and Cohen's κ calibration.
+- [Deep Dive into AI Agent Architecture Evolution: From Prompt to Loop Engineering](https://blog.llmgo.top/en/articles/loop-engineering/): Concentric Prompt→Context→Harness→Loop control planes, absorbing Markov chain compounding-error math vs local retry-with-verifier, 5-tuple convergence controller, and a sliding-window Doom-loop detector in Python.
 - [Advanced Tool Use in Agent Architecture: Dynamic Discovery, Sandboxing, and Self-Healing Recovery](https://blog.llmgo.top/en/articles/advanced-agent-tool-use-and-function-calling/): Implement dynamic tool retrieval, MCP initialization and pagination, gVisor container execution, cleanup after timeouts, and bounded recovery with Python examples.
 - [Building a Lightweight Agent Framework from Scratch: State Machines and Event Streams](https://blog.llmgo.top/en/articles/build-lightweight-agent-framework/): Build a Python agent state machine with SQLite approval checkpoints, restart recovery, single-use approvals, rejection handling, step budgets, and async events.
 - [Communication Protocols and Concurrency Control in Multi-Agent Systems](https://blog.llmgo.top/en/articles/multi-agent-collaboration-and-concurrency/): Build asyncio agent mailboxes and a message bus with isolated payload copies, bounded delivery, graceful shutdown, CAS document updates, and token-bucket limiting.
-- [Agent Observability & Debugging: The Path from Black Box to White Box](https://blog.llmgo.top/en/articles/agent-observability-debugging/): AI Agents are not traditional software; we are debugging the reasoning process rather than the code itself. This article explores Trajectory Evaluation, LLM-as-a-Judge, and practical applications of mainstream Agent observability tools like LangSmith and Langfuse.
-- [Context Engineering Guide: Managing Context Window like RAM](https://blog.llmgo.top/en/articles/context-engineering-guide/): The hottest concept in 2026, evolving from Prompt Engineering to Context Engineering. A deep dive into managing the context window through Write, Select, Compress, and Isolate strategies to solve long-context amnesia, hallucinations, and context poisoning.
+- [Agent Observability & Debugging: The Path from Black Box to White Box](https://blog.llmgo.top/en/articles/agent-observability-debugging/): Production agent observability architecture: OpenTelemetry GenAI and OpenInference conventions, traceparent propagation across async loops and MCP, tail-based sampling math, deterministic cassette replay, and trajectory evals.
+- [Context Engineering Guide: Managing Context Window like RAM](https://blog.llmgo.top/en/articles/context-engineering-guide/): Treat the context window as agent virtual RAM: master Write/Select/Compress/Isolate primitives, byte-stable prefix caching rules, artifact pointer offloading, trajectory compaction schemas, and sub-agent isolation.
 - [AI Coding Mastery: From 'Build Me an X' to Architecture Orchestrator](https://blog.llmgo.top/en/articles/ai-coding-mastery/): Tools don't matter — methodology does. A deep dive into six core methods for mastering AI coding: Spec-Driven Development, Context Engineering, TDD Verification Loops, Multi-Agent Orchestration, Advanced Prompting, and Session Hygiene. Plus a 20+ tool matrix and five anti-patterns to avoid.
 - [Reject Benchmark Hacking: How to Build an LLM Evaluation System for Your Business (LLM-as-a-Judge)](https://blog.llmgo.top/en/articles/llm-evaluation-guide/): Cease the obsession with writing more code; shift focus to deep evaluation thinking. We deconstruct LLM-as-a-Judge biases, the mathematics behind metrics, and reshaping CI/CD defenses for probabilistic systems.
 - [LLM Quantization Hands-On Guide: Four Routes from Zero to Production](https://blog.llmgo.top/en/articles/quantization-hands-on-guide/): Hands-on LLM quantization guide: download and run GGUF models (Qwen3-8B-Q4_K_M.gguf, llama.cpp, Ollama), quantize with AWQ/GPTQ, and deploy vLLM FP8 in production with copy-paste code.
@@ -190,11 +202,11 @@
 - [MCP Deep Dive: The USB-C Port for AI](https://blog.llmgo.top/en/articles/mcp-guide/): From architecture to hands-on development, a complete guide to the Model Context Protocol. Includes Python SDK tutorial, security mechanisms, and ecosystem comparison.
 - [Skills Deep Dive: Give Your AI Coding Assistant a Professional Brain](https://blog.llmgo.top/en/articles/skills-guide/): From core principles to cross-platform practice, a complete guide to the AI coding assistant Skills system. Covers SKILL.md mechanics, six-platform comparison, hands-on writing guide, and best practices.
 - [Prompt Engineering Practice Guide](https://blog.llmgo.top/en/articles/prompt-engineering-guide/): An in-depth exploration of designing effective prompts to improve model output quality. Covers core techniques like Few-Shot, Chain-of-Thought, and ReAct with practical examples.
-- [Deep Dive into 11 AI Foundation Model Trends in 2026](https://blog.llmgo.top/en/articles/ai-trends-2026/): From Thinking reasoning modes to Agentic applications, a deep dive into the top 11 trends in AI foundation models for 2026.
+- [Deep Dive into 11 AI Foundation Model Trends in 2026](https://blog.llmgo.top/en/articles/ai-trends-2026/): From adaptive reasoning to agentic systems, a deep dive into the top 11 AI foundation model trends updated through December 2026.
 - [Building AI Agent Applications from Scratch](https://blog.llmgo.top/en/articles/build-ai-agent/): A step-by-step guide to building intelligent agent systems using LangChain and the Claude API. Includes complete code and architecture design.
 - [Retrieval-Augmented Generation (RAG) in Practice: Strategies & Production Best Practices](https://blog.llmgo.top/en/articles/rag-in-practice/): A complete guide on how to use retrieval-augmented generation strategies and production best practices. Covers vector databases, semantic chunking, ColBERT reranking, GraphRAG, and automated Ragas evaluation.
-- [Nov 2026 Frontier Models: GPT-6.2 Astra, Claude Fable 5.2 & Gemini 4](https://blog.llmgo.top/en/articles/model-comparison-2026/): Compare Claude Fable 5.2, GPT-6.2 Astra/Sol, Gemini 4 Carbon/Hydrogen, and Meta Muse Wonder as of Nov 18, 2026 across API specs, pricing tiers, SDKs, and TCO formulas.
-- [Multimodal AI Models Starter Guide](https://blog.llmgo.top/en/articles/multimodal-guide/): Explore the vision and text capabilities of multimodal models like GPT-5.4 and Gemini 3.1 Pro, with practical use cases in image and video analysis.
+- [December 2026 Model Comparison: GPT-6.3 Astra, Claude Opus 5.6 & Gemini 4](https://blog.llmgo.top/en/articles/model-comparison-2026/): Late-December 2026 commercial LLM guide comparing Claude Opus 5.6 / Sonnet 5.6, GPT-6.3 Astra, Gemini 4 Carbon / Helium, and Muse Wonder pricing, SDK usage, and effective cost.
+- [Multimodal AI Models Starter Guide](https://blog.llmgo.top/en/articles/multimodal-guide/): Explore the text, image, audio, and video capabilities of GPT-6.3 Astra, Gemini 4 Carbon / Helium, and Claude Sonnet 5.6, with practical engineering examples.
 - [LLM Fine-Tuning Guide: How It Works, Real-World Use Cases, and Workflows](https://blog.llmgo.top/en/articles/fine-tuning-guide/): Discover how LLM fine-tuning works under the hood, explore proven enterprise use cases (LoRA, QLoRA, Full Fine-Tuning), and learn end-to-end workflows from data preparation to vLLM serving.
 
 ## 开发者效率工具箱 / Developer Tools
@@ -208,6 +220,72 @@
 # 深度知识库与问答全文 / Full Knowledge Base & Technical FAQ Details
 
 ## 中文文章深度 FAQ 与要点汇总
+
+### [K8s 大规模 GPU 批调度实战：Kueue、DRA 动态资源分配与拓扑感知](https://blog.llmgo.top/articles/k8s-batch-scheduling-kueue-dra-gpu-topology/)
+- 发布日期: 2026-12-29 | 标签: GPU 批调度 | 预计阅读: 预计阅读 7 分钟 | 字数: 约 1666 字
+- 概述: 从经典 Device Plugin 演进至 Kubernetes 1.34+ GA 的 DRA（resource.k8s.io/v1）与 Kueue（kueue.x-k8s.io/v1beta1）批调度体系：拆解全有或全无 Gang Scheduling、TAS 拓扑感知与多租户配额借用。
+- 核心 FAQ 解答:
+  * Q: Q1: Kubernetes 有了 Kueue 之后，还需要 Volcano 吗？
+    A: 不一定。如果你的诉求聚焦在 标准 Job / JobSet / PyTorchJob 的队列准入、Cohort 配额借用、公平抢占与拓扑感知，Kueue 复用原生 kube-scheduler 且入侵性极低；只有需要深度定制 Pod 级调度打分插件且已深度绑定 Volcano CRD 时才继续保留 Volcano，切勿对同一批 GPU 节点双管齐下。...
+  * Q: Q2: 为什么 DRA（`resource.k8s.io/v1`）比传统 `nvidia.com/gpu` Device Plugin 更适合现代 AI 集群？
+    A: Device Plugin 只能上报一个不透明整数，无法表达显存大小、NVLink 域、PCIe Switch 亲和或安全多容器共享。DRA 通过 ResourceSlice + CEL 属性选择器与 matchAttribute 约束，把 GPU 和高速网卡变成一等结构化可调度资源，并在 Kubernetes 1.34+ 进入 GA 稳定期。...
+  * Q: Q3: Kueue 挂起等待（`suspend=true`）期间，会触发节点自动扩缩容（Cluster Autoscaler）吗？
+    A: 默认不会，因为挂起的 Job 不创建 Pod。需要配合 Cluster Autoscaler 的 ProvisioningRequest（Kueue ProvisioningRequestConfig）集成，先由 Kueue 向扩缩容层申请整组节点容量（Atomic Provisioning），节点就绪后再解除挂起，彻底消除“扩了 3 台缺 1 台空烧钱”的现象。...
+
+### [大模型数据工程：MinHash LSH 去重、质量过滤与基准防污染实战](https://blog.llmgo.top/articles/llm-data-engineering-minhash-dedup-quality-filtering/)
+- 发布日期: 2026-12-29 | 标签: 数据工程 | 预计阅读: 预计阅读 9 分钟 | 字数: 约 2183 字
+- 概述: 系统拆解预训练与后训练数据漏斗：启发式清洗、MinHash LSH S 曲线数学与可运行 Python 分桶去重实现、模型质量分类打分、n-gram 基准去污染与数据谱系配比。
+- 核心 FAQ 解答:
+  * Q: Q1: 为什么 MinHash LSH 去重后还要再做一次精确 Jaccard 复核？
+    A: LSH 分桶是概率近似算法，在阈值附近同时存在假阳性（碰撞但实际相似度偏低）与假阴性。精确复核只针对碰撞桶内的极少数候选对运行，算力开销极小却能避免误删大量独特高质量文档。...
+  * Q: Q2: 模糊去重的 Jaccard 阈值通常设多少合适？
+    A: 常见通用网页语料阈值落在 0.7 ~ 0.8 之间。设太低（如 0.4）会误删同一API文档库里的不同接口页面或标准法律条款；设太高（如 0.95）又会放过大量改了日期/作者栏的镜像模板页。建议抽样人工复核每个阈值区间的合并样例。...
+  * Q: Q3: 合成数据（Synthetic Data）大量混入训练集时，最容易踩什么坑？
+    A: 两个核心隐患：一是模式坍缩（Model Collapse）导致语言多样性逐代退化，必须保留高比例经过严格清洗的人类高质量与代码/可验证数据作为锚点；二是近重复模板爆炸，合成数据同样必须经过精确 + MinHash 去重与独立验证器过滤。...
+
+### [LLM 推理 SLO、Goodput 与容量规划：从 Roofline 到多卡冗余计算](https://blog.llmgo.top/articles/llm-inference-slo-goodput-capacity-planning/)
+- 发布日期: 2026-12-29 | 标签: 容量规划 | 预计阅读: 预计阅读 8 分钟 | 字数: 约 1962 字
+- 概述: 拒绝只看峰值 tok/s：拆解 TTFT/TPOT 与 SLO Goodput、Prefill/Decode Roofline 拐点、利特尔法则并发 KV 显存核算、P/D 分离配比公式与可运行 Python GPU 容量规划器。
+- 核心 FAQ 解答:
+  * Q: Q1: 为什么 LLM 推理集群利用率不能像离线训练一样跑到 95%？
+    A: 离线训练是封闭批量计算，只要不 OOM 越高越省钱；在线推理面临随机突发到达（近似泊松/超指数重尾分布）。根据排队论，当平均利用率逼近 100% 时排队长度与 TTFT P99 急剧发散，通常需将稳态利用率控制在 65%–75% 以保留抗突发缓冲。...
+  * Q: Q2: 同一个模型在 `TP=2` 和 `TP=4` 下如何选择更省卡的副本规格？
+    A: 先看显存能否装下权重与目标并发 KV，再看通信开销：只要单副本能满足 TPOT SLO，更小的 TP 度（例如 2 × TP=2 替代 1 × TP=4）通常拥有更高的总 Goodput/$，因为规避了跨卡 AllReduce 同步开销并提高了单故障域弹性。...
+  * Q: Q3: 启用 FP8 / INT4 量化后，容量规划里的 Roofline 拐点会变吗？
+    A: 会。权重与 KV 从 BF16 降到 FP8 时显存带宽压力减半（Decode 速度大幅提升），同时部分硬件 FP8 Tensor Core 算力翻倍，因此 算力/带宽比值需按实际目标精度重新查表，且应先复测模型质量与精度回退。...
+
+### [AI 集群无损以太网深潜：RoCEv2、PFC 死锁、ECN/DCQCN 与 UEC 演进](https://blog.llmgo.top/articles/lossless-ethernet-rocev2-dcqcn-pfc-deadlock-uec/)
+- 发布日期: 2026-12-29 | 标签: 无损网络 | 预计阅读: 预计阅读 8 分钟 | 字数: 约 1790 字
+- 概述: 系统拆解万卡 AI 集群 RoCEv2 无损以太网机制：PFC 反压与队头阻塞/死锁成因、ECN/CNP/DCQCN 拥塞控制阈值调优、PFC Watchdog、喷洒负载均衡与 Ultra Ethernet (UEC) 演进。
+- 核心 FAQ 解答:
+  * Q: Q1: 为什么 CNP 拥塞通知包绝对不能和 RoCEv2 数据包共用同一个 PFC 队列？
+    A: 因为一旦数据队列发生拥塞触发 PAUSE，如果 CNP 包排在同一个队列里，发送端永远收不到降速通知，导致拥塞愈演愈烈并加速触发全网 Pause 扩散。CNP 必须走独立的更高优先级非 PFC 队列。...
+  * Q: Q2: 线上发现大量 `PFC Pause` 计数上涨但带宽掉到接近零，该先查什么？
+    A: 先区分“正常短时 Incast 反压”还是“慢接收端/亚健康光模块/死锁”：检查 ECN mark 计数是否提前于 PFC 上涨（若 PFC >> ECN 说明阈值倒挂），排查是否存在单台 GPU 节点 PCIe/CPU 异常导致收包变慢，同时确认 PFC Watchdog 是否触发了 drop 告警。...
+  * Q: Q3: 为什么调大交换机 `K_min` / `K_max` 到接近 PFC `XOFF` 反而会降低吞吐？
+    A: 这会让 DCQCN 来不及在缓冲溢出前减速，导致拥塞直接撞上硬性的 PFC PAUSE 墙，触发高频队头阻塞与 Pause 扩散。正确原则是留足从 K_max 到 XOFF 的缓冲余量，让 ECN 先行平滑控速。...
+
+### [多 LoRA 并发推理架构：S-LoRA、Punica BGMV 与 SGMV 内核实战](https://blog.llmgo.top/articles/multi-lora-serving-slora-punica-bgmv-sgmv/)
+- 发布日期: 2026-12-29 | 标签: 多租户推理 | 预计阅读: 预计阅读 9 分钟 | 字数: 约 2141 字
+- 概述: 深入拆解单基座多租户 LoRA 并发推理引擎：S-LoRA 统一分页显存池、适配器显存计算、Punica BGMV/SGMV 分组矩阵乘核设计、LRU 换入换出与防抖动路由策略。
+- 核心 FAQ 解答:
+  * Q: Q1: 多 LoRA 并发服务和把 LoRA 提前 merge 进基座权重相比，延迟会增加多少？
+    A: 在高度优化的 Punica/S-LoRA 融合核下，常规秩（r = 8 ~ 32）且全部热命中显存时，旁路计算相对共享基座 GEMM 的开销通常较小（尤其是 Decode 阶段受限于基座大权重带宽读取）；但若出现 LoRA Thrashing（频繁 PCIe 换入换出） 或混入大量超大秩（r = 128+）适配器，延迟会急剧恶化。...
+  * Q: Q2: 同一个 Batch 里可以同时混合“无 LoRA 基座请求”和多个不同秩的 LoRA 请求吗？
+    A: 可以。通过索引掩码（例如无适配器槽位标为 -1）与统一分页池按秩对齐管理，vLLM 与 SGLang 均支持在同一步前向里混跑 Base 请求与不同 LoRA；不过统一限制 max_lora_rank 可降低内核分支与显存对齐碎片。...
+  * Q: Q3: 网关层用“前缀缓存亲和”还是“LoRA ID 亲和”做路由？
+    A: 多租户 LoRA 集群通常把 LoRA ID 作为主分片维度（保证热权重不抖动），再在同适配器副本池内按 Prefix Hash 做次级亲和。因为相比可被重算的 KV Prefill，跨节点频繁 DMA 换入数百 MB 的 LoRA 权重对 PCIe 带宽与尾延迟破坏更大。...
+
+### [RLVR 可验证奖励与沙箱验证器工程：防 Reward Hacking 与 PRM 协同实战](https://blog.llmgo.top/articles/rlvr-verifiable-rewards-sandbox-verifier-prm/)
+- 发布日期: 2026-12-29 | 标签: 可验证强化学习 | 预计阅读: 预计阅读 8 分钟 | 字数: 约 1998 字
+- 概述: 深入拆解 RLVR（基于可验证奖励的强化学习）：符号数学与代码沙箱验证器契约、Reward Hacking 典型漏洞与防御、GRPO 组内归一化优势与零方差塌陷治理及 PRM 混合打分实战。
+- 核心 FAQ 解答:
+  * Q: Q1: 既然 RLVR 这么稳，为什么还需要保留部分偏好学习（DPO/RLHF）？
+    A: 因为现实中大量任务不存在确定性二值验证器——例如技术方案文风、创意写作、产品交互同理心与开放式安全边界。工业界标配是双轨对齐：数学/代码/工具调用走 RLVR 硬验证，开放对话与安全对齐走 RM/DPO/偏好数据，最后通过多任务配比融合。...
+  * Q: Q2: 格式分 `r_format` 给太高会引发什么后果？
+    A: 当模型初期正确率为 0% 时，只要给 0.3 甚至 0.5 的格式分，策略会迅速收敛到“输出完美 XML/JSON 标签但内容胡说八道”的局部极值，反而抑制了探索正确答案的熵。工程上建议将格式分压到 0.05 以下或仅作为正确解上的极弱辅助。...
+  * Q: Q3: 为什么不能在主训练进程里直接调用 `sympy.sympify()` 验算模型输出？
+    A: 因为模型在 RL 探索中既可能意外生成导致 SymPy 指数级展开耗尽内存的病态表达式，也可能包含可触发 eval 任意代码执行的字符串。所有验证逻辑必须跑在硬超时、内存限额且无网络的独立沙箱 Worker 中。...
 
 ### [分层 KV Cache 池化与分布式卸载架构：从 LMCache、Mooncake Store 到 GPUDirect Storage](https://blog.llmgo.top/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/)
 - 发布日期: 2026-12-15 | 标签: KV 缓存池化 | 预计阅读: 预计阅读 29 分钟 | 字数: 约 7229 字
@@ -760,26 +838,26 @@
     A: 基于“持久化检查点（Persistent Checkpoint）+ 异步事件驱动”设计。当状态机路由至 HumanInTheLoop 节点时，引擎将当前的 AgentState 进行 JSON 序列化并写入持久化数据库（如 PostgreSQL / Redis），记录对应的 session_id 与 checkpoint_id，随后立即将 Worker 线程/协程释放回进程池，避免产生挂起阻塞。系统向管理员端（如企业微信、Slack 或内部审批系统）推送带回调 Webhook 的审批卡片。当人工点击“批准”或“驳回”时，Webhook 接收服务根据 checkpoint_id 反序列化取出完整...
 
 ### [Browser-use 架构：DOM 提纯与视觉定位](https://blog.llmgo.top/articles/browser-use-agent-architecture/)
-- 发布日期: 2026-09-18 | 标签: 浏览器智能体 | 预计阅读: 预计阅读 15 分钟 | 字数: 约 3660 字
+- 发布日期: 2026-09-18 | 标签: 浏览器智能体 | 预计阅读: 预计阅读 15 分钟 | 字数: 约 3672 字
 - 概述: 说明 Browser-use 如何精简 DOM、用视觉标记定位可点击元素，并把页面操作放进带状态和重试的 Agent 循环，用于网页自动化。
 - 核心 FAQ 解答:
   * Q: Q1: Browser-use 每步都需要上传截图，会不会导致 Token 费用失控？
-    A: 不会。Browser-use 默认会对截图进行动态压缩和缩放（通常将宽度约束在 1280px 以内），单张多模态截图上传消耗仅数百 Token。同时结合激进的 DOM 提纯，单步循环的平均 Token 成本在 800 ~ 2,500 Tokens 之间。对于高频场景，推荐搭配本地部署的高性能视觉模型（如 Qwen2.5-VL-72B，详见 [vLLM 生产级部署全指南](/articles/vllm-serving-guide/)），推理成本趋近于零。...
+    A: 不会。Browser-use 默认会对截图进行动态压缩和缩放（通常将宽度约束在 1280px 以内），单张多模态截图上传消耗仅数百 Token。同时结合激进的 DOM 提纯，单步循环的平均 Token 成本在 800 ~ 2,500 Tokens 之间。对于高频场景，推荐搭配本地部署的高性能多模态开源模型（如 Qwen4-35B-A3B 或 Qwen2.5-VL 系列，详见 [vLLM 生产级部署全指南](/articles/vllm-serving-guide/)），推理成本趋近于零。...
   * Q: Q2: 遇到多标签页（Multiple Tabs）弹窗切换时，智能体如何保持上下文不丢失？
     A: Browser-use 内置了多标签页管理器。当网页发生 window.open 或点击触发新 Tab 时，底层 Playwright 会捕获 context.on('page') 事件，向 LLM 的感知状态中注入 available_tabs: [Tab 0: 主页, Tab 1: 详情页]。大模型可以通过 switch_tab(tab_id=1) 自由在多个窗口之间穿梭，而历史上下文和执行栈依然在主控制器中统一持久化。...
   * Q: Q3: Browser-use 是否支持在无头环境（Headless）以及 Docker 容器中运行？
     A: 完全支持。在生产环境中，最推荐的部署架构是将其封装在轻量级 Linux Docker 容器内，运行 Xvfb（虚拟帧缓冲）来虚拟出屏幕显示设备。这样既能保证纯无头环境的高并发部署，又能保留完整的截图多模态视觉感知能力。...
 
 ### [SGLang 与 vLLM 架构对比：前缀缓存、结构化输出与评测方法](https://blog.llmgo.top/articles/sglang-vs-vllm-architecture/)
-- 发布日期: 2026-09-18 | 标签: 引擎架构 | 预计阅读: 预计阅读 7 分钟 | 字数: 约 1520 字
-- 概述: 比较 SGLang RadixAttention 与 vLLM APC 的前缀复用机制、结构化输出和部署基线，并给出控制变量、冷暖缓存及延迟吞吐的可复现评测方法。
+- 发布日期: 2026-09-18 | 标签: 引擎架构 | 预计阅读: 预计阅读 12 分钟 | 字数: 约 2827 字
+- 概述: 深度拆解 vLLM V1（EngineCore、扁平 Token 预算、Piecewise CUDA Graph）与 SGLang（RadixCache、零开销重叠调度、Jump-Forward），并给出开环 Poisson 与闭环并发可复现评测脚本。
 - 核心 FAQ 解答:
-  * Q: Q1: SGLang 的前缀树一定比 vLLM APC 命中率高吗？
-    A: 不一定。二者都可以复用分叉之前的历史前缀。粒度、淘汰、容量与路由决定实际命中率，需要同一工作负载验证。...
-  * Q: Q2: 前缀缓存能让整个请求免费吗？
-    A: 不能。它主要减少重复预填充，后续解码、KV 读取、缓存驻留与固定资源仍有成本。长输出场景总收益可能很有限。...
-  * Q: Q3: 本文是否提供生产集群实测倍数？
-    A: 没有。本文提供来源可核查的机制与实验设计；上线选择需要保留可复现日志的本地评测。...
+  * Q: Q1: SGLang 一定比 vLLM 更快吗？
+    A: 不一定。两者在主流模型和硬件上差距高度依赖工作负载形态：高比例共享前缀、多轮 Agent 树状分叉及长确定性 JSON 输出往往更有利于 SGLang 的 RadixCache 与 Jump-Forward；而在极端异构模型生态、多硬件平台兼容以及需要与复杂自定义算子或网关深度集成的集群中，vLLM V1 的 EngineCore 与生态广度常具优势。务必在同一硬件、同量化格式与开环负载下实测。...
+  * Q: Q2: 为什么基准测试要同时报告冷缓存、暖缓存和 `TTFT P99`？
+    A: 只报均值吞吐或暖缓存最佳数字会彻底掩盖真实生产体验。冷缓存测试暴露纯 Prefill 算力瓶颈，暖缓存测试检验前缀复用收益，而 TTFT P99 与 Goodput 才反映高峰期用户是否正在经历不可接受的排队卡顿。...
+  * Q: Q3: 为什么闭环压测（固定并发数）容易高估引擎的真实承载能力？
+    A: 闭环测试中“只有上一条请求完成才发下一条”，一旦服务器排队变慢，请求到达速率自动下降，形成自我节流假象。真实线上流量遵循近似泊松分布的开环到达，不会因为你推理慢就主动礼让；一旦到达率超过服务率 $\mu$，队列会无界堆积并击穿 SLO。...
 
 ### [投机解码：从 Draft Model 到 EAGLE-3](https://blog.llmgo.top/articles/speculative-decoding-eagle-guide/)
 - 发布日期: 2026-09-18 | 标签: 投机采样 | 预计阅读: 预计阅读 15 分钟 | 字数: 约 3746 字
@@ -814,27 +892,27 @@
   * Q: Q3: DeepSeek-V4 的 CSA+HCA 注意力与 V3 的 MLA 有何本质区别？
     A: DeepSeek-V3 的 MLA（多头潜在注意力）是将全量 Keys 和 Values 投影到单一固定维度的低秩潜在向量 $c_t^{KV}$，再在推理端通过矩阵吸收消解 Decode 阶段的展开显存；而 DeepSeek-V4-Pro 的 CSA（Compressed Sparse Attention）和 HCA（Heavily Compressed Attention）是针对 1M 超长序列的分层异构设计：CSA 仅针对关键信息保留稀疏的全局注意力路径，其余普通序列采用局部滑窗与近邻压缩；HCA 则对背景上下文实施更高阶的极低秩压缩。两者混合不仅进一步压低了 KV Cache 显存消耗，...
 
-### [2026 年 11 月国产前沿大模型工程选型：Qwen4-Max、Kimi K3.1 Pro、DeepSeek-V4 与 MiniMax M3.1 / GLM-5.3](https://blog.llmgo.top/articles/domestic-llm-comparison-2026/)
-- 发布日期: 2026-09-07 | 标签: 国产大模型 | 预计阅读: 预计阅读 13 分钟 | 字数: 约 3176 字
-- 概述: 截至 2026 年 11 月 18 日的国产大模型架构与选型指南：对比 Qwen4-Max、Kimi K3.1 Pro、DeepSeek-V4-Pro / V4.1-Flash、MiniMax M3.1 Flash 与 GLM-5.3 的稀疏架构、同版本基准、原生量化格式与生产验收方案。
+### [2026 年 12 月国产前沿大模型工程选型：Qwen4-Max/35B-A3B、Kimi K3.1/K3.2 Flash、DeepSeek-V4 与 MiniMax M3.1 / GLM-5.3](https://blog.llmgo.top/articles/domestic-llm-comparison-2026/)
+- 发布日期: 2026-09-07 | 标签: 国产大模型 | 预计阅读: 预计阅读 9 分钟 | 字数: 约 2220 字
+- 概述: 截至 2026 年 12 月 29 日的国产大模型选型指南：对比 Qwen4-Max/35B-A3B、Kimi K3.1 Pro/K3.2 Flash、DeepSeek-V4、MiniMax M3.1 Flash 与 GLM-5.3 的架构、基准与成本。
 - 核心 FAQ 解答:
-  * Q: Q1: 原有业务接入了 `MiniMax M2.5` 或 `M2.7`，在 2026 年 11 月 18 日之后该如何平滑迁移？
-    A: MiniMax 已于 2026 年 11 月 18 日正式下线旧版 M2 系列接口并全面切换至第三代 MiniMax M3.1 Flash（428B 总参 / 23B 激活，1M 上下文，$0.15 / $0.60）。迁移时除了替换模型名外，建议重新校核 System Prompt 缓存前缀命中（缓存读取仅 $0.015/1M）并针对工具调用 JSON 转义与多轮停止词跑一遍回归测试集。...
-  * Q: Q2: `DeepSeek-V4-Pro` 和 `DeepSeek-V4.1-Flash-1017` 应该如何分工选型？
-    A: 如果需要极深度的单次数学证明、底层 C++/CUDA 内核编写或复杂架构设计，优先选择 1.6T / 49B 激活的 DeepSeek-V4-Pro；如果业务包含原生 PDF 图表视觉输入、高并发实时流式交互，或者希望在单台 8×H200 节点内完成私有化部署，则 DeepSeek-V4.1-Flash-1017（552B 总参，8B 预填充 / 16B 解码非对称激活）在首字延迟（TTFT）和单机吞吐上更具优势。...
-  * Q: Q3: `Qwen4-Max` 支持高达 `~262K` 的思考输出，生产调用时是否应该默认把 `max_tokens` 拉满？
-    A: 绝对不要在常规在线接口中无差别放开 262K 输出上限。超长思考窗口是为 AI4Science 分子性质推演、形式化数学证明和超大型仓库全量分析准备的专用能力；在线业务若不加预算护栏，一旦触发死循环或过度思考（Overthinking），不仅单次请求耗时可能长达数分钟，还会直接放大输出端 Token 账单。应按路由分级设定合理的思考预算上限。...
+  * Q: Q1: `Kimi K3.2 Flash` 的 `$0.006/1M` 缓存读取定价在工程上如何才能真正吃到红利？
+    A: 必须严格保持前缀字节级稳定（详见 [Context Engineering 上下文工程指南](/articles/context-engineering-guide/)）：将系统提示词、工具 Schema 与固定知识库置于最前，动态时间戳、请求 ID 与用户增量输入置于末尾，并依据会话间隔选择 5 分钟 TTL（$0.30/1M 写入）或 1 小时 TTL（$0.60/1M 写入）。...
+  * Q: Q2: 已有 `MiniMax M2.5 / M2.7` 接口的业务该如何迁移？
+    A: MiniMax 已于 2026 年 11 月 18 日停服旧版 M2 系列，直接切换至 MiniMax M3.1 Flash（428B / 23B 激活，$0.15 / $0.60，缓存读取 $0.015/1M），并针对工具调用 JSON 转义与多轮停止词重新执行回归测试。...
+  * Q: Q3: `Qwen4-35B-A3B` 只有 `3B` 激活参数，适合承担哪些生产任务？
+    A: 非常适合承担高并发意图路由、结构化 JSON 字段抽取、轻量 RAG 重排、日志初筛及多智能体框架中的批量 Worker 子任务；若配合业务私有数据做 [微调与数据清洗流水线](/articles/llm-data-engineering-minhash-dedup-quality-filtering/) 或 Multi-LoRA 动态挂载，能在极低单卡成本下逼近大模型在特定窄域的准确率。...
 
 ### [Agent 环境缩放：任务分布、复位与验收](https://blog.llmgo.top/articles/environment-scaling-agent-guide/)
-- 发布日期: 2026-09-07 | 标签: 环境缩放 | 预计阅读: 预计阅读 6 分钟 | 字数: 约 1347 字
-- 概述: 说明 Agent 环境缩放要准备多样任务、可复位状态和独立验收，如何看待终端任务分数，以及容器超时后怎样清理现场。文中用容器执行接口做演示。
+- 发布日期: 2026-09-07 | 标签: 环境缩放 | 预计阅读: 预计阅读 13 分钟 | 字数: 约 3240 字
+- 概述: 从 POMDP 建模、多层状态复位拓扑、防作弊验收隔离到超时孤儿回收器，系统拆解可验证 Agent 环境缩放的工程架构、预算控制与容器沙箱实战。
 - 核心 FAQ 解答:
-  * Q: Q1: 环境缩放等于增加容器数量吗？
-    A: 不是。容器是执行载体；任务多样性、状态复位、独立验收与数据隔离才决定实验是否有意义。...
-  * Q: Q2: 使用 gVisor 或微虚拟机能保证零逃逸吗？
-    A: 不能。隔离机制降低攻击面，仍依赖实现、补丁、配置及宿主权限。不要把隔离产品名作为绝对安全承诺。关于如何在大规模强化学习 Rollout 与多租户代码沙箱中实现毫秒级 KVM 微虚机快照克隆与 jailer 纵深防御，请参阅 [AI Agent 安全执行沙箱架构：基于 Firecracker MicroVM 的毫秒级快照克隆与隔离实战](/articles/agent-sandbox-firecracker-microvm-snapshot-isolation/)；对应的分布式强化学习训推混部架构见 [大模型分布式强化学习后训练架构（verl 实战）](/articles/distributed...
-  * Q: Q3: 超时之后如何判断任务真正停止？
-    A: 等待 API 超时不能证明远程进程停止。必须执行清理并验证状态，保留运行 ID，在 daemon 断连等故障下由独立回收器继续处理。...
+  * Q: Q1: 环境缩放等于简单增加并发容器数量吗？
+    A: 不是。容器只提供隔离算力载体；真正决定训练信号质量与评测可信度的是任务分布多样性、毫秒级可复现复位、物理隔离的独立验收器以及严格的数据源隔离。...
+  * Q: Q2: 使用 gVisor 或 Firecracker 微虚拟机能保证零逃逸吗？
+    A: 不能。任何隔离技术都只能大幅缩小内核与设备攻击面，最终安全性仍取决于虚拟化实现、内核补丁、最小权限配置、网络策略与凭据不落地设计。不要把隔离产品名称等同于绝对安全承诺。...
+  * Q: Q3: 等待 API 超时之后如何判定远程任务已经真正停止？
+    A: wait(timeout=...) 或本地客户端中断只能说明控制面放弃等待，不能证明容器或远端进程已停止。必须执行显式强制销毁并复核状态，且依赖带租约标签的独立过期回收器（Reaper）兜底 Worker 崩溃与 Daemon 瞬断场景。...
 
 ### [Kimi KDA、DeepSeek MLA 与 V4 CSA/HCA：长上下文缓存原理与显存估算](https://blog.llmgo.top/articles/kimi-kda-deepseek-mla-architecture/)
 - 发布日期: 2026-09-07 | 标签: 架构演进 | 预计阅读: 预计阅读 13 分钟 | 字数: 约 3042 字
@@ -848,37 +926,37 @@
     A: 不是。每步仅读取 Top-$k$ 个块大幅削减的是 Decode 阶段的 HBM 读取带宽与注意力算力开销；但由于后续生成的下一个 Token 可能会关注完全不同的历史段落，全量上下文的压缩潜变量仍需保留在 HBM 或主机内存池（如 Mooncake / LMCache 分层存储）中以备随时索引。...
 
 ### [Agent 反思与自我修正：从批评到 MCTS](https://blog.llmgo.top/articles/agent-reflection-self-correction/)
-- 发布日期: 2026-07-16 | 标签: 自省演进 | 预计阅读: 预计阅读 7 分钟 | 字数: 约 1644 字
-- 概述: 说明 Agent 运行时反思如何从 Actor-Critic 的互相检查，走到用蒙特卡洛树搜索展开候选，并把测试时计算用在自我修正上，不改模型权重。
+- 发布日期: 2026-07-16 | 标签: 自省演进 | 预计阅读: 预计阅读 11 分钟 | 字数: 约 2583 字
+- 概述: 拆解纯文本自我反思的确认偏误失效机制，构建基于 AST/Traceback/Rerank 的隔离 grounded Actor-Critic、ORM 与 PRM 过程打分及带 Token 熔断器的 PUCT 剪枝 MCTS 实现。
 - 核心 FAQ 解答:
-  * Q: Q1: 为什么简单的“请检查上述回答并指出错误”往往会导致模型盲目反思甚至把对的改错？
-    A: 缺乏外部物理真值（Grounded Truth）时，强行要求单一模型自省容易诱发谄媚效应（Sycophancy）与假阳性幻觉。反思必须建立在确定性的外部反馈之上（如编译器 Exit Code、单元测试通过率、Schema 校验器），并采用独立的 Critic 角色进行上下文物理隔离。更多控制回路与防震荡设计可参考 [从 Prompt 到 Loop 工程架构演进](/articles/loop-engineering/)。...
-  * Q: Q2: 在生产系统引入 MCTS 搜索算法会带来巨大的推理延迟和 Token 消耗，如何做工程裁剪？
-    A: 工业界通常采用“剪枝型 MCTS”：设定严苛的最大搜索深度与分支数（如单节点仅扩展 2~3 个候选），并在首轮单元测试未通过时立即剪除劣质分支。此外，结合 [做 AI Agent 的 7 条运行时实践](/articles/agent-runtime-practices/) 中的 Guardrails 机制，当单次任务消耗的 Token 数量或时间触碰阈值时，自动触发早停熔断并回退至已知最优局部解。...
-  * Q: Q3: Actor 与 Critic 模型在工程落地时如何选型最具性价比？
-    A: 业界成熟方案通常采用“小模型生成 (Actor) + 大模型裁决 (Critic)”的非对称组合：使用吞吐高、成本低的轻量模型负责代码初稿生成与局部修补，仅在节点终验和关键分支评估时唤醒大参数模型担任 Critic；或者在离线阶段用大模型蒸馏出专用的轻量级验证器，兼顾搜索广度与计算成本。...
+  * Q: Q1: 为什么不直接让同一个大模型“自我反思三次”，反而要加外部工具？
+    A: 在没有编译器、测试结果、数据库 EXPLAIN 或检索证据注入的情况下，同一模型的反思与初次生成共享相同的参数偏误，容易在错误方向上反复合理化，甚至把原本正确的答案改错。外部确定性信号是打破相关性幻觉的必要条件。...
+  * Q: Q2: Actor 和 Critic 应该使用相同模型还是不同模型？
+    A: 如果业务允许跨厂商调用且延迟不敏感，优先让不同模型家族分别担任 Actor 与 Critic，以降低同源盲区重叠；同时务必对 Critic 隐藏 Actor 的自我辩护思维链，只提供需求、最终 Diff 与客观工具日志。...
+  * Q: Q3: MCTS 搜索中 `c_puct` 调大了会有什么现象？
+    A: c_puct 越大，算法越偏向探索高先验概率 P(s, a) 但访问次数 N(s, a) 少的分支，搜索变宽、Token 账单上升且收敛变慢；调得过小则容易过早沉迷于前几个得分尚可的局部最优分支。工程上通常从 1.0 ~ 1.5 起步，结合离线回归集上的 Pass@1 vs Tokens 曲线调优。...
 
 ### [Agent 编排与 Evals：控制链路复合误差](https://blog.llmgo.top/articles/agent-orchestration-evals/)
-- 发布日期: 2026-07-15 | 标签: 编排评测 | 预计阅读: 预计阅读 10 分钟 | 字数: 约 2264 字
-- 概述: 说明多步 Agent 会把单步误差乘到整条链路上，以及用分布式编排拆分职责、用可重复的 Evals 衡量结果，怎样把复合误差管住，便于上线前验收。
+- 发布日期: 2026-07-15 | 标签: 编排评测 | 预计阅读: 预计阅读 9 分钟 | 字数: 约 2027 字
+- 概述: 拆解 DAG 复合误差分解、Durable Execution + Transactional Outbox + 幂等键 SQLite 实战、基于 Logprob 熵的动态路由，以及消除位置偏置的 Swap 裁判、G-Eval 期望分与 Cohen's κ 校准。
 - 核心 FAQ 解答:
-  * Q: Q1: 当多 Agent 协同任务链路很长时，如何从架构上防止“步步衰减”导致的整体崩塌？
-    A: 核心在于切断单向长依赖链，引入分阶段状态快照（Checkpointing）与分治验证子智能体（Verifier Agent）。每个阶段完成后必须执行确定性校验（如输出类型检查、Schema 校验或单元测试），未通过则在当前节点局部自愈或回滚，而不是任由脏数据向下游扩散。运行时状态管理与工具隔离细节可参考 [做 AI Agent 的 7 条运行时实践](/articles/agent-runtime-practices/)。...
-  * Q: Q2: 使用 LLM-as-a-Judge 进行回归测试时，如何以最低成本获得高统计置信度？
-    A: 优先使用校准后的多轮盲测打分（如交换输入顺序以对消位置偏见），并结合 G-Eval 的 Token Logprob 加权获得平滑连续的浮点评分；对于核心业务场景，定期抽取 5%~10% 的自动评分结果交由领域专家进行混淆矩阵比对与对齐校准。深入了解裁判模型的数学偏差与实操技巧，请参考 [大模型业务评估体系建设指南](/articles/llm-evaluation-guide/)。...
-  * Q: Q3: 生产级分布式 Agent 编排为什么普遍选用 Temporal 等外部工作流引擎而非纯内存状态机？
-    A: 纯内存状态机在面对网络波动、Pod 重启或大模型 API 速率限制时缺乏持久化韧性，极易导致正在进行的长流程任务状态丢失或重复请求。基于事件驱动的外部工作流引擎提供持久化定时器、确定性重试队列与状态序列化重放机制，再配合业务网关层的稳定幂等键设计，即可可靠保障分布式长流程任务的容灾恢复与外部副作用安全。...
+  * Q: Q1: 为什么不能直接用普通 `try/except` 重试来代替 Durable Execution？
+    A: 普通内存重试在进程崩溃、容器 OOM 或发布滚动重启时会彻底丢失已完成步骤状态；要么导致全部昂贵 LLM 步骤重算，要么在“外部调用已成功但 ACK 超时”时引发重复扣款/重复发信。Transactional Outbox + 确定性 idempotency_key 才能保证崩溃恢复后 Exactly-Once 语义。...
+  * Q: Q2: Pairwise LLM-as-a-Judge 不做 `(A, B) / (B, A)` 互换会带来多大偏差？
+    A: 在微弱差距的模型对比中，位置偏置常导致 10%~20% 的假胜率倾斜，直接把无统计显著性的 Prompt 抖动误判为“重大提升”。双向互换并将矛盾样本记为 TIE 是最廉价有效的去偏防线。...
+  * Q: Q3: 如果某 LLM 裁判和人类专家的 Cohen's κ 只有 0.35，该怎么排查？
+    A: 首先核对人类标注者自身之间的一致性（若人类 $\kappa < 0.6$，说明 Rubric 定义本身含糊）；其次检查裁判是否受到长度偏置或同家族模型自夸偏置影响，尽量改用异构模型家族裁判并补充 3~5 个带判分依据的锚点示例（Anchor Examples）。...
 
 ### [深度解析 AI Agent 架构演进：从 Prompt 到 Loop 工程](https://blog.llmgo.top/articles/loop-engineering/)
-- 发布日期: 2026-06-28 | 标签: 循环工程 | 预计阅读: 预计阅读 10 分钟 | 字数: 约 2384 字
-- 概述: 深度解析 AI Agent 架构演进，探讨从 Prompt、Context、Harness 到 Loop 工程的四层控制面外推，以及 ReAct 架构的四大顽疾。
+- 发布日期: 2026-06-28 | 标签: 循环工程 | 预计阅读: 预计阅读 10 分钟 | 字数: 约 2318 字
+- 概述: 系统拆解 Prompt→Context→Harness→Loop 四层嵌套控制面演进、吸收态马尔可夫复合误差与带验证重试数学模型、五元组收敛控制器及滑动窗口动作指纹 Doom-loop 检测器 Python 实现。
 - 核心 FAQ 解答:
-  * Q: Q1: Loop工程中的终止条件通常如何设计？
-    A: 终止条件必须是机器可客观判定的指标。在Agent开发中，通常结合测试覆盖率或独立验证节点的返回结果来判定，避免主观偏差。更多实践请参考[做 AI Agent 的 7 条运行时实践](/articles/agent-runtime-practices/)。...
-  * Q: Q2: 为什么ReAct架构容易陷入死循环？
-    A: 因为每一次失败尝试都会被追加到上下文中，导致上下文污染并放大模型的错误偏见。通过Loop工程的独立裁判(Checker)机制隔离上下文，并设置安全闸门，可以有效阻断死循环。...
-  * Q: Q3: Maker-Checker（执行与验收分离）模式中为什么必须隔离裁判节点（Checker）的上下文？
-    A: 如果 Checker 共享了 Maker 的完整历史推理轨迹，大模型极易顺着自己先前的错误假设产生认知顺从，从而将有缺陷的产物误判为通过。只有剥离原始思维链，仅向独立 Checker 提供客观评分标准、测试退出码等物理证据与最终产物（状态机编排详见 [Agent 执行循环与状态机设计](/articles/agent-loop-state-machine/)），才能实现真正无偏的收敛判定。...
+  * Q: Q1: 既然新一代旗舰模型推理能力越来越强，还需要外层 Loop Engineering 吗？
+    A: 需要。更强的模型提高了单步准确率 $p$，但在长链路（20–50 步）、真实外部噪声与可逆/不可逆副作用面前，没有局部验证、死循环检测与四维预算熔断的裸循环仍会因概率乘积衰减和偶发卡死烧穿账单。...
+  * Q: Q2: 滑动窗口死循环检测会不会误杀合法的轮询操作（例如等待构建完成）？
+    A: 会，如果直接把无参数 check_build_status 当成普通动作计入 STATE_STAGNATION。正确做法是对显式声明为幂等轮询的工具单独设置指数退避轮询槽位与最长等待上限，仅对变更型或查询型决策动作启用严格指纹去重。...
+  * Q: Q3: 在 30 步长任务里，提高单步准确率 `p` 和加确定性局部验证器哪个 ROI 更高？
+    A: 往往是先加廉价确定性验证器收益陡增：把无验证的 p = 0.95 直接提升到 0.98 需要换更贵数倍的旗舰模型，而在关键节点插入毫秒级 AST/单测/Schema 校验配合 2 次有界重试，即可将复合成功率从 21.5% 推升至 70%+，同时大幅压低整体延迟与成本。...
 
 ### [Agent 开发中的 Tool Use 进阶：动态发现、沙箱隔离与错误恢复](https://blog.llmgo.top/articles/advanced-agent-tool-use-and-function-calling/)
 - 发布日期: 2026-06-16 | 标签: 工具调用 | 预计阅读: 预计阅读 7 分钟 | 字数: 约 1549 字
@@ -914,26 +992,26 @@
     A: 本例在 finally 中调用 task_done()，同时记录处理错误供协调者检查。生产系统仍需为失败消息设计重投或死信策略。 依据：[asyncio Queue](https://docs.python.org/3/library/asyncio-queue.html)、[Python dataclasses](https://docs.python.org/3/library/dataclasses.html)。...
 
 ### [Agent 可观测性与调试：从黑盒到白盒的进阶之路](https://blog.llmgo.top/articles/agent-observability-debugging/)
-- 发布日期: 2026-06-15 | 标签: 可观测性 | 预计阅读: 预计阅读 8 分钟 | 字数: 约 1822 字
-- 概述: AI Agent 不再是传统软件，调试的是推理过程而非代码。本文详细探讨 Trajectory Evaluation、LLM-as-a-Judge 和主流 Agent 观测工具（LangSmith, Langfuse 等）的实战应用。
+- 发布日期: 2026-06-15 | 标签: 可观测性 | 预计阅读: 预计阅读 9 分钟 | 字数: 约 2104 字
+- 概述: 系统拆解生产级 Agent 可观测性架构：OpenTelemetry GenAI / OpenInference 语义约定、跨异步与 MCP 的 traceparent 透传、尾部采样成本模型、检查点确定性回放与轨迹评测。
 - 核心 FAQ 解答:
-  * Q: Q1: 引入全链路 Trace 追踪后，海量 Token 和 Payload 导致存储成本剧增，该如何治理？
-    A: 生产环境中应采用分级采样（Tiered Sampling）策略：对成功的简短任务仅保留基础元数据（如耗时、Token 计数和 Exit Code），对非零退出码、异常超时或用户反馈负向评价的 Trajectory 实行 100% 全量 Payload 留存。此外，结合 [做 AI Agent 的 7 条运行时实践](/articles/agent-runtime-practices/) 中的上下文治理原则，在记录前清洗过滤掉冗长的大文件内容或重复数据块，能显著压缩 Trace 存储开销。...
-  * Q: Q2: 如何利用 Trajectory Trace 快速定位 Agent 陷入死循环的根本原因？
-    A: 在 Trace 树中重点比对连续重复节点的 Input/Output Diff。如果工具返回相同的错误信息而 LLM 在多次重试中生成了几乎一致的 Tool Call 参数，表明提示词缺乏失败自省逻辑或系统缺乏显式的 Loop 计数器。此时应在运行时引入状态回溯与断路器（Circuit Breaker）机制，具体控制流设计可参考 [从 Prompt 到 Loop 工程架构演进](/articles/loop-engineering/)。...
-  * Q: Q3: 在 CI/CD 自动化流水线中，如何利用 LLM-as-a-Judge 评估 Agent 的版本迭代？
-    A: 建议构建包含历史疑难工单和真实 Trajectory 的黄金基准测试集（Golden Dataset）。在自动化构建流水线中重放待测 Agent 版本，让裁判模型针对“工具选择准确率”、“执行步骤冗余度”与“最终结果一致性”三个维度进行打分，并设定回归门禁阈值，防止 Prompt 或代码变更引入非预期的智能退化。...
+  * Q: Q1: 既然已经记录了完整 Prompt 日志，为什么还要引入 OpenTelemetry Span 树？
+    A: 扁平文本日志无法表达多步规划、并发 Sub-Agent 派生、检索重排与远端 MCP 调用之间的因果父子关系和耗时占比。OTel Span 树既能定位瓶颈到底在 Prefix Prefill、网络重试还是工具执行，又能无缝对接 Jaeger、Tempo、Langfuse 或 Arize Phoenix 等现成生态。...
+  * Q: Q2: 头部采样和尾部采样对 Agent 排障有什么本质区别？
+    A: 头部采样在请求入口随机丢弃流量，会连带丢掉 95% 的罕见长尾死循环与高成本异常轨迹；尾部采样等整条 agent.run 完成后再根据退出状态、成本与延迟做决策，能在大幅削减存储费用的前提下 100% 保留故障现场。...
+  * Q: Q3: 如何在不重复调用付费 API、不污染生产数据库的前提下调试历史失败轨迹？
+    A: 使用 Cassette 录放与检查点回放模式：把每次 LLM 响应与工具返回按 (step, kind, req_hash) 落盘存档，本地调试时替换 IO 层做确定性 Stub 回放，需要验证新 Prompt 时再仅对目标步骤解除 Mock 发起单步对照实验。...
 
 ### [Context Engineering 实战指南：把上下文窗口当 RAM 管理](https://blog.llmgo.top/articles/context-engineering-guide/)
-- 发布日期: 2026-06-15 | 标签: 上下文工程 | 预计阅读: 预计阅读 8 分钟 | 字数: 约 1911 字
-- 概述: 2026 年最火的新概念，从 Prompt Engineering 进化到 Context Engineering。详解如何通过 Write/Select/Compress/Isolate 四大策略管理上下文窗口，解决长对话遗忘、幻觉与上下文污染。
+- 发布日期: 2026-06-15 | 标签: 上下文工程 | 预计阅读: 预计阅读 10 分钟 | 字数: 约 2383 字
+- 概述: 将上下文窗口建模为 Agent 虚拟内存：系统拆解 Write/Select/Compress/Isolate 四大原语、字节级 Prefix Cache 稳定性规则、注意力熵与 Lost-in-the-Middle、产物指针卸载、轨迹压缩 Schema 与子 Agent 隔离实现。
 - 核心 FAQ 解答:
-  * Q: Q1: Context Engineering（上下文工程）与传统的 Prompt Engineering（提示工程）有什么本质区别？
-    A: Prompt Engineering 聚焦于单次请求中指令词句的表达优化（如角色设定、Few-Shot 示例构造，详见 [大模型提示工程实践指南](/articles/prompt-engineering-guide/)）；而 Context Engineering 关注系统运行时全生命周期的信息流架构，将上下文视为有限的工作内存，负责动态调度、外部持久化、状态压缩与隔离，两者是从“指令调优”向“系统工程”的范式跃迁。...
-  * Q: Q2: 当 Agent 面临海量背景信息与长对话轮次时，如何防止上下文溢出与信噪比退化？
-    A: 不能盲目依赖模型标称的百万 Token 窗口，应严格遵循 W-S-C-I 框架中的写入与检索策略。将长文本和中间执行产物交由外部存储与 [RAG 检索增强架构](/articles/rag-in-practice/) 按需切片拉取，同时限制单次加载的上下文长度，彻底规避“迷失在中间（Lost in the Middle）”与上下文污染。...
-  * Q: Q3: 什么时候应该使用子智能体（Sub-Agent）隔离上下文，而不是在单次会话中滚动压缩？
-    A: 当某个子任务会产生大量高噪声中间产物（如大规模日志扫描、多轮编译排错或独立代码审查），或者需要截然不同的角色职责边界时，滚动摘要仍可能残留上下文冲突（Context Clash）。此时应按 Isolate 策略拉起具备独立干净上下文的 Sub-Agent 执行子任务，仅将最终结构化结论汇回主 Agent（分层记忆协同详见 [AI Agent 记忆系统设计](/articles/agent-memory-architecture/)）。...
+  * Q: Q1: 2026 年主流模型都已经支持 1M 上下文窗口了，为什么还需要 Context Engineering？
+    A: 大窗口解决的是“放不放得下”，而不是“算不算得快、记不记得准、花不花得起”。超长上下文会推高 TTFT 与阶梯账单，稀释关键约束注意力（Lost-in-the-Middle），还会让过期错误日志污染后续推理。W-S-C-I 决定的是有效信噪比与单位成本。...
+  * Q: Q2: 怎么做才能避免不小心破坏 API 的 Prompt Prefix Caching？
+    A: 严格遵循“不可变内容置顶、易变内容沉底”：把 System 指令、字典序固定的工具 Schema 和长期规范放在前面，把时间戳、用户 ID、Trace ID 和动态检索结果放到最新一条 User 消息尾部；序列化 JSON 统一开启 sort_keys=True，不要中途随意增删工具列表。...
+  * Q: Q3: 压缩历史对话轨迹后，为什么 Agent 会反复尝试之前失败过的方法？
+    A: 因为朴素自由文本摘要经常抹掉了“已失败尝试及根因”。工程上必须采用强制 Schema 轨迹压缩，显式保留 failed_attempts_do_not_repeat、verified_facts 和对应产物句柄 artifact_id，并在触发压缩时保留最近 K 轮原始交互缓冲。...
 
 ### [AI 编程驾驭指南：从「帮我写个 XX」到架构编排者](https://blog.llmgo.top/articles/ai-coding-mastery/)
 - 发布日期: 2026-05-04 | 标签: AI 编程 | 预计阅读: 预计阅读 26 分钟 | 字数: 约 6356 字
@@ -1046,7 +1124,7 @@
     A: 两者的角色完全互补：Skills 负责教大模型如何正确思考与执行流程（即最佳实践、规范清单、架构约束和代码模板）；而 [MCP（Model Context Protocol）](/articles/mcp-guide/) 负责为大模型提供与外部世界交互的实际工具（如操作数据库客户端、调用外部 API、读取沙箱环境）。Skills 指导大模型何时以及如何以合规参数调用对应的 MCP 工具。...
 
 ### [大模型提示工程实践指南](https://blog.llmgo.top/articles/prompt-engineering-guide/)
-- 发布日期: 2026-03-09 | 标签: 提示工程 | 预计阅读: 预计阅读 13 分钟 | 字数: 约 3042 字
+- 发布日期: 2026-03-09 | 标签: 提示工程 | 预计阅读: 预计阅读 13 分钟 | 字数: 约 3113 字
 - 概述: 深入探讨如何设计高效的提示词，提升大模型的输出质量与准确性。涵盖 Few-Shot、Chain-of-Thought、ReAct 等核心技巧与实战案例。
 - 核心 FAQ 解答:
   * Q: Q1: Few-shot 和 Zero-shot 的工程权衡是什么？
@@ -1057,18 +1135,18 @@
     A: 应从工程流程与运行时防护双线治理：在发布前将提示词纳入 Git 版本控制，配合 Promptfoo 等自动化回归基准在 CI/CD 中设定准入门槛；在运行时避免使用易被闭合的静态分隔标签，结合动态随机 GUID 边界隔离与前置轻量级注入分类器（纵深治理体系详见 [AI Agent 安全攻防](/articles/agent-security-prompt-injection-mcp-permission-governance/)）实现深度防御。...
 
 ### [2026 年 AI 大模型十一大趋势深度解析](https://blog.llmgo.top/articles/ai-trends-2026/)
-- 发布日期: 2026-03-07 | 标签: 前沿趋势 | 预计阅读: 预计阅读 17 分钟 | 字数: 约 4240 字
-- 概述: 从 Thinking 推理模式到 Agent 化应用，深度剖析 2026 年 AI 大模型领域最值得关注的十一大核心发展趋势。
+- 发布日期: 2026-03-07 | 标签: 前沿趋势 | 预计阅读: 预计阅读 19 分钟 | 字数: 约 4559 字
+- 概述: 从自适应推理到 Agent 化应用，深度剖析截至 2026 年 12 月 AI 大模型领域最值得关注的十一大核心发展趋势。
 - 核心 FAQ 解答:
   * Q: Q1: 面对 2026 年的技术演进，初学者应该优先学习 AI Agent 架构还是模型微调（Fine-tuning）？
     A: 强烈建议优先掌握 AI Agent 架构与运行时系统设计。随着基座模型通用能力与推理水平的飞跃，大多数业务场景通过 Prompt 编排、工具调用（如 MCP）与环境反馈闭环即可达到生产可用；相比之下，全参数微调与复杂 SFT 成本高昂且受限于算力与高质量数据墙，通常仅在垂直领域专用模型或端侧极限量化场景才作为后置方案。...
   * Q: Q2: 随着大模型推理能力提升与 Thinking 模式普及，Prompt 工程会走向消亡吗？
     A: Prompt 工程不会消失，而是由传统的“措辞魔法”向上下文工程（Context Engineering）与系统级约束升维。现代复杂任务更加依赖结构化的指令分层、动态示例检索（Few-shot RAG）以及工具定义协议规范，理解大模型演进背后的逻辑可参考 [AI 关键技术的历史抉择：为什么每次都选了「那一个」？](/articles/ai-history-choices/)。...
   * Q: Q3: 企业在制定 2026 年的模型选型策略时，应如何在开源与闭源方案间权衡？
-    A: 推荐采用“闭源主力推理 + 开源私有兜底”的分层混合路由架构。对于核心前沿业务与复杂逻辑链条，直接采用高性价比的商业 API 能够大幅降低研发维护成本；而对于有严苛数据合规要求、离线运行需求或超大吞吐量高频基础任务，本地化部署 Llama 或 Qwen 开源模型更具长期确定性，详细选型对比请参考 [2026 年主流大模型横评：GPT-5.4 vs Claude Opus 4.6 vs Gemini 3.1 Pro](/articles/model-comparison-2026/)。...
+    A: 推荐采用“闭源主力推理 + 开源私有兜底”的分层混合路由架构。对于核心前沿业务与复杂逻辑链条，直接采用高性价比的商业 API 能够大幅降低研发维护成本；而对于有严苛数据合规要求、离线运行需求或超大吞吐量高频基础任务，本地化部署 Llama 或 Qwen 开源模型更具长期确定性，详细选型对比请参考 [2026.12 模型横评：GPT-6.3 Astra、Claude Opus 5.6 与 Gemini 4](/articles/model-comparison-2026/)。...
 
 ### [从零搭建 AI Agent 应用](https://blog.llmgo.top/articles/build-ai-agent/)
-- 发布日期: 2026-03-05 | 标签: 智能体构建 | 预计阅读: 预计阅读 9 分钟 | 字数: 约 2239 字
+- 发布日期: 2026-03-05 | 标签: 智能体构建 | 预计阅读: 预计阅读 10 分钟 | 字数: 约 2251 字
 - 概述: 手把手教你使用 LangChain 和 Claude API 构建智能代理系统。包含完整代码与架构设计。
 - 核心 FAQ 解答:
   * Q: Q1: 如何通过外部协议扩展 Agent 的能力？
@@ -1089,30 +1167,30 @@
   * Q: Q3: 如何解决 RAG 系统的检索不准确问题？
     A: 遇到检索不准确的情况，应优先检查文本切分策略与 Embedding 模型的匹配性。对于复杂的企业级数据，引入多向量检索和基于 RRF 算法的混合搜索能显著提升最终的召回率。...
 
-### [2026.11 模型横评：GPT-6.2 Astra、Claude Fable 5.2 与 Gemini 4](https://blog.llmgo.top/articles/model-comparison-2026/)
-- 发布日期: 2026-03-01 | 标签: 模型横评 | 预计阅读: 预计阅读 14 分钟 | 字数: 约 3439 字
-- 概述: 截至 2026 年 11 月 18 日的商用大模型选型指南：对比 Claude Fable 5.2、GPT-6.2 Astra/Sol、Gemini 4 Carbon/Hydrogen 与 Muse Wonder 的 API 定价、调用与有效成本公式。
+### [2026.12 模型横评：GPT-6.3 Astra、Claude Opus 5.6 与 Gemini 4](https://blog.llmgo.top/articles/model-comparison-2026/)
+- 发布日期: 2026-03-01 | 标签: 模型横评 | 预计阅读: 预计阅读 11 分钟 | 字数: 约 2676 字
+- 概述: 截至 2026 年 12 月 29 日的商用大模型选型指南：对比 Claude Opus 5.6 / Sonnet 5.6、GPT-6.3 Astra、Gemini 4 Carbon / Helium 与 Muse Wonder 的定价、调用与有效成本。
 - 核心 FAQ 解答:
-  * Q: Q1: 为什么 OpenAI 在 2026 年 11 月 17 日直接发布了 `GPT-6.2 Astra / Sol`，而市面上没有看到公开的 `6.1 Astra`？
-    A: 根据 OpenAI 2026 年 11 月中旬的发布节奏，其在完成面向生命科学的专有模型 GPT-6 Rosalind（10 月底）与内部 6.1 阶段的后训练迭代后，直接将合并了科学终端推理与长程智能体规划突破的版本以 GPT-6.2 Astra（旗舰）和 GPT-6.2 Sol（高性价比主力）推向 API 生产环境。选型时直接对接 6.2 系列端点即可。...
-  * Q: Q2: `Claude Fable 5.2` 与 `Claude Opus 5.5` 在定位和价格上应该如何搭配？
-    A: 两者并非简单的“新替旧”，而是梯度互补：Claude Fable 5.2（$8 / $40）代表 Anthropic 当前最高推理上限（AA v5 ~64.6），适合核心系统架构设计、疑难根因定位与高价值科研推演；而 Claude Opus 5.5（$4 / $20）价格仅为前者一半，在日常高频 CLI 代理编码、PR 审查与常规工具编排中依然具备极佳的单位美元产出比，搭配 $0.20 / $0.80 的 Claude Haiku 5.5 可组成完整的三层成本漏斗。...
-  * Q: Q3: `Gemini 4 Carbon` 在 2026 年 11 月与 12 月的计费有什么变化？工程预算该按哪个算？
-    A: Google 为 Gemini 4 Carbon（11 月 10 日 GA）提供了截至 2026 年 11 月 30 日的限时推广价（$2.00 / $10.00 每百万 Token），并明确自 2026 年 12 月 1 日起恢复 $4.00 / $20.00 标准挂牌价。因此，做年度生产 ROI 与长期合同测算时必须按 $4.00 / $20.00 建模，同时对延迟敏感或成本敏感的常规多模态流水线优先评估长期定价 $1.50 / $7.50（缓存读取 $0.075）的 Gemini 4 Hydrogen。...
+  * Q: Q1: 2026 年 12 月发布了 `Claude Opus 5.6` 后，还有必要继续调用更贵的 `Claude Fable 5.2` 吗？
+    A: 对绝大多数工程与代码智能体场景而言，优先切换至 Claude Opus 5.6。Opus 5.6 仅以 $4.00 / $20.00 的价格（Fable 5.2 $8.00 / $40.00 的一半）就在 Artificial Analysis Intelligence Index v5.1 拿到 ~65.0 的榜首成绩（高于 Fable 5.2 的 64.6）。仅当业务在特定科研证明或形式化验证黄金集上实测 Fable 5.2 仍有显著增益时才保留双路分流。...
+  * Q: Q2: `GPT-6.3 Astra` 的超长上下文定价阶梯该如何规避？
+    A: GPT-6.3 Astra 在输入超过 272,000 Token 时，整条请求费率会上浮至 $16.00 / $60.00（标准档的两倍输入与 1.5 倍输出）。建议在网关侧结合 [Context Engineering 上下文工程策略](/articles/context-engineering-guide/) 进行外部化检索与摘要折叠，尽量将单次输入控制在 272K 阈值以内并锁定静态前缀命中 $0.40/1M 缓存。...
+  * Q: Q3: `Gemini 4 Carbon` 的 11 月特惠结束后，Google 生态该如何预算与选型？
+    A: 自 2026 年 12 月 1 日起，Gemini 4 Carbon 已全面恢复 $4.00 / $20.00 标准挂牌价，年度 TCO 预算必须按标准价建模。对于常规多模态批处理与高频 Agent 循环，优先评估 12 月 18 日发布的新主力 Gemini Helium（$1.50 / $7.50），其输出冗余 Token 较 Hydrogen 降低约 40%，真实单任务成本优势显著。...
 
 ### [多模态大模型入门指南](https://blog.llmgo.top/articles/multimodal-guide/)
-- 发布日期: 2026-02-28 | 标签: 多模态架构 | 预计阅读: 预计阅读 11 分钟 | 字数: 约 2587 字
-- 概述: 探索 GPT-5.4、Gemini 3.1 Pro 等多模态模型的图文理解能力，附带图像分析、视频理解等实际应用案例。
+- 发布日期: 2026-02-28 | 标签: 多模态架构 | 预计阅读: 预计阅读 11 分钟 | 字数: 约 2732 字
+- 概述: 探索 GPT-6.3 Astra、Gemini 4 Carbon / Helium 与 Claude Sonnet 5.6 等多模态模型的图文音视频理解能力与工程实践。
 - 核心 FAQ 解答:
   * Q: Q1: 多模态大模型如何处理长视频输入？
-    A: 目前如 Gemini 3.1 Pro 等模型可以原生支持长视频理解。在实际应用中，开发者可以结合[大模型提示工程实践](/articles/prompt-engineering-guide/)，提取关键帧或分段上传视频，以提高大模型的分析准确度和效率。...
+    A: 目前如 Gemini 4 Carbon / Helium 与 GPT-6.3 Astra 等模型均可原生支持长视频理解。在实际应用中，开发者可以结合[大模型提示工程实践](/articles/prompt-engineering-guide/)，提取关键帧或分段上传视频，以提高大模型的分析准确度和效率。...
   * Q: Q2: 视觉 Token 的计算方式是什么？
     A: 多模态模型通常基于 Vision Transformer (ViT) 将图片切割为 Patch。高分辨率图像会导致 Token 消耗成倍增加，因此建议在后端执行降采样，以平衡成本和解析精度。...
   * Q: Q3: 为什么原生端到端语音多模态架构在实时交互中优于传统的 ASR + LLM + TTS 级联流水线？
     A: 传统三段式级联架构不仅需要将语音识别、文本首字推理（TTFT）与语音合成三段延迟串行叠加（总响应极易突破 1 秒交互打断阈值），还会在 ASR 转写为纯文本时彻底丢失说话人的语调、情绪与停顿特征；原生端到端音频架构直接在音频表示空间上建模，既能将端到端响应压缩至自然对话延迟区间，又能完整保留副语言情感线索。...
 
 ### [大模型微调全流程指南：底层工作原理、高价值落地用例与生产实战](https://blog.llmgo.top/articles/fine-tuning-guide/)
-- 发布日期: 2026-02-25 | 标签: 全流程微调 | 预计阅读: 预计阅读 18 分钟 | 字数: 约 4323 字
+- 发布日期: 2026-02-25 | 标签: 全流程微调 | 预计阅读: 预计阅读 18 分钟 | 字数: 约 4370 字
 - 概述: 深入剖析大模型微调底层工作原理（交叉熵损失与 LoRA 机制），全景盘点 5 大企业级高 ROI 微调业务场景，对比 Full Fine-Tuning、LoRA 与 QLoRA，提供从数据清洗到 vLLM 部署的完整规范。
 - 核心 FAQ 解答:
   * Q: Q1: 通俗解释大模型微调的底层工作机制是什么？
@@ -1123,6 +1201,72 @@
     A: 工业界普遍以 LoRA 为默认首选，它能在保留基础通用知识的同时节省 80% 以上的显存和算力开销。若本地硬件处于极限受限状态，建议直接采用基于 4-bit 权重的 QLoRA（详见[大模型量化实战指南](/articles/quantization-hands-on-guide/)）。只有在需要重训全新基础底座语言或发生颠覆性结构范式迁移时，才建议启动昂贵的全参数微调。此外，若追求长推理链与复杂逻辑突破，可在 SFT 后结合基于强化学习的测试时扩展优化，详见 [《推理时扩展 (Test-Time Compute) 与 GRPO 强化学习实战》](/articles/test-time-com...
 
 ## English Articles Technical FAQ & Key Takeaways
+
+### [K8s Batch GPU Scheduling: Kueue, DRA Dynamic Allocation & Topology Awareness](https://blog.llmgo.top/en/articles/k8s-batch-scheduling-kueue-dra-gpu-topology/)
+- Date: 2026-12-29 | Tag: GPU Scheduling | Read: 3 min read | Words: 711 words
+- Summary: Evolve past integer Device Plugins with Kubernetes 1.34+ GA DRA (resource.k8s.io/v1) and Kueue (kueue.x-k8s.io/v1beta1): gang scheduling, TAS topology placement, and cohort quota borrowing.
+- Key FAQ Insights:
+  * Q: Q1: With Kueue deployed, do you still need Volcano?
+    A: Not necessarily. For standard Job, JobSet, and PyTorchJob queueing, cohort borrowing, preemption, and topology-aware placement, Kueue works cleanly atop native kube-scheduler with minimal lock-in. Only keep Volcano if you depend deeply on custom pod-level scheduler plugins—never manage the same GPU ...
+  * Q: Q2: Why does DRA beat legacy `nvidia.com/gpu` Device Plugins?
+    A: Legacy plugins expose only an opaque integer count. DRA (resource.k8s.io/v1, GA in K8s 1.34+) advertises structured attributes via ResourceSlice, enforces CEL filters and matchAttribute topology constraints, and enables safe device sharing....
+  * Q: Q3: Does Cluster Autoscaler scale up nodes while a Kueue job stays `suspend=true`?
+    A: No—suspended jobs emit no pending Pods. Integrate Kueue's ProvisioningRequestConfig with Cluster Autoscaler ProvisioningRequest so capacity scales atomically as a complete node group before admission....
+
+### [LLM Data Engineering: MinHash LSH Dedup, Quality Filtering & Decontamination](https://blog.llmgo.top/en/articles/llm-data-engineering-minhash-dedup-quality-filtering/)
+- Date: 2026-12-29 | Tag: Data Engineering | Read: 4 min read | Words: 999 words
+- Summary: Build reproducible pre-training and post-training data pipelines: heuristic filters, MinHash LSH S-curve math, runnable Python LSH dedup with Union-Find, quality classifiers, and 13-gram decontamination.
+- Key FAQ Insights:
+  * Q: Q1: Why run exact Jaccard verification after MinHash LSH collisions?
+    A: LSH is probabilistic and emits false positives near the threshold. Exact checks only run on colliding candidate pairs, keeping compute tiny while avoiding accidental deletion of unique high-value documents....
+  * Q: Q2: What Jaccard threshold works best for fuzzy web deduplication?
+    A: General web corpora typically sit at 0.7–0.8. Lower values (0.4) merge distinct API reference pages or legal clauses; higher values (0.95) miss boilerplate clones with tweaked dates or authors. Manually inspect samples across buckets before scaling....
+  * Q: Q3: What is the biggest risk when mixing large volumes of synthetic data?
+    A: Two risks dominate: model collapse (eroding tail diversity across generations) and template duplication. Anchor synthetic mixes with high-quality human/code data, run full fuzzy dedup, and filter with deterministic verifiers....
+
+### [LLM Inference SLO, Goodput & Capacity Planning: From Roofline to Fleet Sizing](https://blog.llmgo.top/en/articles/llm-inference-slo-goodput-capacity-planning/)
+- Date: 2026-12-29 | Tag: Capacity Planning | Read: 4 min read | Words: 870 words
+- Summary: Move beyond vanity peak tok/s: model TTFT/TPOT Goodput, H100 Roofline ridge points, Little's Law KV memory ceilings, P/D disaggregation ratios, and a runnable Python GPU fleet planner.
+- Key FAQ Insights:
+  * Q: Q1: Why can't online LLM serving run at 95% utilization like offline training?
+    A: Training runs closed-loop steady batches; online serving absorbs stochastic bursty arrivals. As utilization approaches 100%, queue lengths and TTFT P99 diverge rapidly. Target 65%–75% steady-state utilization to preserve burst headroom....
+  * Q: Q2: When choosing between `TP=2` and `TP=4`, which gives better Goodput per dollar?
+    A: As long as TP=2 fits weights plus required KV pool and clears the TPOT SLO, smaller TP degrees (2 × TP=2 instead of 1 × TP=4) usually deliver higher Goodput/$ by cutting collective synchronization overhead and shrinking failure domains....
+  * Q: Q3: Does switching from BF16 to FP8 change the Roofline ridge point?
+    A: Yes. Lower precision cuts weight/KV byte traffic while doubling Tensor Core peak throughput on supported GPUs—recompute the ridge point for your exact kernel precision and re-validate output quality before downsizing capacity....
+
+### [Lossless Ethernet for AI Clusters: RoCEv2, PFC Deadlock, DCQCN & UEC](https://blog.llmgo.top/en/articles/lossless-ethernet-rocev2-dcqcn-pfc-deadlock-uec/)
+- Date: 2026-12-29 | Tag: Lossless Networking | Read: 3 min read | Words: 709 words
+- Summary: Deep dive into RoCEv2 lossless Ethernet at GPU cluster scale: PFC backpressure and deadlock risks, ECN/CNP/DCQCN threshold math, headroom sizing, PFC Watchdog, packet spraying, and UEC.
+- Key FAQ Insights:
+  * Q: Q1: Why must CNP control packets never share the PFC data queue?
+    A: If congestion pauses the RoCE data queue and CNPs wait behind it, senders never receive the signal to slow down—making pause propagation worse. Place CNPs in a higher-priority non-PFC queue....
+  * Q: Q2: If `PFC Pause` counts spike while throughput drops to zero, where do you check first?
+    A: Compare ECN mark vs PFC counters (if PFC >> ECN, watermarks are inverted), inspect for slow/failing receiver NICs causing victim-flow backpressure, and check whether PFC Watchdog triggered recovery drops....
+  * Q: Q3: Why does pushing `K_min`/`K_max` close to PFC `XOFF` hurt performance?
+    A: It starves DCQCN of reaction room, slamming bursts straight into hard hop-by-hop PAUSE frames and head-of-line blocking instead of smoothly dialing back sender rates....
+
+### [Multi-LoRA Serving at Scale: S-LoRA, Punica BGMV & SGMV Kernels](https://blog.llmgo.top/en/articles/multi-lora-serving-slora-punica-bgmv-sgmv/)
+- Date: 2026-12-29 | Tag: Multi-Tenant Serving | Read: 4 min read | Words: 957 words
+- Summary: Architecture guide to serving hundreds of LoRA adapters on one shared LLM backbone: S-LoRA unified paging, adapter VRAM math, Punica BGMV/SGMV kernels, Triton demo, and thrashing-proof routing.
+- Key FAQ Insights:
+  * Q: Q1: How much latency overhead does Multi-LoRA add versus merged weights?
+    A: With tuned Punica/S-LoRA fused kernels and hot HBM cache hits at ranks 8–32, extra latency is small—especially during memory-bound decode dominated by reading $W_0$. Overhead spikes sharply only during PCIe LoRA thrashing or when mixing very high ranks (r = 128+)....
+  * Q: Q2: Can one forward batch mix base-model requests and different LoRA ranks?
+    A: Yes. Sentinel slot IDs (-1 for base pass-through) and unified paged pools handle mixed traffic in one pass, though capping max_lora_rank tightly reduces alignment padding and wasted memory....
+  * Q: Q3: Should gateways route primarily by prefix hash or by `lora_id`?
+    A: Route primarily by lora_id so hot weights stay resident, then apply prefix-hash affinity inside the replica group assigned to that adapter. Reloading hundreds of MB across PCIe hurts tail latency far worse than re-prefilling a cold prompt....
+
+### [RLVR, Verifiable Rewards & Sandbox Verifiers: Stopping Reward Hacking](https://blog.llmgo.top/en/articles/rlvr-verifiable-rewards-sandbox-verifier-prm/)
+- Date: 2026-12-29 | Tag: Verifiable RL | Read: 4 min read | Words: 779 words
+- Summary: Engineering guide to Reinforcement Learning with Verifiable Rewards (RLVR): deterministic math/code verifiers, anti-reward-hacking sandboxing, GRPO zero-variance filtering, and PRM hybrids.
+- Key FAQ Insights:
+  * Q: Q1: If RLVR prevents hacking so well, why keep DPO/RLHF at all?
+    A: Because open-ended tasks—style, creative writing, helpfulness, and nuanced safety trade-offs—have no deterministic verifier. Production labs run a dual track: RLVR for verifiable reasoning/coding/tools, and preference optimization for subjective alignment....
+  * Q: Q2: What breaks if `r_format` is set too high (e.g., `0.4`)?
+    A: Early in training when correctness is near 0%, policies collapse onto emitting spotless tags around garbage answers to farm format points safely. Keep format shaping tiny (<= 0.05) relative to task correctness (1.0)....
+  * Q: Q3: Why can't `sympy.sympify()` run directly inside the trainer worker?
+    A: Pathological expressions trigger exponential simplification memory blowups, and sympify evaluates string syntax unsafely. Isolate every verifier inside a no-network subprocess sandbox with strict CPU, memory, and wall-clock limits....
 
 ### [Tiered KV Cache Pooling & Offloading: LMCache, Mooncake Store, and GPUDirect Storage](https://blog.llmgo.top/en/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/)
 - Date: 2026-12-15 | Tag: KV Cache Pooling | Read: 20 min read | Words: 4795 words
@@ -1675,7 +1819,7 @@
     A: Through persistent checkpointer serialization coupled with asynchronous event webhooks. When an FSM routes to a HumanInTheLoop node for high-risk approvals, the engine serializes the complete AgentState snapshot to a persistent store (e.g., PostgreSQL or Redis) tagged with a session_id and checkpoin...
 
 ### [Browser-use Architecture: DOM Distillation and Vision](https://blog.llmgo.top/en/articles/browser-use-agent-architecture/)
-- Date: 2026-09-18 | Tag: Browser Agents | Read: 7 min read | Words: 1649 words
+- Date: 2026-09-18 | Tag: Browser Agents | Read: 7 min read | Words: 1653 words
 - Summary: How Browser-use distills a page's DOM, grounds clickable elements with vision marks, and runs those actions inside a stateful agent loop that can retry.
 - Key FAQ Insights:
   * Q: Q1: Does capturing screenshots on every step cause token costs to explode?
@@ -1686,15 +1830,15 @@
     A: Yes. In production Kubernetes clusters, the standard deployment pattern packages the agent inside a lightweight Linux container utilizing Xvfb (X Virtual Framebuffer) to emulate a display. This enables headless execution while preserving full screenshot and Set-of-Mark visual grounding capabilities....
 
 ### [SGLang vs vLLM: Prefix Caching, Structured Outputs, and Reproducible Evaluation](https://blog.llmgo.top/en/articles/sglang-vs-vllm-architecture/)
-- Date: 2026-09-18 | Tag: Engine Architecture | Read: 3 min read | Words: 748 words
-- Summary: Compare SGLang RadixAttention and vLLM APC, structured-output backends, minimal serving baselines, and reproducible cold/warm-cache latency and throughput evaluation.
+- Date: 2026-09-18 | Tag: Engine Architecture | Read: 6 min read | Words: 1352 words
+- Summary: Deep technical comparison of vLLM V1 (EngineCore, unified token budget, Piecewise CUDA Graph) and SGLang (RadixCache, zero-overhead overlap scheduler, Jump-Forward) with an open-loop Poisson benchmark script.
 - Key FAQ Insights:
-  * Q: Q1: Must a radix tree achieve more cache hits than vLLM APC?
-    A: No. Both can reuse history before a branch. Granularity, eviction, capacity, and routing determine actual reuse under the same workload....
-  * Q: Q2: Does prefix caching make the whole request free?
-    A: No. It reduces repeated prefill, while decoding, KV reads, memory residency, and fixed capacity still cost resources. Savings can be limited for long outputs....
-  * Q: Q3: Does this article report original production speedup measurements?
-    A: No. It provides sourced mechanisms and an experiment design. Production decisions require local measurements with reproducible logs....
+  * Q: Q1: Is SGLang always faster than vLLM?
+    A: No. Heavy shared prefixes, branching multi-turn agent trees, and verbose JSON schemas often favor SGLang's RadixCache and Jump-Forward decoding. Conversely, heterogeneous model coverage, broad hardware support, and mature platform integrations frequently favor vLLM V1. Always benchmark both on ident...
+  * Q: Q2: Why report cold cache, warm cache, and `TTFT P99` together?
+    A: Reporting only average throughput or best-case warm cache hides queuing collapse. Cold runs expose pure prefill limits, warm runs quantify prefix reuse, and TTFT P99 / Goodput reflect whether live users hit unacceptable latency tails....
+  * Q: Q3: Why do closed-loop fixed-concurrency benchmarks overestimate capacity?
+    A: Because clients wait for completions before issuing new requests, slowing servers silently throttle incoming load. Real traffic arrives independently (open-loop); once arrival rate exceeds service capacity $\mu$, queues grow unboundedly and shatter SLOs....
 
 ### [Speculative Decoding from Draft Models to EAGLE-3](https://blog.llmgo.top/en/articles/speculative-decoding-eagle-guide/)
 - Date: 2026-09-18 | Tag: Speculative Decoding | Read: 7 min read | Words: 1633 words
@@ -1729,27 +1873,27 @@
   * Q: Q3: What is the architectural difference between DeepSeek-V4's CSA+HCA and V3's MLA?
     A: DeepSeek-V3's Multi-Head Latent Attention (MLA) compresses keys and values into a single low-rank latent vector $c_t^{KV}$, mathematically absorbing projection matrices during decoding. DeepSeek-V4-Pro's Compressed Sparse Attention (CSA) and Heavily Compressed Attention (HCA) form a heterogeneous ti...
 
-### [November 2026 Chinese Frontier LLMs: Qwen4-Max, Kimi K3.1 Pro, DeepSeek-V4, MiniMax M3.1 & GLM-5.3](https://blog.llmgo.top/en/articles/domestic-llm-comparison-2026/)
-- Date: 2026-09-07 | Tag: Chinese LLMs | Read: 7 min read | Words: 1543 words
-- Summary: Engineering comparison of China's November 18, 2026 frontier LLMs—Qwen4-Max, Kimi K3.1 Pro, DeepSeek-V4-Pro / V4.1-Flash, MiniMax M3.1 Flash, and GLM-5.3—covering sparse architectures, matching benchmarks, checkpoint formats, and evaluation plans.
+### [December 2026 Domestic & Open-Weight LLMs: Qwen4-Max/35B-A3B, Kimi K3.1/K3.2 Flash, DeepSeek-V4 & MiniMax M3.1 / GLM-5.3](https://blog.llmgo.top/en/articles/domestic-llm-comparison-2026/)
+- Date: 2026-09-07 | Tag: Domestic LLMs | Read: 5 min read | Words: 1029 words
+- Summary: Late-December 2026 engineering guide comparing Qwen4-Max/35B-A3B, Kimi K3.1 Pro/K3.2 Flash, DeepSeek-V4, MiniMax M3.1 Flash, and GLM-5.3 architectures, benchmarks, and API pricing.
 - Key FAQ Insights:
-  * Q: Q1: How should teams running legacy `MiniMax M2.5` or `M2.7` handle the November 18, 2026 sunset?
-    A: MiniMax officially retired its legacy M2 endpoints on November 18, 2026 in favor of MiniMax M3.1 Flash (428B total / 23B active, 1M context, $0.15 / $0.60). Beyond updating the model identifier, verify prefix-cache alignment ($0.015/1M cache reads) and re-run regression tests covering tool-call JSON...
-  * Q: Q2: When should we pick `DeepSeek-V4-Pro` vs. `DeepSeek-V4.1-Flash-1017`?
-    A: Choose DeepSeek-V4-Pro (1.6T / 49B) for deep single-pass mathematical proofs, C++/CUDA kernel synthesis, and hard architectural planning. Choose DeepSeek-V4.1-Flash-1017 (552B total, asymmetric 8B prefill / 16B decode) when workloads require native multimodal chart/document ingestion, ultra-low TTFT...
-  * Q: Q3: Should production endpoints leave `Qwen4-Max`'s `~262K` thinking output uncapped by default?
-    A: No. The ~262K reasoning horizon is engineered for AI4Science discovery, formal verification, and massive repository synthesis. Leaving max_tokens uncapped on routine online endpoints risks multi-minute tail latencies and runaway output billing if a prompt triggers overthinking loops; enforce tiered ...
+  * Q: Q1: How do teams actually capture `Kimi K3.2 Flash`'s `$0.006/1M` cache-read rate?
+    A: Keep prefixes byte-for-byte deterministic (see [Context Engineering Guide](/en/articles/context-engineering-guide/)): place system prompts, tool schemas, and static docs first, dynamic timestamps and user turns last, and match session gaps against the 5-minute ($0.30/1M write) vs. 1-hour ($0.60/1M w...
+  * Q: Q2: How should teams migrate off sunset `MiniMax M2.5 / M2.7` endpoints?
+    A: MiniMax retired M2 endpoints on November 18, 2026. Switch to MiniMax M3.1 Flash (428B / 23B active, $0.15 / $0.60, $0.015/1M cache reads) and re-run regression tests covering tool-call JSON escaping and multi-turn stop tokens....
+  * Q: Q3: Which production workloads best fit `Qwen4-35B-A3B`'s `3B` active parameters?
+    A: High-concurrency intent routing, strict JSON extraction, lightweight RAG reranking, log triage, and swarm sub-agent workers—especially when paired with curated [data pipelines](/en/articles/llm-data-engineering-minhash-dedup-quality-filtering/) or dynamic Multi-LoRA adapters....
 
 ### [Agent Environment Scaling: Tasks, Reset, and Checks](https://blog.llmgo.top/en/articles/environment-scaling-agent-guide/)
-- Date: 2026-09-07 | Tag: Environment Scaling | Read: 3 min read | Words: 662 words
-- Summary: What agent environment scaling needs: varied tasks, a resettable state, independent checks, a careful reading of terminal scores, and cleanup after a timeout.
+- Date: 2026-09-07 | Tag: Environment Scaling | Read: 7 min read | Words: 1514 words
+- Summary: Deep dive into verifiable agent environment scaling: POMDP framing, reset topologies, anti-reward-hacking verifier isolation, expiry reaper daemons, and budget math.
 - Key FAQ Insights:
-  * Q: Q1: Is environment scaling just running more containers?
-    A: No. Containers provide execution capacity. Task diversity, state reset, independent verification, and data isolation determine whether the experiment is meaningful....
-  * Q: Q2: Do gVisor or microVMs guarantee zero escape?
-    A: No. They reduce attack surface but still depend on implementation, patches, configuration, and host permissions. A product name is not an absolute isolation guarantee. For hardware-virtualized KVM isolation, millisecond CoW snapshot cloning (UFFDIO_COPY), and jailer defense-in-depth at high RL rollo...
-  * Q: Q3: Does a timeout prove that a task has stopped?
-    A: No. Perform cleanup and verify state, retain the run ID, and use an independent reaper when daemon communication fails....
+  * Q: Q1: Is environment scaling just launching more containers?
+    A: No. Containers only supply execution capacity. Task diversity, fast deterministic resets, tamper-proof independent verifiers, and source-level evaluation isolation determine whether the signal is trustworthy....
+  * Q: Q2: Do gVisor or Firecracker microVMs guarantee zero escape?
+    A: No. They materially reduce attack surface, yet security still depends on hypervisor/runtime implementation, patch level, least-privilege config, network egress blocking, and zero secret mounts. Never treat a product name as an absolute guarantee....
+  * Q: Q3: How do you confirm a timed-out task has truly stopped?
+    A: Client timeouts never prove the remote process terminated. Perform explicit force removal, verify absence, retain the run_id, and backstop worker crashes or daemon hiccups with an independent lease-expiry reaper daemon....
 
 ### [Kimi KDA, DeepSeek MLA and V4 CSA/HCA: Long-Context Cache Math and GPU Memory](https://blog.llmgo.top/en/articles/kimi-kda-deepseek-mla-architecture/)
 - Date: 2026-09-07 | Tag: Architecture Evolution | Read: 7 min read | Words: 1565 words
@@ -1763,37 +1907,37 @@
     A: No. Attending to Top-$k$ entries slashes per-step compute FLOPs and HBM read bandwidth from $O(L)$ to $O(k)$, directly accelerating long-context Prefill and Decode. However, because subsequent tokens in the same conversation may query entirely different historical spans, the compressed latent repres...
 
 ### [Agent Reflection and Self-Correction with MCTS](https://blog.llmgo.top/en/articles/agent-reflection-self-correction/)
-- Date: 2026-07-16 | Tag: Self-Correction | Read: 4 min read | Words: 903 words
-- Summary: How an agent checks itself with an actor-critic pair, then searches candidate fixes with Monte Carlo tree search, using test-time compute for self-correction.
+- Date: 2026-07-16 | Tag: Self-Correction | Read: 6 min read | Words: 1380 words
+- Summary: Why blind self-reflection fails due to correlated errors, and how to build isolated grounded Actor-Critic loops, ORM vs PRM scoring, and pruned PUCT MCTS with token circuit breakers.
 - Key FAQ Insights:
-  * Q: Q1: Why does a generic "Please review your previous answer and fix bugs" prompt frequently degrade correct answers?
-    A: Without external grounded truth, asking a model to inspect its own generation triggers sycophancy and false-positive hallucination, causing the agent to second-guess valid reasoning. Effective reflection demands deterministic runtime signals (compiler exit codes, linter outputs, test runners) delive...
-  * Q: Q2: How can teams prevent explosive latency and token consumption when deploying MCTS at runtime?
-    A: Production implementations employ aggressive pruning heuristics: constrain branching to top-2 or top-3 candidate rollouts, immediately prune sub-trees that fail deterministic unit tests, and maintain a shared global prefix cache. Enforcing strict step budgets and timeout guardrails as outlined in [7...
-  * Q: Q3: What model sizing strategy provides optimal cost-efficiency for Actor-Critic architectures?
-    A: A proven industry pattern pairs an agile, low-cost model as the Actor (generating rapid implementation drafts) with a frontier reasoning model acting strictly as the Critic (evaluating state quality and verifying execution artifacts). This asymmetrical architecture captures over 90% of frontier mode...
+  * Q: Q1: Why add external tools instead of prompting the same model to reflect three times?
+    A: Without compilers, tests, SQL EXPLAIN, or retrieved evidence, intrinsic self-critique shares the same weight biases as the initial draft, rationalizing errors or flipping right answers under sycophancy pressure. External ground truth breaks correlated failure modes....
+  * Q: Q2: Should the Actor and Critic share one model or use different families?
+    A: When policy and latency permit, pair distinct model families to reduce overlapping blind spots—and always hide the actor's persuasive reasoning trace from the critic, passing only the spec, diff, and objective tool logs....
+  * Q: Q3: What happens if `c_puct` is tuned too high or too low?
+    A: Too high over-explores high-prior unvisited branches, widening the tree and inflating token spend while slowing convergence. Too low collapses prematurely onto early mediocre solutions. Start around 1.0–1.5 and calibrate against a Pass@1-vs-Tokens Pareto curve....
 
 ### [Agent Orchestration and Evals for Compounding Error](https://blog.llmgo.top/en/articles/agent-orchestration-evals/)
-- Date: 2026-07-15 | Tag: Orchestration & Evals | Read: 5 min read | Words: 1147 words
-- Summary: How a small per-step error compounds across an agent workflow, and how splitting work with orchestration plus repeatable evals keeps that drift visible.
+- Date: 2026-07-15 | Tag: Orchestration & Evals | Read: 4 min read | Words: 962 words
+- Summary: Control DAG compounding error with Durable Execution, Transactional Outbox and idempotency keys (SQLite code), logprob-entropy routing, position-swap LLM judges, G-Eval expected scores, and Cohen's κ calibration.
 - Key FAQ Insights:
-  * Q: Q1: How can multi-agent systems mathematically prevent error compounding across long execution graphs?
-    A: Mitigate compounding errors by decomposing long sequential graphs into modular sub-graphs with deterministic verification checkpoints and verifier sub-agents. Enforce strict output schema validation and invariant assertions at each step; failing assertions trigger local self-correction or rollbacks ...
-  * Q: Q2: How can we minimize LLM-as-a-Judge costs while maintaining statistical confidence in regression testing?
-    A: Implement calibrated blind swapping to eliminate position bias, extract token logprobs via G-Eval to obtain smooth floating-point confidence distributions, and apply stratified sampling where full judge evaluations run only on critical paths. Align judge calibrations with occasional human expert spo...
-  * Q: Q3: Why are durable workflow orchestrators like Temporal preferred over native in-memory state machines?
-    A: In-memory state graphs fail during pod restarts, worker preemptions, or third-party API rate limits, risking lost execution state or catastrophic duplicate actions. Durable event-driven orchestrators persist state after each step, providing replayability, deterministic timeouts, and idempotency guar...
+  * Q: Q1: Why isn't plain `try/except` retry enough instead of Durable Execution?
+    A: In-memory retries vanish on crashes, OOMs, or rolling deploys—re-running expensive completed calls or duplicating external mutations after ambiguous timeouts. Transactional Outbox + deterministic idempotency_key guarantees safe crash recovery....
+  * Q: Q2: How much bias does skipping `(A, B) / (B, A)` swap introduce?
+    A: In close head-to-head runs, position bias routinely skews win rates by 10%–20%, turning noise into fake regressions or fake gains. Bidirectional swapping with ties on disagreement is cheap and effective insurance....
+  * Q: Q3: What should you check if judge-vs-human Cohen's κ is only 0.35?
+    A: First check inter-human agreement (if humans sit below 0.6, the rubric itself is ambiguous). Next test for length or self-preference bias, switch to a cross-family judge, and add 3–5 concrete anchor examples explaining each score band....
 
 ### [Deep Dive into AI Agent Architecture Evolution: From Prompt to Loop Engineering](https://blog.llmgo.top/en/articles/loop-engineering/)
-- Date: 2026-06-28 | Tag: Loop Engineering | Read: 6 min read | Words: 1448 words
-- Summary: A deep dive into the evolution of AI Agent architectures, exploring the 4-layer control plane extrapolation from Prompt, Context, Harness to Loop Engineering, and the 4 diseases of the ReAct architecture.
+- Date: 2026-06-28 | Tag: Loop Engineering | Read: 5 min read | Words: 1051 words
+- Summary: Concentric Prompt→Context→Harness→Loop control planes, absorbing Markov chain compounding-error math vs local retry-with-verifier, 5-tuple convergence controller, and a sliding-window Doom-loop detector in Python.
 - Key FAQ Insights:
-  * Q: Q1: How should termination conditions be designed in Loop Engineering?
-    A: Termination conditions must be metrics that can be objectively judged by machines. In Agent development, this is typically determined by test coverage or returns from independent verification nodes to avoid subjective bias. For more practices, refer to [7 Runtime Practices for Building AI Agents](/e...
-  * Q: Q2: Why is the ReAct architecture prone to doom-loops?
-    A: Because every failed attempt is appended to the context, causing context pollution and amplifying the model's error bias. By isolating the context with Loop Engineering's independent referee (Checker) mechanism and setting safety gates, doom-loops can be effectively blocked....
-  * Q: Q3: Why must the Checker node's context be strictly isolated from the Maker's reasoning trace?
-    A: When a Checker shares the Maker's full chain-of-thought history, LLMs exhibit strong self-consistency bias and frequently rationalize earlier flawed assumptions into false approvals. Stripping the intermediate reasoning trace and feeding the independent Checker only the final artifact, objective rub...
+  * Q: Q1: Do stronger frontier models remove the need for Loop Engineering?
+    A: No. Smarter models raise per-step reliability $p$, yet long 20–50 step runs facing real environment noise and side effects still suffer exponential error compounding and rare stalls without local verification, loop detection, and 4D budget caps....
+  * Q: Q2: Won't stagnation detection falsely kill legitimate polling loops (e.g., waiting for CI)?
+    A: Yes, if polling tools share the same stagnation counter. Exempt explicitly declared idempotent pollers into a dedicated exponential-backoff wait primitive with a wall-clock cap, keeping strict fingerprint checks on mutating and reasoning actions....
+  * Q: Q3: In a 30-step workflow, what yields better ROI: a pricier model or deterministic local verifiers?
+    A: Cheap local verifiers almost always win first. Pushing bare reliability from 0.95 to 0.98 may require far pricier models, whereas millisecond AST/unit/schema checks plus 2 bounded retries raise 30-step success from 21.5% to 70%+ at far lower cost....
 
 ### [Advanced Tool Use in Agent Architecture: Dynamic Discovery, Sandboxing, and Self-Healing Recovery](https://blog.llmgo.top/en/articles/advanced-agent-tool-use-and-function-calling/)
 - Date: 2026-06-16 | Tag: Tool Use | Read: 4 min read | Words: 979 words
@@ -1829,26 +1973,26 @@
     A: The example calls task_done() in finally and records the error for the coordinator. Production systems still need failed-message retry or dead-letter policies. References: [asyncio Queue](https://docs.python.org/3/library/asyncio-queue.html), [Python dataclasses](https://docs.python.org/3/library/da...
 
 ### [Agent Observability & Debugging: The Path from Black Box to White Box](https://blog.llmgo.top/en/articles/agent-observability-debugging/)
-- Date: 2026-06-15 | Tag: Observability | Read: 5 min read | Words: 1020 words
-- Summary: AI Agents are not traditional software; we are debugging the reasoning process rather than the code itself. This article explores Trajectory Evaluation, LLM-as-a-Judge, and practical applications of mainstream Agent observability tools like LangSmith and Langfuse.
+- Date: 2026-06-15 | Tag: Observability | Read: 5 min read | Words: 1040 words
+- Summary: Production agent observability architecture: OpenTelemetry GenAI and OpenInference conventions, traceparent propagation across async loops and MCP, tail-based sampling math, deterministic cassette replay, and trajectory evals.
 - Key FAQ Insights:
-  * Q: Q1: How do we mitigate explosive storage costs when logging full-fidelity multi-span agent traces?
-    A: Implement an intelligent tiered sampling strategy: log lightweight metadata (durations, token tallies, tool names, exit codes) for successful low-complexity interactions, while enforcing 100% full-payload retention for failed spans, tool exceptions, or sessions with negative user feedback. Combining...
-  * Q: Q2: How can execution traces effectively pinpoint the root cause of agent infinite loops?
-    A: Examine the trace tree and diff consecutive input/output spans. If the agent receives identical tool error outputs and repeatedly responds with near-identical tool arguments across multiple steps, the system suffers from inadequate error recovery reflection and missing iteration budgets. Introducing...
-  * Q: Q3: How should teams structure LLM-as-a-Judge evaluations within automated CI/CD pipelines?
-    A: Maintain a versioned Golden Dataset of representative agent tasks paired with benchmark reference trajectories. During pull request testing, replay candidate agent runs and instruct the judge model to evaluate tool selection precision, step efficiency, and hallucination rates against baseline traces...
+  * Q: Q1: Why adopt OpenTelemetry span trees instead of flat prompt logs?
+    A: Flat text logs obscure causal parent-child timing across planning calls, parallel sub-agents, retrievers, and remote MCP tools. OTel span trees isolate whether latency came from prefill, retries, or tool execution and plug directly into Jaeger, Tempo, Langfuse, or Phoenix....
+  * Q: Q2: What is the practical difference between head-based and tail-based sampling?
+    A: Head-based sampling drops traces before knowing the outcome, discarding 95% of rare loops and high-cost bugs. Tail-based sampling decides after agent.run completes, cutting storage ~89% while retaining 100% of error and outlier traces....
+  * Q: Q3: How do you debug a historical production failure without paying API fees or mutating state?
+    A: Use deterministic Cassette replay: archive (step, kind, req_hash, resp) per run, stub IO locally for zero-cost reproduction, and selectively unmock only the step under counterfactual testing....
 
 ### [Context Engineering Guide: Managing Context Window like RAM](https://blog.llmgo.top/en/articles/context-engineering-guide/)
-- Date: 2026-06-15 | Tag: Context Engineering | Read: 5 min read | Words: 1038 words
-- Summary: The hottest concept in 2026, evolving from Prompt Engineering to Context Engineering. A deep dive into managing the context window through Write, Select, Compress, and Isolate strategies to solve long-context amnesia, hallucinations, and context poisoning.
+- Date: 2026-06-15 | Tag: Context Engineering | Read: 5 min read | Words: 1136 words
+- Summary: Treat the context window as agent virtual RAM: master Write/Select/Compress/Isolate primitives, byte-stable prefix caching rules, artifact pointer offloading, trajectory compaction schemas, and sub-agent isolation.
 - Key FAQ Insights:
-  * Q: Q1: What is the fundamental difference between Context Engineering and Prompt Engineering?
-    A: Prompt Engineering focuses on crafting instructions, role personas, and few-shot formatting within a single LLM invocation (detailed in our [Prompt Engineering Practice Guide](/en/articles/prompt-engineering-guide/)). Context Engineering treats the context window as dynamic working memory (RAM), orc...
-  * Q: Q2: How can developers handle context overflow and degradation in long-horizon Agent tasks?
-    A: Rather than naively relying on million-token nominal limits, developers must enforce the Write and Select strategies within the W-S-C-I framework. Offload intermediate step outputs and raw document dumps into external storage and selectively pull high-SNR snippets on demand via [retrieval-augmented ...
-  * Q: Q3: When should you spawn an isolated Sub-Agent instead of relying on rolling context compression?
-    A: Rolling summarization still leaves residual framing bias and Context Clash when a workflow mixes distinct personas or produces massive intermediate noise—such as repository-wide log triage, multi-turn build debugging, or independent verification. Following the Isolate strategy, spawn a Sub-Agent wit...
+  * Q: Q1: Why bother with context engineering when frontier models have 1M-token windows?
+    A: A 1M window answers "can it fit?", not "will attention recall the critical constraint accurately, fast, and cheaply?" Oversized contexts spike TTFT, trigger higher pricing tiers, dilute signal via Lost-in-the-Middle, and carry stale errors that poison downstream reasoning....
+  * Q: Q2: How do teams accidentally destroy Prompt Prefix Caching?
+    A: Placing dynamic timestamps, user IDs, or randomized tool orders at the top of system prompts—or reshaping tools=[] mid-session—mutates prefix bytes and forces 100% cache misses. Always order static → slow → fast and serialize JSON with sort_keys=True....
+  * Q: Q3: Why do agents repeat already-failed fixes right after history compaction?
+    A: Free-form summaries routinely compress away which attempts failed and why. Enforce a structured compaction schema containing failed_attempts_do_not_repeat, verified_facts, and artifact handles while keeping the last K raw turns intact....
 
 ### [AI Coding Mastery: From 'Build Me an X' to Architecture Orchestrator](https://blog.llmgo.top/en/articles/ai-coding-mastery/)
 - Date: 2026-05-04 | Tag: AI Coding | Read: 16 min read | Words: 3757 words
@@ -1961,7 +2105,7 @@
     A: Skills and MCP are complementary layers of the AI developer stack: Skills define how the agent reasons and executes (standards, decision heuristics, lint constraints, and style templates), while [MCP (Model Context Protocol)](/en/articles/mcp-guide/) provides the physical hands to interact with syst...
 
 ### [Prompt Engineering Practice Guide](https://blog.llmgo.top/en/articles/prompt-engineering-guide/)
-- Date: 2026-03-09 | Tag: Prompt Engineering | Read: 8 min read | Words: 1845 words
+- Date: 2026-03-09 | Tag: Prompt Engineering | Read: 8 min read | Words: 1870 words
 - Summary: An in-depth exploration of designing effective prompts to improve model output quality. Covers core techniques like Few-Shot, Chain-of-Thought, and ReAct with practical examples.
 - Key FAQ Insights:
   * Q: Q1: What are the engineering tradeoffs between Few-shot and Zero-shot?
@@ -1972,8 +2116,8 @@
     A: Enforce governance across both deployment and runtime planes: version-control prompt templates in Git gated by automated CI/CD regression suites (such as Promptfoo rubric evaluations), and replace static, easily closed delimiter tags at runtime with single-use random GUID boundaries paired with ligh...
 
 ### [Deep Dive into 11 AI Foundation Model Trends in 2026](https://blog.llmgo.top/en/articles/ai-trends-2026/)
-- Date: 2026-03-07 | Tag: Tech Trends | Read: 11 min read | Words: 2539 words
-- Summary: From Thinking reasoning modes to Agentic applications, a deep dive into the top 11 trends in AI foundation models for 2026.
+- Date: 2026-03-07 | Tag: Tech Trends | Read: 11 min read | Words: 2673 words
+- Summary: From adaptive reasoning to agentic systems, a deep dive into the top 11 AI foundation model trends updated through December 2026.
 - Key FAQ Insights:
   * Q: Q1: In 2026, should software engineers prioritize learning AI Agent architectures or model fine-tuning?
     A: Engineers should decisively prioritize AI Agent architecture and runtime orchestration. Frontier foundation models have acquired immense reasoning and in-context adaptation skills, meaning the vast majority of enterprise problems are best solved via prompt orchestration, dynamic tool integration (li...
@@ -1983,7 +2127,7 @@
     A: Industry best practice favors a hybrid semantic routing architecture. Enterprises should leverage commercial APIs for top-tier reasoning, multimodal vision, and complex code generation where development velocity is paramount, while deploying quantized open-source models (such as Llama 4 or Qwen) on-...
 
 ### [Building AI Agent Applications from Scratch](https://blog.llmgo.top/en/articles/build-ai-agent/)
-- Date: 2026-03-05 | Tag: Agent Building | Read: 6 min read | Words: 1342 words
+- Date: 2026-03-05 | Tag: Agent Building | Read: 6 min read | Words: 1360 words
 - Summary: A step-by-step guide to building intelligent agent systems using LangChain and the Claude API. Includes complete code and architecture design.
 - Key FAQ Insights:
   * Q: Q1: How can we extend an Agent's capabilities through external protocols?
@@ -2004,30 +2148,30 @@
   * Q: Q3: How can I fix inaccurate retrieval in my RAG system?
     A: First, verify the alignment between your semantic chunking strategy and the Embedding model you are using. For complex scenarios, adopting multi-vector retrieval or hybrid search pipelines with Reciprocal Rank Fusion can significantly improve precision....
 
-### [Nov 2026 Frontier Models: GPT-6.2 Astra, Claude Fable 5.2 & Gemini 4](https://blog.llmgo.top/en/articles/model-comparison-2026/)
-- Date: 2026-03-01 | Tag: Model Benchmark | Read: 8 min read | Words: 1836 words
-- Summary: Compare Claude Fable 5.2, GPT-6.2 Astra/Sol, Gemini 4 Carbon/Hydrogen, and Meta Muse Wonder as of Nov 18, 2026 across API specs, pricing tiers, SDKs, and TCO formulas.
+### [December 2026 Model Comparison: GPT-6.3 Astra, Claude Opus 5.6 & Gemini 4](https://blog.llmgo.top/en/articles/model-comparison-2026/)
+- Date: 2026-03-01 | Tag: Model Comparison | Read: 6 min read | Words: 1353 words
+- Summary: Late-December 2026 commercial LLM guide comparing Claude Opus 5.6 / Sonnet 5.6, GPT-6.3 Astra, Gemini 4 Carbon / Helium, and Muse Wonder pricing, SDK usage, and effective cost.
 - Key FAQ Insights:
-  * Q: Q1: Why did OpenAI launch `GPT-6.2 Astra` and `GPT-6.2 Sol` on November 17, 2026 without a public `GPT-6.1 Astra` API?
-    A: Following its specialized life-sciences release (GPT-6 Rosalind in late October 2026) and internal 6.1 post-training milestones, OpenAI consolidated its scientific terminal reasoning and long-horizon agentic breakthroughs directly into the GPT-6.2 Astra (flagship) and GPT-6.2 Sol (workhorse) product...
-  * Q: Q2: How should teams partition workloads between `Claude Fable 5.2` and `Claude Opus 5.5`?
-    A: Treat them as complementary tiers rather than mutually exclusive replacements: Claude Fable 5.2 ($8 / $40, AA v5 1 at ~64.6) delivers maximum depth for complex architecture design, subtle concurrency bugs, and R&D synthesis, while Claude Opus 5.5 ($4 / $20) costs half as much and remains an exceptio...
-  * Q: Q3: How should we budget for `Gemini 4 Carbon`'s November promotional pricing vs. December list pricing?
-    A: Google launched Gemini 4 Carbon GA (Nov 10, 2026) with promotional pricing of $2.00 / $10.00 per million tokens running through November 30, 2026, reverting to its standard $4.00 / $20.00 list rate on December 1, 2026. Always model annual production TCO against the $4.00 / $20.00 standard rate, and ...
+  * Q: Q1: With `Claude Opus 5.6` live, should teams still pay twice as much for `Claude Fable 5.2`?
+    A: For most engineering and agentic workloads, default to Claude Opus 5.6. At $4.00 / $20.00 (half of Fable 5.2's $8.00 / $40.00), it leads Artificial Analysis Intelligence Index v5.1 at ~65.0 (ahead of Fable 5.2's 64.6). Only retain Fable 5.2 if your private scientific or formal-proof eval set demonst...
+  * Q: Q2: How do we avoid `GPT-6.3 Astra`'s long-context pricing cliff?
+    A: Requests exceeding 272,000 input tokens reprice the entire call to $16.00 / $60.00. Apply [Context Engineering](/en/articles/context-engineering-guide/) retrieval and rolling compaction to keep prompts below 272K while keeping static prefixes aligned for $0.40/1M cache hits....
+  * Q: Q3: How should we budget `Gemini 4 Carbon` vs. `Gemini Helium` now that November promos have ended?
+    A: Gemini 4 Carbon reverted to its standard $4.00 / $20.00 list price on December 1, 2026, so annual TCO must be modeled at $4/$20. For high-volume multimodal and agentic loops, benchmark Gemini Helium ($1.50 / $7.50, launched Dec 18), which cuts output verbosity by roughly 40% at comparable intelligen...
 
 ### [Multimodal AI Models Starter Guide](https://blog.llmgo.top/en/articles/multimodal-guide/)
-- Date: 2026-02-28 | Tag: Multimodal LLMs | Read: 7 min read | Words: 1545 words
-- Summary: Explore the vision and text capabilities of multimodal models like GPT-5.4 and Gemini 3.1 Pro, with practical use cases in image and video analysis.
+- Date: 2026-02-28 | Tag: Multimodal LLMs | Read: 7 min read | Words: 1625 words
+- Summary: Explore the text, image, audio, and video capabilities of GPT-6.3 Astra, Gemini 4 Carbon / Helium, and Claude Sonnet 5.6, with practical engineering examples.
 - Key FAQ Insights:
   * Q: Q1: How do multimodal models handle long video inputs?
-    A: Models like Gemini 3.1 Pro natively support long video understanding. In practice, developers can extract keyframes or process videos in segments, combined with [Prompt Engineering Practice Guide](/en/articles/prompt-engineering-guide/) to optimize analysis accuracy and efficiency....
+    A: Models such as Gemini 4 Carbon / Helium and GPT-6.3 Astra natively support long video understanding. In practice, developers can extract keyframes or process videos in segments, combined with [Prompt Engineering Practice Guide](/en/articles/prompt-engineering-guide/) to optimize analysis accuracy an...
   * Q: Q2: How are Vision Tokens calculated?
     A: Multimodal models typically split images into Patches based on Vision Transformers (ViT). High-resolution images lead to massive token consumption, so performing downsampling in the backend is recommended to balance costs and parsing precision....
   * Q: Q3: Why do native end-to-end audio-multimodal architectures outperform traditional ASR + LLM + TTS cascading pipelines?
     A: Traditional three-stage cascades serialize ASR transcription latency, text LLM Time-To-First-Token (TTFT), and TTS synthesis overhead—routinely exceeding the ~1-second conversational interruption threshold—while flattening paralinguistic cues like tone, hesitation, and emphasis into plain text. Nati...
 
 ### [LLM Fine-Tuning Guide: How It Works, Real-World Use Cases, and Workflows](https://blog.llmgo.top/en/articles/fine-tuning-guide/)
-- Date: 2026-02-25 | Tag: Fine-Tuning | Read: 10 min read | Words: 2336 words
+- Date: 2026-02-25 | Tag: Fine-Tuning | Read: 10 min read | Words: 2356 words
 - Summary: Discover how LLM fine-tuning works under the hood, explore proven enterprise use cases (LoRA, QLoRA, Full Fine-Tuning), and learn end-to-end workflows from data preparation to vLLM serving.
 - Key FAQ Insights:
   * Q: Q1: How does LLM fine-tuning work in simple terms?

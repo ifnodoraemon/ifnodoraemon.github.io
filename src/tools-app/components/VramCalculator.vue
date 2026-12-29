@@ -504,6 +504,8 @@ const syncedModelMeta = ref({
 
 // Top Popular Hugging Face Models
 const POPULAR_HF_MODELS = [
+  { id: 'moonshotai/Kimi-K3.2-Flash', name: 'Kimi K3.2 Flash (1M Multimodal)', org: 'moonshotai', params: 'MoE', downloads: '210K', likes: 1640 },
+  { id: 'Qwen/Qwen4-35B-A3B', name: 'Qwen4-35B-A3B (35B/3B Apache 2.0)', org: 'Qwen', params: '35B', downloads: '480K', likes: 2890 },
   { id: 'moonshotai/Kimi-K3.1-Pro', name: 'Kimi K3.1 Pro (MoE 2.8T)', org: 'moonshotai', params: '2800B', downloads: '620K', likes: 3890 },
   { id: 'deepseek-ai/DeepSeek-V4.1-Flash', name: 'DeepSeek V4.1 Flash 1017 (MoE 552B)', org: 'deepseek-ai', params: '552B', downloads: '2.1M', likes: 5640 },
   { id: 'deepseek-ai/DeepSeek-V4-Pro', name: 'DeepSeek V4 Pro (MoE 1.6T)', org: 'deepseek-ai', params: '1600B', downloads: '1.8M', likes: 6420 },
@@ -528,6 +530,8 @@ const POPULAR_HF_MODELS = [
 
 // Top Curated ModelScope (魔搭社区) Models
 const POPULAR_MS_MODELS = [
+  { id: 'moonshotai/Kimi-K3.2-Flash', name: 'Kimi-K3.2-Flash', nameZh: '月之暗面 Kimi K3.2 Flash (1M 多模态极速)', org: 'moonshotai', params: 'MoE', downloads: '185K', stars: 1120 },
+  { id: 'qwen/Qwen4-35B-A3B', name: 'Qwen4-35B-A3B', nameZh: '通义千问 Qwen4-35B-A3B (35B/3B 开源)', org: 'qwen', params: '35B', downloads: '320K', stars: 1840 },
   { id: 'moonshotai/Kimi-K3.1-Pro', name: 'Kimi-K3.1-Pro', nameZh: '月之暗面 Kimi K3.1 Pro (2.8T Gated-DSA)', org: 'moonshotai', params: '2800B', downloads: '412K', stars: 1680 },
   { id: 'deepseek-ai/DeepSeek-V4.1-Flash', name: 'DeepSeek-V4.1-Flash', nameZh: '深度求索 V4.1 Flash 1017 (552B MoE)', org: 'deepseek-ai', params: '552B', downloads: '128K', stars: 1490 },
   { id: 'deepseek-ai/DeepSeek-V4-Pro', name: 'DeepSeek-V4-Pro', nameZh: '深度求索 V4 Pro (1.6T 开放权重)', org: 'deepseek-ai', params: '1600B', downloads: '215K', stars: 2340 },
@@ -1154,7 +1158,7 @@ const ALL_GPUS = [
   { id: 'mtt-s4000', name: '摩尔线程 MTT S4000', nameEn: 'Moore Threads MTT S4000', category: '国产全功能 GPU', categoryEn: 'Domestic Full-Featured GPU', vramGb: 48, memType: 'GDDR6', bandwidth: '768 GB/s', bus: 'MT-Link / PCIe 5.0' },
   { id: 'rtx-6000-ada', name: 'NVIDIA RTX 6000 Ada', category: '专业工作站旗舰', categoryEn: 'Workstation Flagship', vramGb: 48, memType: 'GDDR6', bandwidth: '960 GB/s', bus: 'PCIe 4.0' },
   { id: 'l40s', name: 'NVIDIA L40S', category: '通用数据中心', categoryEn: 'Universal Datacenter', vramGb: 48, memType: 'GDDR6', bandwidth: '864 GB/s', bus: 'PCIe 4.0' },
-  { id: 'ascend-910b', name: '华为昇腾 Ascend 910B', nameEn: 'Huawei Ascend 910B', category: '国产信创主力', categoryEn: 'Domestic AI Mainstay', vramGb: 64, memType: 'HBM2e', bandwidth: '819 GB/s', bus: 'HCCS' },
+  { id: 'ascend-910b', name: '华为昇腾 Ascend 910B', nameEn: 'Huawei Ascend 910B', category: '国产信创主力', categoryEn: 'Domestic AI Mainstay', vramGb: 64, memType: 'HBM2e', bandwidth: '1.6 TB/s', bus: 'HCCS' },
   { id: 'hygon-k100', name: '海光 DCU K100-AI', nameEn: 'Hygon DCU K100-AI', category: '国产 GPGPU (深算二号)', categoryEn: 'Domestic GPGPU', vramGb: 64, memType: 'HBM2e', bandwidth: '1.2 TB/s', bus: 'PCIe 4.0' },
   { id: 'a800-80', name: 'NVIDIA A800 SXM4', category: '合规企业主力', categoryEn: 'Compliant Enterprise', vramGb: 80, memType: 'HBM2e', bandwidth: '2.04 TB/s', bus: 'NVLink (400GB/s)' },
   { id: 'a100-80', name: 'NVIDIA A100 SXM4', category: '企业级主力', categoryEn: 'Enterprise Mainstay', vramGb: 80, memType: 'HBM2e', bandwidth: '2.04 TB/s', bus: 'NVLink 3' },

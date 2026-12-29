@@ -167,9 +167,9 @@ import asyncio
 from browser_use import Agent, BrowserProfile, BrowserSession, ChatOpenAI
 
 # 1. 配置具备视觉能力的多模态大模型底座
-# 生产环境强烈推荐使用具备强大视觉定位能力的模型 (如 GPT-5.4、Claude Sonnet 4.6、Gemini 3.1 Pro 或 Qwen2.5-VL)
+# 生产环境推荐使用具备强大视觉定位能力的模型 (如 GPT-6.3 Astra、Claude Sonnet 5.6、Gemini Helium 或开源视觉模型)
 llm = ChatOpenAI(
-    model="gpt-5.4",
+    model="gpt-6.2-sol",
     temperature=0.0,
     api_key=os.getenv("OPENAI_API_KEY"),
 )
@@ -242,7 +242,7 @@ if __name__ == "__main__":
 ## 常见问题 (FAQ)
 
 ### Q1: Browser-use 每步都需要上传截图，会不会导致 Token 费用失控？
-不会。Browser-use 默认会对截图进行动态压缩和缩放（通常将宽度约束在 1280px 以内），单张多模态截图上传消耗仅数百 Token。同时结合激进的 DOM 提纯，单步循环的平均 Token 成本在 **800 ~ 2,500 Tokens** 之间。对于高频场景，推荐搭配本地部署的高性能视觉模型（如 Qwen2.5-VL-72B，详见 [vLLM 生产级部署全指南](/articles/vllm-serving-guide/)），推理成本趋近于零。
+不会。Browser-use 默认会对截图进行动态压缩和缩放（通常将宽度约束在 1280px 以内），单张多模态截图上传消耗仅数百 Token。同时结合激进的 DOM 提纯，单步循环的平均 Token 成本在 **800 ~ 2,500 Tokens** 之间。对于高频场景，推荐搭配本地部署的高性能多模态开源模型（如 Qwen4-35B-A3B 或 Qwen2.5-VL 系列，详见 [vLLM 生产级部署全指南](/articles/vllm-serving-guide/)），推理成本趋近于零。
 
 ### Q2: 遇到多标签页（Multiple Tabs）弹窗切换时，智能体如何保持上下文不丢失？
 Browser-use 内置了多标签页管理器。当网页发生 `window.open` 或点击触发新 Tab 时，底层 Playwright 会捕获 `context.on('page')` 事件，向 LLM 的感知状态中注入 `available_tabs: [Tab 0: 主页, Tab 1: 详情页]`。大模型可以通过 `switch_tab(tab_id=1)` 自由在多个窗口之间穿梭，而历史上下文和执行栈依然在主控制器中统一持久化。

@@ -7,110 +7,151 @@ tagClass: tag-purple
 category: AI Agent
 series: ai-agent
 seriesOrder: 2
-description: 深度解析 AI Agent 架构演进，探讨从 Prompt、Context、Harness 到 Loop 工程的四层控制面外推，以及 ReAct 架构的四大顽疾。
+description: "系统拆解 Prompt→Context→Harness→Loop 四层嵌套控制面演进、吸收态马尔可夫复合误差与带验证重试数学模型、五元组收敛控制器及滑动窗口动作指纹 Doom-loop 检测器 Python 实现。"
+updated: 2026-12-29
 ---
 
-在当今的 AI Agent 开发圈，你一定被海量的名词轰炸过：ReAct、Plan-and-Execute、RAG、MCP、Doom-loop、Maker-checker、LangGraph、状态图…… 
-这些概念往往是散乱的，导致我们在遇到“AI 表现不好”时，只能凭直觉去盲目修改 Prompt。
+## 一、四层嵌套控制面演进：Prompt → Context → Harness → Loop
 
-本文将结合行业最新的工程实践与深度思考，为你梳理出一条清晰的因果链。你将看到，AI Agent 的开发经历了四次范式转移：**Prompt 工程 -> Context 工程 -> Harness 工程 -> Loop 工程**。
+过去两年，AI 工程界的核心抽象经历了三次外推：从“写好一句话”走向**自治、可收敛、可控成本的闭环运行时**。四层控制面呈严格同心嵌套关系，外层约束内层的失败半径：
 
-这并不是四种截然不同的技术，而是**“控制面外推”的四个嵌套层级**。每一层都在试图解决上一层留下的结构性盲区。
+```mermaid
+flowchart TB
+    subgraph L4["Loop Engineering (外环收敛控制器: 停止条件 / 熔断 / 死循环检测)"]
+        subgraph L3["Harness Engineering (执行护栏: 沙箱 / 工具契约 / 幂等 / 审批)"]
+            subgraph L2["Context Engineering (虚拟内存: W-S-C-I / 前缀稳定性 / 压缩)"]
+                subgraph L1["Prompt Engineering (内核指令: 角色 / 约束 / 少样本)"]
+                end
+            end
+        end
+    end
+    L4 -->|"退出码 / 状态签名 / 预算信号"| OUT["确定性终态 (Converged / Escalated / Aborted)"]
+```
 
----
+| 控制面层级 | 核心管辖对象 | 解决的典型故障 | 关联章节 |
+|------|------|------|------|
+| **Prompt Engineering** | 单次前向指令与输出格式 | 理解偏差、格式漂移、语气失控 | [大模型提示工程实践](/articles/prompt-engineering-guide/) |
+| **Context Engineering** | 跨轮次有限 Token 窗口与外存 | 注意力稀释、前缀缓存失效率、上下文污染 | [Context Engineering 实战指南](/articles/context-engineering-guide/) |
+| **Harness Engineering** | 工具接口、沙箱边界、权限与副作用 | 逃逸风险、无幂等重复扣款、脏状态残留 | [Agent 环境缩放与复位](/articles/environment-scaling-agent-guide/) |
+| **Loop Engineering** | 多步迭代的收敛性、恢复与停止条件 | **ReAct 四大顽疾：无限死循环、漂移雪崩、成本失控、假完成** | 本文核心 |
 
-## 零、原点与困境：ReAct 架构的四大顽疾
+## 二、为什么裸 ReAct 会崩？吸收态马尔可夫复合误差数学
 
-一切的起点是 2022 年提出的 **ReAct (Reasoning + Acting)** 架构。它用极简的三步逻辑（Thought -> Action -> Observation）让大模型具备了与环境交互的能力。
+假设一个朴素无验证器的 ReAct 链路包含 $T$ 个串行步骤，每步模型**无错误推进**的概率为 $p$。最直观的复合成功率随步数指数坍缩：
 
-然而，将 ReAct 投入真实的、长程的生产环境中，它暴露出了四个无法单纯通过“模型变聪明”来解决的结构性顽疾：
+$$P_{\text{chain}} = p^T$$
 
-1. **误差累积 (Error Compounding)**：概率的铁律。每一步 95% 的正确率，在 20 步之后整体成功率仅剩约 36%。长程任务必须有纠错机制，而不是单向累积。
-2. **死亡循环 (Doom-loop)**：模型遇到失败后，由于上下文中塞满了“失败”的记录，反而强化了它继续盲目重试的倾向。没有外部打断机制，Agent 可能会陷入无限重启或重复调用同一工具的崩溃螺旋。
-3. **上下文爆炸与污染**：每一次尝试的中间产物都被追加进历史记录，导致上下文越来越脏。模型的注意力被严重稀释，表现出现可测量的断崖式下跌。
-4. **缺乏独立验证**：ReAct 架构中，模型既是“运动员”又是“裁判”。工具调用成功并不代表任务朝正确方向推进，模型容易陷入“盲目自信”。
+例如单步准确率高达 `p = 0.95`：
+- 当 `T = 5` 时，$0.95^5 \approx 77.4\%$；
+- 当 `T = 15` 时，$0.95^{15} \approx 46.3\%$；
+- 当 `T = 30` 时，$0.95^{30} \approx 21.5\%$（近八成任务必然翻车）。
 
-为了解决这四大顽疾，Agent 工程体系开始了向外扩展的四次演进。
+如果把每一步建模为**带吸收态（Absorbing Markov Chain）的转移过程**：一旦进入“不可逆错误态（如删错文件或写出错误假设污染上下文）”且无外部检验拉回，系统就再也无法自行逃逸。
 
----
+**Loop Engineering 扭转曲线的核心杠杆是：局部验证器 + 有界重试（Local Retry-with-Verifier）**。假设每次失败都能被确定性验证器（如编译器、单测、Schema 检查）以召回率 $r$ 捕获，且每步最多允许 $k$ 次独立恢复尝试（总尝试上限 $k+1$），则单步有效通过率从 $p$ 跃升为：
 
-## 第一层：Prompt Engineering（控制“怎么说”）
+$$p_{\text{eff}} = p + (1 - p)\cdot r \cdot \left[1 - (1 - p')^k\right]$$
 
-*   **核心动作**：通过 Few-shot、Chain of Thought (CoT)、角色扮演等技巧，调整大模型的条件概率分布，收窄采样空间的方差。
-*   **控制面**：**消息层 (Message Layer)**。你控制的是这一轮对话中，指令如何被精准表达。
-*   **致命盲区**：Prompt 是一份静态说明书。当系统需要处理实时数据源、更新的代码库时，写得再好的 Prompt 也无法应对动态的信息变化。你无法用静态指令应对动态世界。
+代入 $p = 0.95$、恢复单次成功率 $p' = 0.60$、验证器拦截率 $r = 0.95$、最多重试 $k = 2$ 次：
 
----
+$$p_{\text{eff}} = 0.95 + 0.05 \times 0.95 \times (1 - 0.4^2) = 0.95 + 0.0399 \approx 0.9899$$
 
-## 第二层：Context Engineering（控制“看到什么”）
+此时即便拉长到 `T = 30` 步，整链成功率也从 **`21.5%` 跃升至 `0.9899^30 ≈ 73.7%`**！这就是**把验证闭环下沉到内层循环**的数学威力——但前提是验证器本身必须真实客观，且不能放任重试无限制空转。
 
-为了解决信息过时和缺失，工程师们开始构建 RAG（检索增强生成）、记忆管理系统和渐进式披露机制。
-*   **核心动作**：用恰到好处的有效信息填充上下文窗口。通过召回（Recall）和重排（Rerank），过滤掉会分散注意力的噪声 Context。
-*   **控制面**：**会话层 (Session Layer)**。你控制了模型在推理前能够获取到的数据源。
-*   **致命盲区**：**看到正确的信息 ≠ 做出正确的决策**。即使 Context 喂得极其精准，模型也可能基于正确的知识做出越权、危险或多余的操作（例如看懂了架构图，然后自作主张执行了删库跑路）。它缺的不是信息输入，而是行动约束。
+## 三、ReAct 裸循环的四大生产顽疾
 
----
+1. **Doom-Loop（动作原地打转）**：连续调用完全相同的参数或反复在 A↔B 两个补丁间来回翻转（A→B→A→B）。
+2. **Goal Drift（目标偏移）**：第 8 步修了一个次要 lint 警告，第 12 步开始顺手重构无关模块，彻底遗忘最初的验收指标。
+3. **Budget Runaway（账单失控）**：没有硬上限，遇到第三方 API `429` 或异常堆栈时疯狂重放 100K 上下文。
+4. **Premature Victory（假性完成）**：遇到 `exit_code == 0` 的空测试或部分输出就立刻宣告 `"Task Completed"`，跳过最终不变量校验。
 
-## 第三层：Harness Engineering（控制“怎么做”）
+## 四、五元组收敛控制器（Convergence Controller）
 
-*“Agent = Model + Harness”*
+一个生产级 Agent Loop 必须把控制逻辑抽象为可配置、可审计的五元组：
 
-到了这一层，开发重点转移到了围绕模型搭建的**安全线束/脚手架 (Harness)** 上。例如利用 LangGraph 等框架设计严格的状态机边界（具体代码落地可参考 [从零搭建 AI Agent 应用](/articles/build-ai-agent/)）。
-*   **核心动作**：引入权限控制、工具标准化（如 MCP 协议）以及最重要的 **Maker-Checker 分离（执行与验收分离）**。
-*   **运行机制**：模型（Maker）只负责生成产物（如一段代码），Harness 负责在沙箱里执行真实验证（如跑 npm run test），测试套件（Checker）给出客观物理判断，而不是让模型自己说“我觉得写好了”。
-*   **控制面**：**系统层 (System Layer)**。Agent 只能在白名单内操作，所有的行动被物理事实（如 Exit code 0）所锚定。
-*   **致命盲区**：Harness 是一条完美的质量检测线，但它不是生产调度系统。它可以防止 Agent 在每一步犯错，但它不知道**什么时候该停止任务**。只要没有叫停，Agent 可能会在一个合规的范围内疯狂烧掉成千上万美元。
+$$\mathcal{L} = (\mathcal{B}, \mathcal{V}, \mathcal{D}, \mathcal{R}, \mathcal{E})$$
 
----
+- **预算包络 $\mathcal{B}$**：`max_steps`、`max_wall_seconds`、`max_total_tokens`、`max_cost_usd` 四维硬上限，任一触顶立即中断。
+- **停机验证器 $\mathcal{V}$**：区分“模型声称完成”与“独立确定性验收通过”，只有通过 $\mathcal{V}(s)$ 才允许进入 `CONVERGED`。
+- **死循环检测器 $\mathcal{D}$**：基于滑动窗口动作指纹 + 观测状态哈希，识别单步重复与周期性 `A→B→A→B` 震荡。
+- **分级恢复策略 $\mathcal{R}$**：连续失败 1 次 → 注入精准 Traceback；连续 2 次无进展 → 切换反思视角/模型档位或回滚至上一合法检查点（参见 [Agent 反思与自我修正](/articles/agent-reflection-self-correction/)）。
+- **明确逃生出口 $\mathcal{E}$**：拒绝静默吞错！所有非成功退出必须携带结构化原因码（`STEP_BUDGET`、`DOOM_LOOP`、`COST_CAP`、`VERIFIER_REJECT`、`HUMAN_ESCALATION`）与最后检查点快照。
 
-## 第四层：Loop Engineering（控制“何时停”）
+## 五、可运行实战：滑动窗口动作指纹 Doom-Loop 检测器
 
-**“你不再是给 Agent 写提示词，你是设计一个循环，让这个循环去提示 Agent。”**
+下面这段无外部依赖的 Python 代码同时捕获三种死循环：**连续相同动作（Period-1）**、**A↔B 震荡（Period-2/3）**、与**连续无状态进展（Stagnation）**：
 
-真正的 Loop Engineering 绝对不是简单地写一个 `while(true)`。它是一个**收敛控制系统 (Convergence Control System)**。一个生产级的 Loop 必须由以下五个组件严密构成：
+```python
+from collections import deque
+import hashlib
+import json
+from typing import Any, Optional
 
-1. **目标与终止条件 (GOAL)**：
-   必须是可以被机器和代码客观判定的指标（如：所有测试通过且覆盖率 > 90%）。这是 Loop 的灵魂，写不出终止条件，就绝对不要启动循环。
-2. **驱动器 (DRIVE)**：
-   根据当前状态自动组装 Prompt，驱动下一步行动。
-3. **执行约束 (HARNESS)**：
-   沿用第三层的所有安全防护、工具调用和沙箱执行机制（系统化工程实践详见 [做 AI Agent 的 7 条运行时实践](/articles/agent-runtime-practices/)）。
-4. **独立裁判 (CHECKER)**：
-   **隔离上下文**的独立验证节点。评估者不能看到 Agent 的原始推理路径，只能看最终产物和评分标准，以此消除模型的认知偏差（避免模型被自己此前的错误推理“说服”）。
-5. **安全闸门 (GATES)**：
-   终结 Doom-loop 的终极武器。必须设置最大迭代次数（Max Iterations）、预算上限（Max Budget）和无进展检测（检测到连续循环调用则强制阻断，请求人类介入 / Human-in-the-loop）。
+class DoomLoopDetector:
+    """基于滑动窗口动作指纹与观测状态哈希的死循环检测器。"""
 
-*   **控制面**：**生命周期层 (Lifecycle Layer)**。你设计的是任务从启动到收敛结束的全过程。
+    def __init__(self, window_size: int = 12, max_repeat: int = 3, max_stagnant: int = 4) -> None:
+        self.window: deque[tuple[str, str]] = deque(maxlen=window_size)
+        self.max_repeat = max_repeat
+        self.max_stagnant = max_stagnant
+        self.stagnant_steps = 0
+        self.last_state_hash: Optional[str] = None
 
----
+    @staticmethod
+    def _digest(payload: Any) -> str:
+        raw = json.dumps(payload, sort_keys=True, ensure_ascii=False, default=str)
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
 
-## 终局：四层嵌套与排错指南
+    def record(self, tool_name: str, tool_args: dict[str, Any], state_snapshot: Any) -> Optional[str]:
+        """返回命中的死循环原因码；正常进展返回 None。"""
+        action_fp = self._digest({"tool": tool_name, "args": tool_args})
+        state_fp = self._digest(state_snapshot)
+        self.window.append((action_fp, state_fp))
 
-理解了这四层的演进，你会发现它们是**嵌套的**：
-`Loop 内部跑着 Harness -> Harness 的每一步在组装 Context -> Context 组装好最终构成 Prompt。`
+        # 1. 检测完全相同的 (action, state) 在滑动窗口内反复出现
+        matches = sum(1 for item in self.window if item == (action_fp, state_fp))
+        if matches >= self.max_repeat:
+            return f"REPEATED_ACTION_STATE(count={matches}, tool={tool_name})"
 
-掌握了这个因果链，下次遇到 Agent 翻车时，你就不需要盲目地去改 System Prompt 了。请对照以下速查表进行降维打击：
+        # 2. 检测周期为 2 或 3 的往返震荡（如 A -> B -> A -> B）
+        items = list(self.window)
+        for period in (2, 3):
+            if len(items) >= period * 2 and items[-period:] == items[-period * 2 : -period]:
+                return f"OSCILLATION_LOOP(period={period})"
 
-| 你遇到的症状 (Symptom) | 问题大概率所在的层级 | 推荐的修复手段 (Solution) |
-| :--- | :--- | :--- |
-| Agent 答非所问、输出格式错乱、扮演角色不对 | **Prompt 层** | 修改指令措辞，增加高质量的 Few-shot 示例，强制使用 JSON 模式。 |
-| Agent 自信地编造事实、引用了过期的文档或接口 | **Context 层** | 优化 RAG 的召回率和重排策略，清理向量库中的脏数据，裁剪无关上下文。 |
-| Agent 越权操作、无视错误继续执行、自己验证自己 | **Harness 层** | 搭建明确的 Maker-Checker 分离验证链；收紧工具的权限白名单（MCP 鉴权）。 |
-| Agent 陷入死循环重复同一报错、无人值守时烧光 Token | **Loop 层** | 完善终止条件(Goal)；增加硬性迭代次数上限、状态去重检测和人机介入(HitL)断点。 |
+        # 3. 检测连续多步工具执行但外部状态哈希毫无变化（空转）
+        if self.last_state_hash == state_fp:
+            self.stagnant_steps += 1
+            if self.stagnant_steps >= self.max_stagnant:
+                return f"STATE_STAGNATION(steps={self.stagnant_steps})"
+        else:
+            self.stagnant_steps = 0
+            self.last_state_hash = state_fp
 
-## 结语
+        return None
+```
 
-从“怎么说”到“何时停”，AI 工程正迅速向传统的软件工程靠拢。未来的优秀 Agent 开发者，必然是精通状态管理、收敛判定和系统架构的 **Loop 工程师**。
+将其挂载进轻量状态机（参见 [从零构建轻量级 Agent 框架](/articles/build-lightweight-agent-framework/)）的每步 `post_tool_hook` 后，一旦触发非 `None` 原因码，控制器立刻冻结当前工具执行、保存检查点并升级处理策略（例如强制注入“禁止重复上述动作”的系统提示，或直接转交人工审批），并把事件上报至可观测链路（见 [Agent 可观测性与调试](/articles/agent-observability-debugging/)）。
+
+## 六、上线验收检查清单
+
+- 是否把 `max_steps`、`max_cost_usd` 与 `max_wall_seconds` 设为外部配置而非硬编码常量？
+- 工具副作用是否有幂等键保护，防止 Loop 重试引发重复写入？
+- 停止条件是否由外部独立测试或业务不变量裁决，而非模型口头输出 `"DONE"`？
+- 每次触发 `DOOM_LOOP` 或 `COST_CAP` 时是否落盘完整轨迹用于后续离线回归？
 
 ---
 
 ## 常见问题 (FAQ)
 
-### Q1: Loop工程中的终止条件通常如何设计？
-终止条件必须是机器可客观判定的指标。在Agent开发中，通常结合测试覆盖率或独立验证节点的返回结果来判定，避免主观偏差。更多实践请参考[做 AI Agent 的 7 条运行时实践](/articles/agent-runtime-practices/)。
+### Q1: 既然新一代旗舰模型推理能力越来越强，还需要外层 Loop Engineering 吗？
+需要。更强的模型提高了单步准确率 $p$，但在长链路（20–50 步）、真实外部噪声与可逆/不可逆副作用面前，没有局部验证、死循环检测与四维预算熔断的裸循环仍会因概率乘积衰减和偶发卡死烧穿账单。
 
-### Q2: 为什么ReAct架构容易陷入死循环？
-因为每一次失败尝试都会被追加到上下文中，导致上下文污染并放大模型的错误偏见。通过Loop工程的独立裁判(Checker)机制隔离上下文，并设置安全闸门，可以有效阻断死循环。
+### Q2: 滑动窗口死循环检测会不会误杀合法的轮询操作（例如等待构建完成）？
+会，如果直接把无参数 `check_build_status` 当成普通动作计入 `STATE_STAGNATION`。正确做法是对**显式声明为幂等轮询的工具**单独设置指数退避轮询槽位与最长等待上限，仅对变更型或查询型决策动作启用严格指纹去重。
 
-### Q3: Maker-Checker（执行与验收分离）模式中为什么必须隔离裁判节点（Checker）的上下文？
-如果 Checker 共享了 Maker 的完整历史推理轨迹，大模型极易顺着自己先前的错误假设产生认知顺从，从而将有缺陷的产物误判为通过。只有剥离原始思维链，仅向独立 Checker 提供客观评分标准、测试退出码等物理证据与最终产物（状态机编排详见 [Agent 执行循环与状态机设计](/articles/agent-loop-state-machine/)），才能实现真正无偏的收敛判定。
+### Q3: 在 30 步长任务里，提高单步准确率 `p` 和加确定性局部验证器哪个 ROI 更高？
+往往是**先加廉价确定性验证器**收益陡增：把无验证的 `p = 0.95` 直接提升到 `0.98` 需要换更贵数倍的旗舰模型，而在关键节点插入毫秒级 AST/单测/Schema 校验配合 2 次有界重试，即可将复合成功率从 `21.5%` 推升至 `70%+`，同时大幅压低整体延迟与成本。
+
+### Q4: 发生 Doom-Loop 触发后，应该直接报错退出还是提示模型“换个思路”？
+建议分两级处理：首次命中（如 `period=2`）先触发**一次受控纠偏升级**（注入已失败动作黑名单、可选切换更高推理预算模型或压缩上下文）；若第二次依然触发，立刻按 `DOOM_LOOP_ABORT` 硬熔断并保留检查点转交人工，禁止无限宽容重试。

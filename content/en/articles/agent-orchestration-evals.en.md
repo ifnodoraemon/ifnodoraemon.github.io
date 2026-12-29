@@ -7,97 +7,152 @@ tagClass: tag-purple
 category: AI Agent
 series: ai-agent
 seriesOrder: 18
-description: "How a small per-step error compounds across an agent workflow, and how splitting work with orchestration plus repeatable evals keeps that drift visible."
-updated: 2026-10-20
+description: "Control DAG compounding error with Durable Execution, Transactional Outbox and idempotency keys (SQLite code), logprob-entropy routing, position-swap LLM judges, G-Eval expected scores, and Cohen's κ calibration."
+updated: 2026-12-29
 ---
 
-## Prologue: Why Prompt Engineering Hit a Dead End
+## 1. Breaking Serial Long Chains into Auditable DAGs
 
-Beginners often assume that with a well-crafted Prompt and sufficient Few-shot examples, an LLM can perform any task like a superhero.
+Packing planning, retrieval, patching, and external mutations into one unconstrained 20-step loop multiplies small defects along the chain:
 
-However, in real-world business scenarios (e.g., asking an AI to review a 100-page financial report and cross-reference a database), the task stretches into N sequential steps. Suppose your single-call accuracy reaches an impressive 95% ($p = 0.95$).
-When the chain length reaches 15 steps ($N=15$), the overall success probability is $P = 0.95^{15} \approx 46.3\%$.
-This means **even the smartest models will fail more than half the time on long-horizon tasks**.
+$$P_{\text{DAG}} = \prod_{i=1}^{N} p_i$$
 
-This is the number one enemy for AI engineering in 2026: **Error Compounding**. To counter this mathematical collapse, the development paradigm must shift from "single-prompt tuning" to "system orchestration" and "quantitative evaluation" (Evals).
+Three orthogonal levers cap compounding error:
+1. **Shrink blast radius per node**: decompose free-form loops into strongly typed DAG stages (*Planner → Retriever → Patcher → Verifier → Publisher*), isolating LLM nondeterminism behind strict JSON schemas.
+2. **Local checks + bounded retries**: attach deterministic validators to high-risk nodes (see [Loop Engineering](/en/articles/loop-engineering/)).
+3. **Durable execution**: never recompute expensive completed LLM steps or double-fire external side effects after crashes or deploys.
 
----
-
-## Defense in Depth I: Distributed Orchestration Architecture for Industrial Agents
-
-The first step to combat error compounding is to break the long chain. We use the Divide and Conquer approach, routing tasks to various micro-Agents. However, naive orchestrations running exclusively on volatile in-memory state cannot survive worker crashes or network disruptions.
-
-### 1. Persistent Checkpointers and End-to-End Idempotency Design
-When orchestrating dozens of collaborating Agents, network jitter and Model API timeouts are the norm. Industrial orchestration must rely on durable execution and persistent state checkpointers:
-*   **State Checkpointing**: Adopting patterns like LangGraph's built-in `PostgresSaver` or Temporal event histories, an Agent's execution Node, local variables, and context mutations are atomically serialized to persistent storage (Postgres/Redis) after every superstep, ensuring seamless crash recovery.
-*   **Application-Level Idempotency**: Distributed execution engines (such as Temporal) automatically retry failed activities, providing **At-Least-Once** execution. External side-effects (such as payment processing, database writes, or email dispatches) **do not automatically inherit Exactly-Once semantics**; developers must implement explicit idempotency keys (e.g. `Task_ID + Step_ID`) at the tool layer to guard against duplicate actions. For deep runtime constraints and guardrail architectures, see [7 Runtime Practices for Building AI Agents](/en/articles/agent-runtime-practices/).
-
-For payments and other side effects, keep the idempotency key stable across retries of the same logical step; do not include `Attempt`. Persist the key and result at the business gateway and distinguish a retry from a new operation. See [Temporal activity idempotency](https://docs.temporal.io/activity-definition).
-
-### 2. Self-Healing Routing
-A standard Router simply hardcodes branching conditions based on input. In advanced orchestration, the Router itself is a model with a confidence judgment mechanism:
-1. The Router receives upstream results and requests Logprobs (log probabilities of generated tokens).
-2. It calculates a Confidence Score.
-3. If the score falls below a threshold, or if "Degeneration" (repetitive loops) is detected, the orchestration system does not proceed downstream. Instead, it triggers a **Fallback Route**—for instance, switching from a cheaper Flash model to a stronger reasoning Opus model to re-execute the node.
-
----
-
-## Defense in Depth II: Beyond Eyeball Debugging, Building a Quantitative Evals System
-
-When your orchestration system becomes as complex as a microservice mesh, how do you know that tweaking a System Prompt or upgrading a base model version hasn't caused an implicit Regression?
-
-In 2026, launching to production without Evals (Automated Evaluation Metrics) is considered flying blind. For a full methodology on constructing domain-specific benchmarks, see our guide on [Building an LLM Evaluation System for Your Business](/en/articles/llm-evaluation-guide/).
-
-### 1. Breaking the Three Biases of LLM-as-a-Judge
-Using an LLM to evaluate another LLM's output (LLM-as-a-Judge) is mainstream, but using models natively as referees introduces severe statistical biases:
-*   **Position Bias**: Judge models tend to score the first option higher.
-*   **Verbosity Bias**: Judge models prefer longer responses, even if it's fluff.
-*   **Sycophancy**: Judge models tend to flatter the emotional tone of the prompt.
-
-**Hardcore Solution: Calibration and Alignment**
-To get reliable Evals, you need to establish a calibration mechanism:
-```python
-# Pseudocode: Judge logic to cancel out position bias
-def calibrated_judge(answer_A, answer_B, rubric):
-    # First scoring: A is first
-    score_1 = invoke_judge(model, rubric, A=answer_A, B=answer_B)
-    # Second scoring: Blind swap, B is first
-    score_2 = invoke_judge(model, rubric, A=answer_B, B=answer_A)
-    
-    # Only when both judgments agree on the actual answer
-    winner_1 = answer_A if score_1.winner == "A" else answer_B
-    winner_2 = answer_B if score_2.winner == "A" else answer_A
-    
-    if winner_1 == winner_2:
-        return winner_1
-    return "TIE" # Requires Human Review
+```mermaid
+flowchart LR
+    A["Intake (Schema Gate)"] --> B["Durable Workflow (SQLite/Postgres Checkpoints)"]
+    B --> C{"Logprob Entropy Router"}
+    C -->|"Low Entropy (Confident)"| D["Fast Model (Qwen4-35B-A3B / Kimi K3.2 Flash)"]
+    C -->|"High Entropy (Uncertain)"| E["Frontier Model (Claude Opus 5.6 / GPT-6.3 Astra)"]
+    D --> F["Transactional Outbox (State + Effect Same TX)"]
+    E --> F
+    F --> G["Async Relay Worker (Idempotent External Dispatch)"]
 ```
 
-### 2. The G-Eval Algorithm for Multi-dimensional Scoring
-To make scoring continuous and statistically meaningful, rather than a simple "good/bad", the industry typically adopts the G-Eval paradigm:
-1. **Define Evaluation Dimensions**: For a financial Agent, dimensions might be: `Data Extraction Accuracy`, `Logical Consistency`, `Hallucination Index`.
-2. **Forced Chain-of-Evaluation**: The Judge model cannot score directly; it must first write a 200-word justification.
-3. **Logprob Weighted Aggregation**: Instead of directly reading the "1 to 5" digit from the output, the system reads the token logprobs for digits 1~5. By calculating the weighted average of the probability distribution, it yields a high-precision float like `4.28`. This is crucial for tracking marginal performance gains in A/B testing.
+## 2. Durable Execution + Transactional Outbox: Never Refund Twice
 
-## Conclusion
+The most insidious orchestration bug is **dual-write divergence**: the DB marks a refund committed, the worker OOMs before calling the payment API, and replay either drops the refund or fires it twice.
 
-True AI Engineering is evolving from "how to coax the model into saying the right thing" into "how to build an industrial control system with deterministic SLAs in a distributed network full of randomness and probabilistic failures". Mastering distributed orchestration and high-confidence Evals is your mandatory path to becoming an advanced AI Architect.
+Commit **checkpoint advancement** and **pending side-effect events** inside the *same ACID transaction* (Transactional Outbox), then let an async relay dispatch each event with a deterministic `idempotency_key`:
+
+```python
+import json
+import sqlite3
+from pathlib import Path
+
+class DurableOutboxStore:
+    """Minimal SQLite store combining step checkpoints with a Transactional Outbox."""
+
+    def __init__(self, db_path: str | Path) -> None:
+        self.conn = sqlite3.connect(str(db_path))
+        self.conn.execute("PRAGMA journal_mode=WAL;")
+        self.conn.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS step_checkpoints (
+                run_id TEXT NOT NULL,
+                node_name TEXT NOT NULL,
+                output_json TEXT NOT NULL,
+                PRIMARY KEY (run_id, node_name)
+            );
+            CREATE TABLE IF NOT EXISTS outbox_events (
+                idempotency_key TEXT PRIMARY KEY,
+                run_id TEXT NOT NULL,
+                topic TEXT NOT NULL,
+                payload_json TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'PENDING'
+            );
+            """
+        )
+
+    def get_checkpoint(self, run_id: str, node_name: str) -> dict | None:
+        row = self.conn.execute(
+            "SELECT output_json FROM step_checkpoints WHERE run_id=? AND node_name=?",
+            (run_id, node_name),
+        ).fetchone()
+        return json.loads(row[0]) if row else None
+
+    def commit_node_and_effect(
+        self, run_id: str, node_name: str, output: dict, topic: str, effect_payload: dict
+    ) -> str:
+        """Atomically persist node output and pending side effect with a stable key."""
+        idem_key = f"{run_id}:{node_name}:{topic}"
+        with self.conn:
+            self.conn.execute(
+                "INSERT OR IGNORE INTO step_checkpoints(run_id, node_name, output_json) VALUES (?, ?, ?)",
+                (run_id, node_name, json.dumps(output, sort_keys=True, ensure_ascii=False)),
+            )
+            self.conn.execute(
+                "INSERT OR IGNORE INTO outbox_events(idempotency_key, run_id, topic, payload_json) "
+                "VALUES (?, ?, ?, ?)",
+                (idem_key, run_id, topic, json.dumps(effect_payload, sort_keys=True, ensure_ascii=False)),
+            )
+        return idem_key
+
+    def claim_pending_events(self, limit: int = 10) -> list[tuple[str, str, dict]]:
+        rows = self.conn.execute(
+            "SELECT idempotency_key, topic, payload_json FROM outbox_events WHERE status='PENDING' LIMIT ?",
+            (limit,),
+        ).fetchall()
+        return [(k, t, json.loads(p)) for k, t, p in rows]
+
+    def mark_dispatched(self, idem_key: str) -> None:
+        with self.conn:
+            self.conn.execute("UPDATE outbox_events SET status='DONE' WHERE idempotency_key=?", (idem_key,))
+```
+
+In multi-worker Postgres deployments, swap the claim query to `SELECT ... FOR UPDATE SKIP LOCKED` and pair it with approval boundaries as shown in [Build a Lightweight Agent Framework](/en/articles/build-lightweight-agent-framework/).
+
+## 3. Dynamic Routing via Logprob Entropy
+
+Routing all traffic to frontier flagships destroys unit economics. When your serving engine (vLLM / SGLang) exposes `top_logprobs`, compute **normalized Shannon entropy** to measure decision uncertainty:
+
+$$H(p) = -\sum_{i=1}^{K} p_i \ln p_i, \qquad H_{\text{norm}} = \frac{H(p)}{\ln K} \in [0, 1]$$
+
+- Low entropy ($H_{\text{norm}} < 0.25$): accept the fast model (`Qwen4-35B-A3B` / `Kimi K3.2 Flash`);
+- High entropy ($H_{\text{norm}} \ge 0.25$): escalate to a frontier flagship (`Claude Opus 5.6` / `GPT-6.3 Astra`) or human review.
+
+Always calibrate the cutoff on a labeled holdout set because post-trained models can suffer **overconfidence drift** (low entropy on wrong answers).
+
+## 4. Trustworthy Evals: Position Swap, G-Eval Expected Score & Cohen's κ
+
+LLM-as-a-Judge evaluations routinely fail from three statistical blind spots:
+
+1. **Position bias**: when judging `(A, B)`, judges often favor whichever slot comes first (or second) and prefer verbose prose.
+   - **Fix**: run **bidirectional swap judging**—score both `(A, B)` and `(B, A)`, record `WIN` only when both agree, and map disagreements to `TIE`.
+2. **Coarse integer variance**: raw `1–5` outputs blur subtle regressions.
+   - **Fix**: **G-Eval probability-weighted expectation**—read `logprobs` over score tokens `{1..5}` and compute:
+
+$$\mathbb{E}[S] = \sum_{s=1}^{5} s \cdot P(s)$$
+
+3. **Human agreement calibration (Cohen's $\kappa$)**: never gate CI/CD with an uncalibrated judge. Score `100–200` human-labeled edge cases and remove chance agreement $P_e$:
+
+$$\kappa = \frac{P_o - P_e}{1 - P_e}$$
+
+| $\kappa$ Range | Agreement | Engineering Gate |
+|----------------|-----------|------------------|
+| `< 0.40` | Weak | Block deployment; rewrite rubric and add anchor examples |
+| `0.40–0.60` | Moderate | Screening signal only; manually inspect disputes |
+| `0.60–0.80` | Substantial | Safe for regression tracking; spot-check major releases |
+| `> 0.80` | Near-perfect | Suitable for automated CI/CD release gating |
+
+See [LLM Evaluation Guide](/en/articles/llm-evaluation-guide/) and [Agent Observability & Debugging](/en/articles/agent-observability-debugging/) for end-to-end dataset lifecycle practices.
 
 ---
 
 ## Frequently Asked Questions (FAQ)
 
-### Q1: How can multi-agent systems mathematically prevent error compounding across long execution graphs?
-Mitigate compounding errors by decomposing long sequential graphs into modular sub-graphs with deterministic verification checkpoints and verifier sub-agents. Enforce strict output schema validation and invariant assertions at each step; failing assertions trigger local self-correction or rollbacks rather than propagating degraded states. Production runtime techniques are covered in [7 Runtime Practices for Building AI Agents](/en/articles/agent-runtime-practices/).
+### Q1: Why isn't plain `try/except` retry enough instead of Durable Execution?
+In-memory retries vanish on crashes, OOMs, or rolling deploys—re-running expensive completed calls or duplicating external mutations after ambiguous timeouts. Transactional Outbox + deterministic `idempotency_key` guarantees safe crash recovery.
 
-### Q2: How can we minimize LLM-as-a-Judge costs while maintaining statistical confidence in regression testing?
-Implement calibrated blind swapping to eliminate position bias, extract token logprobs via G-Eval to obtain smooth floating-point confidence distributions, and apply stratified sampling where full judge evaluations run only on critical paths. Align judge calibrations with occasional human expert spot-checks, as detailed in our guide on [Reject Benchmark Hacking: How to Build an LLM Evaluation System for Your Business](/en/articles/llm-evaluation-guide/).
+### Q2: How much bias does skipping `(A, B) / (B, A)` swap introduce?
+In close head-to-head runs, position bias routinely skews win rates by `10%–20%`, turning noise into fake regressions or fake gains. Bidirectional swapping with ties on disagreement is cheap and effective insurance.
 
-### Q3: Why are durable workflow orchestrators like Temporal preferred over native in-memory state machines?
-In-memory state graphs fail during pod restarts, worker preemptions, or third-party API rate limits, risking lost execution state or catastrophic duplicate actions. Durable event-driven orchestrators persist state after each step, providing replayability, deterministic timeouts, and idempotency guarantees required for enterprise SLAs.
+### Q3: What should you check if judge-vs-human Cohen's κ is only 0.35?
+First check **inter-human** agreement (if humans sit below `0.6`, the rubric itself is ambiguous). Next test for length or self-preference bias, switch to a cross-family judge, and add 3–5 concrete anchor examples explaining each score band.
 
-### Q4: How do we solve the high cost problem in model evaluation?
-We recommend using stronger (and more expensive) models for evaluation on critical paths. For standard or secondary paths, you can use distilled smaller models combined with specific [LLM evaluation metrics](/en/articles/llm-evaluation-guide/) for batch automated testing.
-
-### Q5: Why shouldn't we rely completely on public leaderboards?
-Public leaderboards are easily contaminated by models "gaming" the metrics during pre-training or fine-tuning. Building your own Evals system for your private business scenarios is the only way to truly reflect system usability. For more details, see our [LLM Evaluation Guide](/en/articles/llm-evaluation-guide/).
+### Q4: Does logprob-entropy routing work across every closed API?
+No. Several proprietary reasoning endpoints omit `top_logprobs`. Use a tiny front-door classifier, task-complexity heuristics, or lightweight self-consistency checks when logits are hidden.

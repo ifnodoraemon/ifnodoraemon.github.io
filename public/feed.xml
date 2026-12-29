@@ -3,10 +3,70 @@
 <channel>
   <title>智算架构志</title>
   <link>https://blog.llmgo.top/</link>
-  <description>本站是大模型推理架构与系统工程笔记（更新至 2026.11）：覆盖 vLLM/SGLang/DeepInfer 推理、DeepSeek MLA、分布式 RL (verl)、Firecracker 沙箱、InfiniBand/NVL72 网络与前沿模型选型。</description>
+  <description>本站是大模型推理架构与系统工程笔记（更新至 2026.12）：覆盖 vLLM/SGLang/DeepInfer 推理、DeepSeek MLA、分布式 RL (GRPO/verl)、Firecracker 沙箱、InfiniBand/NVL72/UEC 网络与前沿模型选型。</description>
   <language>zh-CN</language>
-  <pubDate>Tue, 29 Dec 2026 08:45:57 GMT</pubDate>
+  <pubDate>Tue, 29 Dec 2026 09:07:30 GMT</pubDate>
   <atom:link href="https://blog.llmgo.top/feed.xml" rel="self" type="application/rss+xml" />
+  <item>
+    <title>K8s 大规模 GPU 批调度实战：Kueue、DRA 动态资源分配与拓扑感知</title>
+    <link>https://blog.llmgo.top/articles/k8s-batch-scheduling-kueue-dra-gpu-topology/</link>
+    <guid>https://blog.llmgo.top/articles/k8s-batch-scheduling-kueue-dra-gpu-topology/</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <dc:creator>ifnodoraemon</dc:creator>
+    <category>GPU 批调度</category>
+    <description>从经典 Device Plugin 演进至 Kubernetes 1.34+ GA 的 DRA（resource.k8s.io/v1）与 Kueue（kueue.x-k8s.io/v1beta1）批调度体系：拆解全有或全无 Gang Scheduling、TAS 拓扑感知与多租户配额借用。</description>
+    <enclosure url="https://blog.llmgo.top/og/zh/k8s-batch-scheduling-kueue-dra-gpu-topology.png" length="150000" type="image/png" />
+  </item>
+  <item>
+    <title>大模型数据工程：MinHash LSH 去重、质量过滤与基准防污染实战</title>
+    <link>https://blog.llmgo.top/articles/llm-data-engineering-minhash-dedup-quality-filtering/</link>
+    <guid>https://blog.llmgo.top/articles/llm-data-engineering-minhash-dedup-quality-filtering/</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <dc:creator>ifnodoraemon</dc:creator>
+    <category>数据工程</category>
+    <description>系统拆解预训练与后训练数据漏斗：启发式清洗、MinHash LSH S 曲线数学与可运行 Python 分桶去重实现、模型质量分类打分、n-gram 基准去污染与数据谱系配比。</description>
+    <enclosure url="https://blog.llmgo.top/og/zh/llm-data-engineering-minhash-dedup-quality-filtering.png" length="150000" type="image/png" />
+  </item>
+  <item>
+    <title>LLM 推理 SLO、Goodput 与容量规划：从 Roofline 到多卡冗余计算</title>
+    <link>https://blog.llmgo.top/articles/llm-inference-slo-goodput-capacity-planning/</link>
+    <guid>https://blog.llmgo.top/articles/llm-inference-slo-goodput-capacity-planning/</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <dc:creator>ifnodoraemon</dc:creator>
+    <category>容量规划</category>
+    <description>拒绝只看峰值 tok/s：拆解 TTFT/TPOT 与 SLO Goodput、Prefill/Decode Roofline 拐点、利特尔法则并发 KV 显存核算、P/D 分离配比公式与可运行 Python GPU 容量规划器。</description>
+    <enclosure url="https://blog.llmgo.top/og/zh/llm-inference-slo-goodput-capacity-planning.png" length="150000" type="image/png" />
+  </item>
+  <item>
+    <title>AI 集群无损以太网深潜：RoCEv2、PFC 死锁、ECN/DCQCN 与 UEC 演进</title>
+    <link>https://blog.llmgo.top/articles/lossless-ethernet-rocev2-dcqcn-pfc-deadlock-uec/</link>
+    <guid>https://blog.llmgo.top/articles/lossless-ethernet-rocev2-dcqcn-pfc-deadlock-uec/</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <dc:creator>ifnodoraemon</dc:creator>
+    <category>无损网络</category>
+    <description>系统拆解万卡 AI 集群 RoCEv2 无损以太网机制：PFC 反压与队头阻塞/死锁成因、ECN/CNP/DCQCN 拥塞控制阈值调优、PFC Watchdog、喷洒负载均衡与 Ultra Ethernet (UEC) 演进。</description>
+    <enclosure url="https://blog.llmgo.top/og/zh/lossless-ethernet-rocev2-dcqcn-pfc-deadlock-uec.png" length="150000" type="image/png" />
+  </item>
+  <item>
+    <title>多 LoRA 并发推理架构：S-LoRA、Punica BGMV 与 SGMV 内核实战</title>
+    <link>https://blog.llmgo.top/articles/multi-lora-serving-slora-punica-bgmv-sgmv/</link>
+    <guid>https://blog.llmgo.top/articles/multi-lora-serving-slora-punica-bgmv-sgmv/</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <dc:creator>ifnodoraemon</dc:creator>
+    <category>多租户推理</category>
+    <description>深入拆解单基座多租户 LoRA 并发推理引擎：S-LoRA 统一分页显存池、适配器显存计算、Punica BGMV/SGMV 分组矩阵乘核设计、LRU 换入换出与防抖动路由策略。</description>
+    <enclosure url="https://blog.llmgo.top/og/zh/multi-lora-serving-slora-punica-bgmv-sgmv.png" length="150000" type="image/png" />
+  </item>
+  <item>
+    <title>RLVR 可验证奖励与沙箱验证器工程：防 Reward Hacking 与 PRM 协同实战</title>
+    <link>https://blog.llmgo.top/articles/rlvr-verifiable-rewards-sandbox-verifier-prm/</link>
+    <guid>https://blog.llmgo.top/articles/rlvr-verifiable-rewards-sandbox-verifier-prm/</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <dc:creator>ifnodoraemon</dc:creator>
+    <category>可验证强化学习</category>
+    <description>深入拆解 RLVR（基于可验证奖励的强化学习）：符号数学与代码沙箱验证器契约、Reward Hacking 典型漏洞与防御、GRPO 组内归一化优势与零方差塌陷治理及 PRM 混合打分实战。</description>
+    <enclosure url="https://blog.llmgo.top/og/zh/rlvr-verifiable-rewards-sandbox-verifier-prm.png" length="150000" type="image/png" />
+  </item>
   <item>
     <title>分层 KV Cache 池化与分布式卸载架构：从 LMCache、Mooncake Store 到 GPUDirect Storage</title>
     <link>https://blog.llmgo.top/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/</link>
@@ -524,7 +584,7 @@
     <pubDate>Fri, 18 Sep 2026 00:00:00 GMT</pubDate>
     <dc:creator>ifnodoraemon</dc:creator>
     <category>引擎架构</category>
-    <description>比较 SGLang RadixAttention 与 vLLM APC 的前缀复用机制、结构化输出和部署基线，并给出控制变量、冷暖缓存及延迟吞吐的可复现评测方法。</description>
+    <description>深度拆解 vLLM V1（EngineCore、扁平 Token 预算、Piecewise CUDA Graph）与 SGLang（RadixCache、零开销重叠调度、Jump-Forward），并给出开环 Poisson 与闭环并发可复现评测脚本。</description>
     <enclosure url="https://blog.llmgo.top/og/zh/sglang-vs-vllm-architecture.png" length="150000" type="image/png" />
   </item>
   <item>
@@ -558,13 +618,13 @@
     <enclosure url="https://blog.llmgo.top/og/zh/deepseek-v4-kimi-k3-deployment-guide.png" length="150000" type="image/png" />
   </item>
   <item>
-    <title>2026 年 11 月国产前沿大模型工程选型：Qwen4-Max、Kimi K3.1 Pro、DeepSeek-V4 与 MiniMax M3.1 / GLM-5.3</title>
+    <title>2026 年 12 月国产前沿大模型工程选型：Qwen4-Max/35B-A3B、Kimi K3.1/K3.2 Flash、DeepSeek-V4 与 MiniMax M3.1 / GLM-5.3</title>
     <link>https://blog.llmgo.top/articles/domestic-llm-comparison-2026/</link>
     <guid>https://blog.llmgo.top/articles/domestic-llm-comparison-2026/</guid>
     <pubDate>Mon, 07 Sep 2026 00:00:00 GMT</pubDate>
     <dc:creator>ifnodoraemon</dc:creator>
     <category>国产大模型</category>
-    <description>截至 2026 年 11 月 18 日的国产大模型架构与选型指南：对比 Qwen4-Max、Kimi K3.1 Pro、DeepSeek-V4-Pro / V4.1-Flash、MiniMax M3.1 Flash 与 GLM-5.3 的稀疏架构、同版本基准、原生量化格式与生产验收方案。</description>
+    <description>截至 2026 年 12 月 29 日的国产大模型选型指南：对比 Qwen4-Max/35B-A3B、Kimi K3.1 Pro/K3.2 Flash、DeepSeek-V4、MiniMax M3.1 Flash 与 GLM-5.3 的架构、基准与成本。</description>
     <enclosure url="https://blog.llmgo.top/og/zh/domestic-llm-comparison-2026.png" length="150000" type="image/png" />
   </item>
   <item>
@@ -574,7 +634,7 @@
     <pubDate>Mon, 07 Sep 2026 00:00:00 GMT</pubDate>
     <dc:creator>ifnodoraemon</dc:creator>
     <category>环境缩放</category>
-    <description>说明 Agent 环境缩放要准备多样任务、可复位状态和独立验收，如何看待终端任务分数，以及容器超时后怎样清理现场。文中用容器执行接口做演示。</description>
+    <description>从 POMDP 建模、多层状态复位拓扑、防作弊验收隔离到超时孤儿回收器，系统拆解可验证 Agent 环境缩放的工程架构、预算控制与容器沙箱实战。</description>
     <enclosure url="https://blog.llmgo.top/og/zh/environment-scaling-agent-guide.png" length="150000" type="image/png" />
   </item>
   <item>
@@ -594,7 +654,7 @@
     <pubDate>Thu, 16 Jul 2026 00:00:00 GMT</pubDate>
     <dc:creator>ifnodoraemon</dc:creator>
     <category>自省演进</category>
-    <description>说明 Agent 运行时反思如何从 Actor-Critic 的互相检查，走到用蒙特卡洛树搜索展开候选，并把测试时计算用在自我修正上，不改模型权重。</description>
+    <description>拆解纯文本自我反思的确认偏误失效机制，构建基于 AST/Traceback/Rerank 的隔离 grounded Actor-Critic、ORM 与 PRM 过程打分及带 Token 熔断器的 PUCT 剪枝 MCTS 实现。</description>
     <enclosure url="https://blog.llmgo.top/og/zh/agent-reflection-self-correction.png" length="150000" type="image/png" />
   </item>
   <item>
@@ -604,7 +664,7 @@
     <pubDate>Wed, 15 Jul 2026 00:00:00 GMT</pubDate>
     <dc:creator>ifnodoraemon</dc:creator>
     <category>编排评测</category>
-    <description>说明多步 Agent 会把单步误差乘到整条链路上，以及用分布式编排拆分职责、用可重复的 Evals 衡量结果，怎样把复合误差管住，便于上线前验收。</description>
+    <description>拆解 DAG 复合误差分解、Durable Execution + Transactional Outbox + 幂等键 SQLite 实战、基于 Logprob 熵的动态路由，以及消除位置偏置的 Swap 裁判、G-Eval 期望分与 Cohen's κ 校准。</description>
     <enclosure url="https://blog.llmgo.top/og/zh/agent-orchestration-evals.png" length="150000" type="image/png" />
   </item>
   <item>
@@ -614,7 +674,7 @@
     <pubDate>Sun, 28 Jun 2026 00:00:00 GMT</pubDate>
     <dc:creator>ifnodoraemon</dc:creator>
     <category>循环工程</category>
-    <description>深度解析 AI Agent 架构演进，探讨从 Prompt、Context、Harness 到 Loop 工程的四层控制面外推，以及 ReAct 架构的四大顽疾。</description>
+    <description>系统拆解 Prompt→Context→Harness→Loop 四层嵌套控制面演进、吸收态马尔可夫复合误差与带验证重试数学模型、五元组收敛控制器及滑动窗口动作指纹 Doom-loop 检测器 Python 实现。</description>
     <enclosure url="https://blog.llmgo.top/og/zh/loop-engineering.png" length="150000" type="image/png" />
   </item>
   <item>
@@ -654,7 +714,7 @@
     <pubDate>Mon, 15 Jun 2026 00:00:00 GMT</pubDate>
     <dc:creator>ifnodoraemon</dc:creator>
     <category>可观测性</category>
-    <description>AI Agent 不再是传统软件，调试的是推理过程而非代码。本文详细探讨 Trajectory Evaluation、LLM-as-a-Judge 和主流 Agent 观测工具（LangSmith, Langfuse 等）的实战应用。</description>
+    <description>系统拆解生产级 Agent 可观测性架构：OpenTelemetry GenAI / OpenInference 语义约定、跨异步与 MCP 的 traceparent 透传、尾部采样成本模型、检查点确定性回放与轨迹评测。</description>
     <enclosure url="https://blog.llmgo.top/og/zh/agent-observability-debugging.png" length="150000" type="image/png" />
   </item>
   <item>
@@ -664,7 +724,7 @@
     <pubDate>Mon, 15 Jun 2026 00:00:00 GMT</pubDate>
     <dc:creator>ifnodoraemon</dc:creator>
     <category>上下文工程</category>
-    <description>2026 年最火的新概念，从 Prompt Engineering 进化到 Context Engineering。详解如何通过 Write/Select/Compress/Isolate 四大策略管理上下文窗口，解决长对话遗忘、幻觉与上下文污染。</description>
+    <description>将上下文窗口建模为 Agent 虚拟内存：系统拆解 Write/Select/Compress/Isolate 四大原语、字节级 Prefix Cache 稳定性规则、注意力熵与 Lost-in-the-Middle、产物指针卸载、轨迹压缩 Schema 与子 Agent 隔离实现。</description>
     <enclosure url="https://blog.llmgo.top/og/zh/context-engineering-guide.png" length="150000" type="image/png" />
   </item>
   <item>
@@ -784,7 +844,7 @@
     <pubDate>Sat, 07 Mar 2026 00:00:00 GMT</pubDate>
     <dc:creator>ifnodoraemon</dc:creator>
     <category>前沿趋势</category>
-    <description>从 Thinking 推理模式到 Agent 化应用，深度剖析 2026 年 AI 大模型领域最值得关注的十一大核心发展趋势。</description>
+    <description>从自适应推理到 Agent 化应用，深度剖析截至 2026 年 12 月 AI 大模型领域最值得关注的十一大核心发展趋势。</description>
     <enclosure url="https://blog.llmgo.top/og/zh/ai-trends-2026.png" length="150000" type="image/png" />
   </item>
   <item>
@@ -808,13 +868,13 @@
     <enclosure url="https://blog.llmgo.top/og/zh/rag-in-practice.png" length="150000" type="image/png" />
   </item>
   <item>
-    <title>2026.11 模型横评：GPT-6.2 Astra、Claude Fable 5.2 与 Gemini 4</title>
+    <title>2026.12 模型横评：GPT-6.3 Astra、Claude Opus 5.6 与 Gemini 4</title>
     <link>https://blog.llmgo.top/articles/model-comparison-2026/</link>
     <guid>https://blog.llmgo.top/articles/model-comparison-2026/</guid>
     <pubDate>Sun, 01 Mar 2026 00:00:00 GMT</pubDate>
     <dc:creator>ifnodoraemon</dc:creator>
     <category>模型横评</category>
-    <description>截至 2026 年 11 月 18 日的商用大模型选型指南：对比 Claude Fable 5.2、GPT-6.2 Astra/Sol、Gemini 4 Carbon/Hydrogen 与 Muse Wonder 的 API 定价、调用与有效成本公式。</description>
+    <description>截至 2026 年 12 月 29 日的商用大模型选型指南：对比 Claude Opus 5.6 / Sonnet 5.6、GPT-6.3 Astra、Gemini 4 Carbon / Helium 与 Muse Wonder 的定价、调用与有效成本。</description>
     <enclosure url="https://blog.llmgo.top/og/zh/model-comparison-2026.png" length="150000" type="image/png" />
   </item>
   <item>
@@ -824,7 +884,7 @@
     <pubDate>Sat, 28 Feb 2026 00:00:00 GMT</pubDate>
     <dc:creator>ifnodoraemon</dc:creator>
     <category>多模态架构</category>
-    <description>探索 GPT-5.4、Gemini 3.1 Pro 等多模态模型的图文理解能力，附带图像分析、视频理解等实际应用案例。</description>
+    <description>探索 GPT-6.3 Astra、Gemini 4 Carbon / Helium 与 Claude Sonnet 5.6 等多模态模型的图文音视频理解能力与工程实践。</description>
     <enclosure url="https://blog.llmgo.top/og/zh/multimodal-guide.png" length="150000" type="image/png" />
   </item>
   <item>

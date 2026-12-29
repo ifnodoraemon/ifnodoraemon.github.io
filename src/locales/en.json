@@ -3,11 +3,11 @@
     "siteName": "LLM Systems Architecture",
     "home": {
       "title": "LLM Systems Architecture — Inference & Systems Notes",
-      "desc": "Engineering notes on LLM inference (vLLM, SGLang, DeepInfer, MLA), distributed RL (verl), Firecracker Agent sandboxes, InfiniBand/NVL72 fabrics, and Nov 2026 frontier models."
+      "desc": "Engineering notes on LLM inference (vLLM, SGLang, DeepInfer, MLA), distributed RL (GRPO/verl), Firecracker Agent sandboxes, InfiniBand/NVL72/UEC fabrics, and Dec 2026 frontier models."
     },
     "models": {
-      "title": "November 2026 Frontier AI Models Benchmark & Pricing Matrix | LLM Systems Architecture",
-      "desc": "Updated November 18, 2026: Live leaderboard standings, star chart, and verified API pricing across GPT-6.2 Astra & Sol, Claude Fable 5.2 & Opus 5.5, Gemini 4 Carbon/Hydrogen/Argon, Meta Muse Wonder, Qwen4-Max, Kimi K3.1 Pro, DeepSeek-V4.1-Flash-1017, and MiniMax M3.1 Flash."
+      "title": "December 2026 Frontier AI Models Benchmark & Pricing Matrix | LLM Systems Architecture",
+      "desc": "Updated December 29, 2026: Live leaderboard standings and verified API pricing across GPT-6.3 Astra, Claude Opus 5.6 & Sonnet 5.6, Gemini 4 Carbon & Helium, Meta Muse Wonder, Qwen4-Max & Qwen4-35B-A3B, Kimi K3.1 Pro & K3.2 Flash, DeepSeek-V4.1-Flash, and MiniMax M3.1 Flash."
     },
     "projects": {
       "title": "Projects & Systems Portfolio | LLM Systems Architecture",
@@ -23,53 +23,53 @@
     }
   },
   "models": {
-    "pageTag": "2026.11 FRONTIER LLM MATRIX",
-    "pageTitle": "November 2026 Frontier LLM Capability Matrix & Benchmarks",
-    "pageDesc": "Synchronized through November 18, 2026: Featuring OpenAI's newly launched GPT-6.2 Astra & Sol (Nov 17), Alibaba's Qwen4-Max (Nov 16), Google DeepMind's Gemini 4 Carbon & Hydrogen (Nov 10–12), Anthropic's Claude Fable 5.2 (Nov 9), and Meta's Muse Wonder & Ember, alongside Kimi K3.1 Pro, DeepSeek-V4.1-Flash-1017, MiniMax M3.1 Flash, and GLM-5.3 across LMArena and Artificial Analysis Intelligence Index v5.",
-    "heroTag": "2026.11 MODEL DATABASE",
-    "heroTitle": "November 2026 Frontier Model Database",
-    "heroDesc": "Tracking the latest proprietary and open-weight frontier models through mid-November 2026 with verified architecture specs, benchmark standings, and cached/off-peak API economics.",
-    "leaderboardsTitle": "November 2026 Live Leaderboard Standings",
-    "leaderboardsSubtitle": "Verified empirical standings across the top four independent evaluation platforms as of November 18, 2026",
+    "pageTag": "2026.12 FRONTIER LLM MATRIX",
+    "pageTitle": "December 2026 Frontier LLM Capability Matrix & Benchmarks",
+    "pageDesc": "Synchronized through December 29, 2026: Featuring Anthropic's Claude Opus 5.6 & Sonnet 5.6 (Dec 21), Moonshot AI's Kimi K3.2 Flash (Dec 22), Google DeepMind's Gemini Helium (Dec 18), OpenAI's GPT-6.3 Astra (Dec 11), and Alibaba's Apache 2.0 Qwen4-35B-A3B alongside Qwen4-Max, Kimi K3.1 Pro, DeepSeek-V4.1-Flash-1017, MiniMax M3.1 Flash, and GLM-5.3 across LMArena and Artificial Analysis Intelligence Index v5.1.",
+    "heroTag": "2026.12 MODEL DATABASE",
+    "heroTitle": "December 2026 Frontier Model Database",
+    "heroDesc": "Tracking the latest proprietary and open-weight frontier models through late December 2026 with verified architecture specs, benchmark standings, and cached/off-peak API economics.",
+    "leaderboardsTitle": "December 2026 Live Leaderboard Standings",
+    "leaderboardsSubtitle": "Verified empirical standings across the top four independent evaluation platforms as of late December 2026",
     "leaderboardBadges": [
       {
         "icon": "👑",
-        "board": "LMArena Blind Human Preference (2026.11)",
-        "champion": "Gemini 4 Carbon / Argon",
-        "score": "Elo ~1526 / ~1522",
-        "desc": "Google's Gemini 4 Carbon (GA Nov 10) and Argon hold #1 and #2 on LMArena, followed by Meta's Muse Wonder (~1511) at #3",
+        "board": "LMArena Blind Preference (2026.12)",
+        "champion": "GPT-6.3 Astra / Gemini 4 Carbon",
+        "score": "Elo ~1552 / ~1529",
+        "desc": "OpenAI's GPT-6.3 Astra (Dec 11) leads LMArena text and WebDev brackets, ahead of Google's Gemini 4 Carbon and Argon",
         "url": "https://lmarena.ai/"
       },
       {
         "icon": "🧠",
-        "board": "Artificial Analysis Intelligence v5 (2026.11)",
-        "champion": "Claude Fable 5.2 / GPT-6.2 Astra",
-        "score": "Index 64.6 / 62.0",
-        "desc": "Anthropic's Claude Fable 5.2 (Nov 9) leads the v5 composite index at max effort; OpenAI's GPT-6.2 Astra (Nov 17) surges to #2",
+        "board": "Artificial Analysis Intelligence v5.1 (2026.12)",
+        "champion": "Claude Opus 5.6 / Fable 5.2 / GPT-6.3 Astra",
+        "score": "Index ~65.0 / 64.6 / ~64.0",
+        "desc": "Anthropic's Claude Opus 5.6 (Dec 21) claims #1 on v5.1 at half the price ($4/$20) of Fable 5.2, edging out GPT-6.3 Astra",
         "url": "https://artificialanalysis.ai/"
       },
       {
         "icon": "💻",
-        "board": "SWE & Terminal-Bench Suites (2026.11)",
-        "champion": "Claude Opus 5.5 / GPT-6.2 Astra",
-        "score": "Top-1 CLI / Science",
-        "desc": "Claude Opus 5.5 dominates low-friction daily CLI coding workflows, while GPT-6.2 Astra sets new highs on Terminal-Bench-Science & Agents' Last Exam",
+        "board": "Terminal-Bench 4.1 & Science (2026.12)",
+        "champion": "GPT-6.3 Astra / Claude Opus 5.6",
+        "score": "67.3% TB-4.1 / 78.9% Science",
+        "desc": "GPT-6.3 Astra with persistent Codex mode sets new highs on CLI and scientific benchmarks, while Opus 5.6 anchors daily SWE loops",
         "url": "https://www.swebench.com/"
       },
       {
         "icon": "⚡",
-        "board": "Cost-Efficiency Pareto Frontier (2026.11)",
-        "champion": "Gemini 4 Hydrogen / M3.1 Flash",
-        "score": "$1.50 / $0.15 (/1M)",
-        "desc": "Gemini 4 Hydrogen (4-tier thinking effort), MiniMax M3.1 Flash (23B active open-weights), and Meta Muse Ember redefine high-volume agent economics",
+        "board": "Cost-Efficiency Pareto Frontier (2026.12)",
+        "champion": "Qwen4-35B-A3B / Kimi K3.2 Flash / Gemini Helium",
+        "score": "$0.06 / $0.30 / $1.50 (/1M)",
+        "desc": "Apache 2.0 Qwen4-35B-A3B slashes API floor prices; Kimi K3.2 Flash cuts cache reads to $0.006/M; Gemini Helium emits ~40% fewer tokens",
         "url": "https://artificialanalysis.ai/"
       }
     ],
-    "benchmarksTitle": "November 2026 Frontier LLM 6D Capability Star Chart",
-    "benchmarksSubtitle": "Normalized on a 0–100 scale aligned with Artificial Analysis Intelligence Index v5.0.1 (Nov 2026), LMArena Elo, Terminal-Bench, and per-task cost efficiency",
-    "radarSelectHint": "Click model pills to toggle comparison (updated through November 18, 2026):",
-    "sourceTitle": "November 2026 Benchmark Sources",
-    "sourceDesc": "Aggregated from Artificial Analysis Intelligence Index v5 (Nov 2026), LMArena Human Preference Arena, Terminal-Bench / FrontierSWE, and official system cards from OpenAI (Nov 17), Alibaba Qwen (Nov 16), Google DeepMind (Nov 10–12), Anthropic (Nov 9), Meta, Moonshot AI, DeepSeek, and MiniMax.",
+    "benchmarksTitle": "December 2026 Frontier LLM 6D Capability Star Chart",
+    "benchmarksSubtitle": "Normalized on a 0–100 scale aligned with Artificial Analysis Intelligence Index v5.1 (Dec 2026), LMArena Elo, Terminal-Bench 4.1, and per-task cost efficiency",
+    "radarSelectHint": "Click model pills to toggle comparison (updated through December 29, 2026):",
+    "sourceTitle": "December 2026 Benchmark Sources",
+    "sourceDesc": "Aggregated from Artificial Analysis Intelligence Index v5.1 (Dec 2026), LMArena Human Preference Arena, Terminal-Bench 4.1 / Science, and official release cards from Anthropic (Dec 21), Moonshot AI (Dec 22), Google DeepMind (Dec 18), OpenAI (Dec 11), Alibaba Qwen, DeepSeek, and MiniMax.",
     "radarLabels": [
       "Deep Reasoning",
       "Code Engineering",
@@ -80,39 +80,54 @@
     ],
     "radarDatasets": [
       {
-        "label": "Claude Fable 5.2",
+        "label": "Claude Opus 5.6",
         "provider": "Anthropic",
-        "type": "2026.11.09 Flagship / AA v5 #1 (64.6)",
+        "type": "2026.12.21 Flagship / AA v5.1 #1 (~65.0)",
         "color": "#ea580c",
         "data": [
           100,
-          99,
+          100,
           100,
           99,
           98,
-          82
+          92
         ],
         "defaultActive": true
       },
       {
-        "label": "GPT-6.2 Astra",
+        "label": "GPT-6.3 Astra",
         "provider": "OpenAI",
-        "type": "2026.11.17 Flagship / Deep Research & Agentic",
+        "type": "2026.12.11 Flagship / LMArena #1 (~1552)",
         "color": "#10b981",
         "data": [
           100,
-          98,
           99,
           100,
+          100,
+          98,
+          84
+        ],
+        "defaultActive": true
+      },
+      {
+        "label": "Claude Fable 5.2",
+        "provider": "Anthropic",
+        "type": "2026.11.09 Research Tier / AA v5.1 64.6",
+        "color": "#c2410c",
+        "data": [
+          100,
+          99,
+          99,
+          99,
           98,
           82
         ],
-        "defaultActive": true
+        "defaultActive": false
       },
       {
         "label": "Gemini 4 Carbon",
         "provider": "Google",
-        "type": "2026.11.10 Flagship / LMArena #1 (~1526)",
+        "type": "2026.11.10 Flagship / LMArena ~1529",
         "color": "#38bdf8",
         "data": [
           99,
@@ -120,29 +135,29 @@
           99,
           99,
           100,
-          90
+          88
         ],
         "defaultActive": true
       },
       {
-        "label": "Claude Opus 5.5",
+        "label": "Claude Sonnet 5.6",
         "provider": "Anthropic",
-        "type": "2026.09.22 SWE Driver / Terminal Agent Leader",
+        "type": "2026.12.21 Workhorse / Adaptive ($2/$10)",
         "color": "#f97316",
         "data": [
+          97,
           98,
-          99,
-          99,
           98,
           97,
-          90
+          98,
+          95
         ],
         "defaultActive": true
       },
       {
         "label": "Qwen4-Max",
         "provider": "Alibaba",
-        "type": "2026.11.16 Flagship / ~2.4T MoE Multimodal & Science",
+        "type": "2026.11.16 Flagship / ~2.4T MoE Multimodal",
         "color": "#eab308",
         "data": [
           98,
@@ -172,7 +187,7 @@
       {
         "label": "Muse Wonder",
         "provider": "Meta",
-        "type": "2026.10.12 Flagship / LMArena #3 & Active Memory",
+        "type": "2026.10.12 Flagship / LMArena ~1515",
         "color": "#6366f1",
         "data": [
           97,
@@ -185,24 +200,9 @@
         "defaultActive": false
       },
       {
-        "label": "Gemini 4 Argon",
-        "provider": "Google",
-        "type": "2026.10.13 Flagship / LMArena #2 & Robotics/Cyber",
-        "color": "#0ea5e9",
-        "data": [
-          98,
-          97,
-          98,
-          98,
-          100,
-          88
-        ],
-        "defaultActive": false
-      },
-      {
         "label": "GPT-6.2 Sol",
         "provider": "OpenAI",
-        "type": "2026.11.17 Workhorse / 1.05M Production Coding",
+        "type": "2026.11.17 Workhorse / 1.05M Coding",
         "color": "#14b8a6",
         "data": [
           96,
@@ -215,24 +215,39 @@
         "defaultActive": false
       },
       {
-        "label": "Gemini 4 Hydrogen",
+        "label": "Gemini Helium",
         "provider": "Google",
-        "type": "2026.11.12 Fast Execution / 4-Tier Effort",
+        "type": "2026.12.18 Fast Execution / -40% Output Tokens",
         "color": "#22d3ee",
         "data": [
-          95,
           96,
+          97,
           97,
           95,
           99,
-          96
+          97
+        ],
+        "defaultActive": false
+      },
+      {
+        "label": "Kimi K3.2 Flash",
+        "provider": "Moonshot AI",
+        "type": "2026.12.22 Fast Multimodal / $0.006 Cache",
+        "color": "#d946ef",
+        "data": [
+          94,
+          96,
+          96,
+          94,
+          99,
+          99
         ],
         "defaultActive": false
       },
       {
         "label": "DeepSeek-V4-Pro",
         "provider": "DeepSeek",
-        "type": "2026.08/11 Open-Weights / 1.6T MoE On-Premise",
+        "type": "2026.08/11 Open-Weights / 1.6T MoE",
         "color": "#3b82f6",
         "data": [
           97,
@@ -247,7 +262,7 @@
       {
         "label": "DeepSeek-V4.1-Flash",
         "provider": "DeepSeek",
-        "type": "2026.10.17 Open-Weights / 552B Multimodal Default",
+        "type": "2026.10.17 Open-Weights / 552B Multimodal",
         "color": "#2563eb",
         "data": [
           95,
@@ -262,7 +277,7 @@
       {
         "label": "GLM-5.3",
         "provider": "Zhipu AI (Z.ai)",
-        "type": "2026.08 Commercial & Open / 753B Env Scaling",
+        "type": "2026.08 Open / 753B Env Scaling",
         "color": "#06b6d4",
         "data": [
           95,
@@ -277,7 +292,7 @@
       {
         "label": "MiniMax M3.1 Flash",
         "provider": "MiniMax",
-        "type": "2026.11 Open-Weights / 428B(23B Active) Computer-Use",
+        "type": "2026.11 Open-Weights / 428B(23B Active)",
         "color": "#ec4899",
         "data": [
           93,
@@ -290,9 +305,24 @@
         "defaultActive": false
       },
       {
+        "label": "Qwen4-35B-A3B",
+        "provider": "Alibaba",
+        "type": "2026.12 Apache 2.0 / 35B(3B Active)",
+        "color": "#facc15",
+        "data": [
+          90,
+          92,
+          93,
+          90,
+          97,
+          100
+        ],
+        "defaultActive": false
+      },
+      {
         "label": "Claude Haiku 5.5",
         "provider": "Anthropic",
-        "type": "2026.10.07 Ultra-Fast / 1M & Adjustable Effort",
+        "type": "2026.10.07 Ultra-Fast / 1M Effort",
         "color": "#f59e0b",
         "data": [
           91,
@@ -307,7 +337,7 @@
       {
         "label": "Muse Ember",
         "provider": "Meta",
-        "type": "2026.11.09 High-Volume / Ultra-Low-Cost Agentic",
+        "type": "2026.11.09 High-Volume / Ultra-Low-Cost",
         "color": "#8b5cf6",
         "data": [
           90,
@@ -352,78 +382,78 @@
         "desc": "Output generation speed (TPS), time-to-first-token, and cost efficiency per million tokens."
       }
     ],
-    "tableTitle": "November 2026 Frontier LLM Specifications & Pricing Matrix",
-    "tableSubtitle": "Comparing all 16 leading models as of November 18, 2026 across LMArena Elo, AA Intelligence Index v5, context limits, and official API pricing",
+    "tableTitle": "December 2026 Frontier LLM Specifications & Pricing Matrix",
+    "tableSubtitle": "Comparing all 18 leading models as of December 29, 2026 across LMArena Elo, AA Intelligence Index v5.1, context limits, and official API pricing",
     "tableHeaders": [
       "Model",
       "Release & Lab",
       "Architecture & Positioning",
       "LMArena Elo",
-      "AA Index v5",
+      "AA Index v5.1",
       "Context / Max Out",
       "Primary Strength",
       "API Pricing (/1M)"
     ],
     "tableRows": [
       [
+        "Claude Opus 5.6",
+        "2026.12.21 Anthropic",
+        "Flagship Agentic Driver (Always-On Adaptive)",
+        "~1530",
+        "~65.0 (#1)",
+        "1M / 128K",
+        "#1 AA v5.1 / Long-horizon SWE & R&D",
+        "$4.00 / $20.00 ($0.20 cache)"
+      ],
+      [
+        "GPT-6.3 Astra",
+        "2026.12.11 OpenAI",
+        "Omnimodal Flagship + Persistent Codex",
+        "~1552 (#1)",
+        "~64.0",
+        "1.05M / 128K",
+        "#1 LMArena / TB-4.1 67.3% / Science 78.9%",
+        "$8.00 / $40.00 ($0.40 cache)"
+      ],
+      [
         "Claude Fable 5.2",
         "2026.11.09 Anthropic",
-        "Apex Technical & Scientific Reasoning (+30% speed)",
+        "Apex Technical & Scientific Tier (+30% speed)",
         "~1515",
-        "64.6 (#1)",
+        "64.6 (#2)",
         "1M / 128K",
         "Open-ended proofs / Deep architecture",
         "$8.00 / $40.00"
       ],
       [
-        "GPT-6.2 Astra",
-        "2026.11.17 OpenAI",
-        "Upgraded Frontier Flagship (20% price cut vs 6.0)",
-        "~1520",
-        "62.0 (#2)",
-        "1.05M / 128K",
-        "Agents' Last Exam / Terminal-Bench-Science",
-        "$8.00 / $40.00 ($0.40 cache)"
-      ],
-      [
         "Gemini 4 Carbon",
         "2026.11.10 Google",
-        "Omnimodal Reasoning Flagship (1M long decode)",
-        "~1526 (#1)",
-        "60.0 (#3)",
+        "Omnimodal Reasoning Flagship (1M async decode)",
+        "~1529",
+        "60.0",
         "1M / 64K(1M async)",
-        "#1 LMArena / Massive repos & cyber",
-        "$4.00 / $20.00 (Nov $2/$10 promo ended)"
+        "Massive repos & cyber / 5-modality",
+        "$4.00 / $20.00 (List; promo ended)"
       ],
       [
-        "Gemini 4 Argon",
-        "2026.10.13 Google",
-        "Embodied & Multi-Step Infrastructure Flagship",
-        "~1522 (#2)",
-        "59.5",
-        "1M / 64K",
-        "#2 LMArena / Robotics & security audits",
-        "$4.00 / $20.00"
+        "Claude Sonnet 5.6",
+        "2026.12.21 Anthropic",
+        "High-Efficiency Adaptive SWE Workhorse",
+        "—",
+        "—",
+        "1M / 128K",
+        "Daily coding / CI reviews / 50% Batch",
+        "$2.00 / $10.00 ($0.10 cache)"
       ],
       [
         "Muse Wonder",
         "2026.10.12 Meta",
-        "Omnimodal Frontier + Cross-Session Active Memory",
-        "~1511 (#3)",
+        "Omnimodal Frontier + Active Memory",
+        "~1515",
         "58.8",
         "1M / 64K",
         "Multi-week memory synthesis & Muse Code",
         "$1.25–$4.00 / $4.25–$20.00"
-      ],
-      [
-        "Claude Opus 5.5",
-        "2026.09.22 Anthropic",
-        "Daily Agentic Coding & CLI Workhorse",
-        "~1507 (#4)",
-        "59.1 (#4)",
-        "1M / 128K",
-        "Claude Code terminal execution efficiency",
-        "$4.00 / $20.00"
       ],
       [
         "Qwen4-Max",
@@ -442,7 +472,7 @@
         "~1514",
         "59.6",
         "1.04M / 128K",
-        "Open-weights / Complex SWE, 3D & biotech",
+        "Open-weights / Complex SWE & biotech",
         "$2.00 / $10.00 ($0.20 cache, Open)"
       ],
       [
@@ -452,18 +482,28 @@
         "~1512",
         "57.0",
         "1.05M / 128K",
-        "CI/CD reviews / High-volume coding / Ultrafast",
+        "CI/CD reviews / High-volume coding",
         "$2.00 / $10.00 ($0.10 cache)"
       ],
       [
-        "Gemini 4 Hydrogen",
-        "2026.11.12 Google",
-        "High-Speed Carbon Derivative (4 effort tiers)",
-        "~1505",
-        "56.8",
+        "Gemini Helium",
+        "2026.12.18 Google",
+        "Hydrogen Successor (~40% fewer tokens)",
+        "—",
+        "—",
         "1M / 64K",
-        "low–xhigh effort / Rapid tool orchestration",
-        "$1.50 / $7.50 ($0.075 cache)"
+        "Lower verbosity agent loops & cyber",
+        "$1.50 / $7.50"
+      ],
+      [
+        "Kimi K3.2 Flash",
+        "2026.12.22 Moonshot AI",
+        "Fast Native Multimodal Agent Engine",
+        "—",
+        "—",
+        "1M / —",
+        "98% cache discount / Rapid doc agents",
+        "$0.30 / $1.20 ($0.006 cache)"
       ],
       [
         "DeepSeek-V4-Pro",
@@ -472,13 +512,13 @@
         "~1506",
         "58.2",
         "1M / 128K",
-        "80.6% SWE-bench / Private clusters & off-peak",
+        "80.6% SWE-bench / Private clusters",
         "$0.30 / $1.20 ($0.15/$0.60 off-peak)"
       ],
       [
         "DeepSeek-V4.1-Flash",
         "2026.10.17 DeepSeek",
-        "552B Asymmetric MoE (16B decode) 1017 Update",
+        "552B Asymmetric MoE (16B decode) 1017",
         "~1496",
         "55.4",
         "1M / 64K",
@@ -492,18 +532,28 @@
         "~1498",
         "56.2",
         "1M / 128K",
-        "Top open CLI agent / low-high-max effort",
+        "Top open CLI agent / 3 effort tiers",
         "$0.50 / $2.00"
       ],
       [
         "MiniMax M3.1 Flash",
         "2026.11 MiniMax",
-        "428B MoE (23B active) Open-Weights Fast Tier",
+        "428B MoE (23B active) Open-Weights Fast",
         "~1490",
         "54.5",
         "1M / 64K",
         "Computer-Use GUI agents / Ultra-low cost",
         "$0.15 / $0.60 ($0.015 cache, Open)"
+      ],
+      [
+        "Qwen4-35B-A3B",
+        "2026.12 Alibaba",
+        "35B Sparse MoE (3B active) Apache 2.0",
+        "—",
+        "—",
+        "1M / 131K–256K",
+        "Single-GPU multimodal & tool swarms",
+        "$0.06 / $0.36 ($0.003 cache, Open)"
       ],
       [
         "Claude Haiku 5.5",
@@ -522,7 +572,7 @@
         "~1482",
         "51.5",
         "1M / 64K",
-        "Massive-scale tool calling & doc extraction",
+        "Massive-scale tool calling & extraction",
         "$0.10 / $0.50 (≤200K)"
       ]
     ],
@@ -532,166 +582,166 @@
       {
         "title": "Deep Scientific Research & Hard Architecture Proofs",
         "desc": "Open-ended mathematical/physics derivations, life-science workflows, and mission-critical distributed system design",
-        "badge": "Top Pick: Claude Fable 5.2 / GPT-6.2 Astra",
-        "reason": "Launched Nov 9 and Nov 17 at $8/$40, Claude Fable 5.2 (#1 AA v5 at 64.6) and GPT-6.2 Astra (#2 at 62.0) define the absolute ceiling of multi-step reasoning."
+        "badge": "Top Pick: Claude Opus 5.6 / GPT-6.3 Astra / Fable 5.2",
+        "reason": "Claude Opus 5.6 (#1 AA v5.1 at ~65.0, $4/$20) and GPT-6.3 Astra (#1 LMArena ~1552 Elo, 78.9% Terminal-Bench-Science) lead the frontier."
       },
       {
-        "title": "Repository-Wide SWE & Autonomous Terminal Agents",
-        "desc": "Multi-file codebase refactoring, CLI debugging loops, and automated CI/CD patch verification",
-        "badge": "Top Pick: Claude Opus 5.5 / Gemini 4 Carbon / GPT-6.2 Sol",
-        "reason": "Claude Opus 5.5 ($4/$20) remains the lowest-friction daily CLI driver; Gemini 4 Carbon (#1 LMArena, $4/$20) and GPT-6.2 Sol ($2/$10) excel on 1M-token repos."
+        "title": "Repository-Wide SWE & Persistent Terminal Agents",
+        "desc": "Multi-file codebase refactoring, persistent Codex/CLI debugging loops, and automated CI/CD verification",
+        "badge": "Top Pick: Claude Opus 5.6 / Sonnet 5.6 / GPT-6.3 Astra",
+        "reason": "Opus 5.6 ($4/$20) and Sonnet 5.6 ($2/$10) run always-on adaptive thinking; GPT-6.3 Astra posts 67.3% on Terminal-Bench 4.1 (watch >272K $16/$60 step-up)."
       },
       {
         "title": "Million-Token Multimodal & Persistent-Memory Agents",
-        "desc": "Joint video/chart/codebase synthesis and personal/enterprise assistants retaining context across weeks",
-        "badge": "Top Pick: Gemini 4 Carbon / Qwen4-Max / Muse Wonder",
-        "reason": "Gemini 4 Carbon supports 5-modality 1M input + 1M async continuation; Alibaba's Nov 16 Qwen4-Max ($1.5/$4.5) pairs video reasoning with 262K thinking output; Meta's Muse Wonder adds cross-month Active Memory."
+        "desc": "Joint video/chart/codebase synthesis and assistants retaining context across weeks",
+        "badge": "Top Pick: Gemini 4 Carbon / Qwen4-Max / Kimi K3.2 Flash",
+        "reason": "Gemini 4 Carbon handles 5-modality 1M input + 1M async continuation; Qwen4-Max adds 262K thinking; Dec 22 Kimi K3.2 Flash drops cache reads to $0.006/M."
       },
       {
-        "title": "Elastic-Effort Multi-Agent Swarms",
-        "desc": "Latency-sensitive agent pipelines dynamically scaling thinking budgets per subtask",
-        "badge": "Top Pick: Gemini 4 Hydrogen / Claude Haiku 5.5 / Muse Ember",
-        "reason": "Gemini 4 Hydrogen (Nov 12, $1.5/$7.5) offers low/medium/high/xhigh effort controls, while Haiku 5.5 ($0.2/$0.8) and Muse Ember ($0.1/$0.5) crush sub-agent routing costs."
+        "title": "Token-Efficient Multi-Agent Swarms",
+        "desc": "Latency-sensitive agent pipelines curbing output verbosity and routing cost",
+        "badge": "Top Pick: Gemini Helium / Claude Sonnet 5.6 / Qwen4-35B-A3B",
+        "reason": "Gemini Helium ($1.5/$7.5) emits ~40% fewer tokens than Hydrogen; Apache 2.0 Qwen4-35B-A3B (3B active, $0.06/$0.36) dominates sub-agent dispatch."
       },
       {
         "title": "Sovereign On-Premise Cluster Deployment",
-        "desc": "Air-gapped financial, healthcare, and core R&D serving on private H100/B200/Ascend clusters",
-        "badge": "Top Pick: Kimi K3.1 Pro / DeepSeek-V4-Pro / GLM-5.3",
-        "reason": "Kimi K3.1 Pro (2.8T Gated-DSA + KDA), DeepSeek-V4-Pro (1.6T MLA), and GLM-5.3 provide open weights that rival proprietary flagships on vLLM, SGLang, and DeepInfer."
+        "desc": "Air-gapped financial, healthcare, and R&D serving on private H100/B200/Ascend clusters",
+        "badge": "Top Pick: Kimi K3.1 Pro / DeepSeek-V4-Pro / Qwen4-35B-A3B",
+        "reason": "Kimi K3.1 Pro (2.8T Gated-DSA + KDA) and DeepSeek-V4-Pro (1.6T MLA) anchor large clusters, while Qwen4-35B-A3B brings 1M multimodal to single GPUs."
       },
       {
         "title": "High-Throughput GUI Computer-Use & Document Ingestion",
         "desc": "Scalable browser/desktop automation and million-document multimodal extraction",
-        "badge": "Top Pick: DeepSeek-V4.1-Flash-1017 / MiniMax M3.1 Flash",
-        "reason": "V4.1-Flash-1017 (552B asymmetric MoE) and MiniMax M3.1 Flash (428B total / 23B active at $0.15/$0.60) slash per-trajectory agent costs by up to 30x."
+        "badge": "Top Pick: DeepSeek-V4.1-Flash-1017 / MiniMax M3.1 Flash / Kimi K3.2 Flash",
+        "reason": "All three run in the $0.15–$0.30 input tier, cutting per-trajectory costs up to 30x with prefix caching."
       }
     ],
     "details": [
       {
-        "name": "GPT-6.2 Astra & Sol",
+        "name": "GPT-6.3 Astra & GPT-6.2 Sol",
         "icon": "🟢",
-        "meta": "2026.11.17 Release · OpenAI Flagship Duo · 20% Price Reduction",
-        "desc": "Launched November 17, 2026 (bypassing 6.1 Astra), GPT-6.2 Astra surges to #2 on the Artificial Analysis Intelligence Index v5 (62.0), setting records on Agents' Last Exam and Terminal-Bench-Science while cutting standard API pricing by 20% to $8/$40 ($0.40 cached input). Companion GPT-6.2 Sol ($2/$10) powers high-volume coding with Standard, Fast, and Ultrafast serving tiers.",
+        "meta": "2026.12.11 Release · OpenAI Flagship · #1 LMArena (~1552 Elo)",
+        "desc": "Launched December 11, 2026, GPT-6.3 Astra pairs native audio/video multimodality with persistent Codex workflows. It tops LMArena (~1552 Elo) and scores 67.3% on Terminal-Bench 4.1, 89.6% on Vals Code Migration, and 78.9% on Terminal-Bench-Science while holding standard rates at $8/$40 ($0.40 cached; >272K $16/$60; Batch $4/$20).",
         "specs": [
           {
             "label": "Context / Output",
-            "value": "1.05M Window / 128K Max Output"
+            "value": "1.05M Total (922K In / 128K Out)"
           },
           {
-            "label": "AA v5 Intelligence",
-            "value": "Astra 62.0 (#2) · Sol 57.0"
+            "label": "Leaderboards",
+            "value": "LMArena ~1552 (#1) · AA v5.0.2 ~64.0"
           },
           {
-            "label": "Preparedness Tier",
-            "value": "Crossed High Self-Improvement Threshold"
+            "label": "CLI & Science",
+            "value": "TB-4.1 67.3% · TB-Science 78.9%"
           },
           {
             "label": "Official API",
-            "value": "Astra $8/$40 · Sol $2/$10 ($0.40/$0.10 cache)"
+            "value": "Astra $8/$40 ($0.40 cache; >272K $16/$60) · Sol $2/$10"
           }
         ]
       },
       {
-        "name": "Claude Fable 5.2",
+        "name": "Claude Opus 5.6 & Sonnet 5.6",
         "icon": "👑",
-        "meta": "2026.11.09 Release · Anthropic Apex Tier · #1 AA v5 (64.6)",
-        "desc": "Released November 9, 2026 alongside gated research sibling Mythos 5.2, Claude Fable 5.2 sits at the pinnacle of Anthropic's lineup. It leads the Artificial Analysis Intelligence Index v5 (64.6 at max effort), generates tokens up to 30% faster than 5.1 (with an optional 2.5x Fast Mode), and lowers list pricing from $10/$50 down to $8/$40.",
+        "meta": "2026.12.21 Release · Anthropic Upgrade · #1 AA v5.1 (~65.0)",
+        "desc": "Shipped December 21, 2026, both Claude Opus 5.6 and Sonnet 5.6 keep always-on adaptive thinking with 1M context and 128K output. Opus 5.6 claims #1 on Artificial Analysis Intelligence Index v5.1 (~65.0) at $4/$20 ($0.20 cache read)—half the list price of Fable 5.2 (64.6)—while Sonnet 5.6 ($2/$10) anchors everyday coding.",
         "specs": [
           {
             "label": "Context / Output",
-            "value": "1,000,000 Tokens (1M) / 128K Output"
+            "value": "1M Context / 128K Output on Both"
           },
           {
-            "label": "AA v5 Intelligence",
-            "value": "64.6 (#1 Worldwide)"
+            "label": "AA v5.1 Score",
+            "value": "Opus 5.6 ~65.0 (#1 Worldwide)"
           },
           {
-            "label": "Speed Upgrade",
-            "value": "+30% vs 5.1 (2.5x Optional Fast Mode)"
+            "label": "Key Feature",
+            "value": "Always-On Adaptive Thinking · 50% Batch"
           },
           {
             "label": "Official API",
-            "value": "$8.00 In / $40.00 Out (per 1M Tokens)"
+            "value": "Opus 5.6 $4/$20 ($0.20 cache) · Sonnet 5.6 $2/$10"
           }
         ]
       },
       {
-        "name": "Gemini 4 Carbon & Hydrogen",
+        "name": "Gemini 4 Carbon & Gemini Helium",
         "icon": "💎",
-        "meta": "2026.11.10–12 Release · Google DeepMind · #1 LMArena (~1526 Elo)",
-        "desc": "Google DeepMind's November 2026 one-two punch: flagship Gemini 4 Carbon (GA Nov 10) holds #1 on LMArena (~1526 Elo) with unified 5-modality 1M input and up to 1M async long-decode output; Gemini 4 Hydrogen (Nov 12) adapts Carbon for rapid execution with configurable low, medium, high, and xhigh thinking effort levels.",
+        "meta": "2026.11.10 & 12.18 Releases · Google DeepMind · Precision + Brevity",
+        "desc": "Google's December lineup pairs flagship Gemini 4 Carbon (now at $4/$20 standard list pricing, ~1529 Elo, 1M 5-modality input + async 1M decode) with Dec 18 release Gemini Helium ($1.50/$7.50), succeeding Hydrogen while using roughly 40% fewer output tokens at equivalent intelligence.",
         "specs": [
           {
             "label": "Context & Decode",
-            "value": "1M Omnimodal In / Up to 1M Async Decode"
+            "value": "1M Omnimodal In / Carbon 1M Async Decode"
           },
           {
             "label": "LMArena Standing",
-            "value": "Carbon ~1526 (#1) · Argon ~1522 (#2)"
+            "value": "Carbon ~1529 Elo · Argon ~1523 Elo"
           },
           {
-            "label": "Carbon Pricing",
-            "value": "$4.00 / $20.00 List (Nov $2/$10 promo ended)"
+            "label": "Carbon List Price",
+            "value": "$4.00 / $20.00 (Nov $2/$10 promo ended)"
           },
           {
-            "label": "Hydrogen Pricing",
-            "value": "$1.50 In / $7.50 Out ($0.075 Cache Read)"
+            "label": "Helium Efficiency",
+            "value": "$1.50 / $7.50 (~40% fewer output tokens)"
           }
         ]
       },
       {
-        "name": "Qwen4-Max",
+        "name": "Qwen4-Max & Qwen4-35B-A3B",
         "icon": "🟡",
-        "meta": "2026.11.16 Release · Alibaba · ~2.4T Sparse MoE Flagship",
-        "desc": "Unveiled November 16, 2026, Qwen4-Max scales to roughly 2.4 Trillion total parameters (~71B active) across native text, image, and video modalities. Reserving up to 262K tokens for deep reasoning chains, it achieved headline breakthroughs in autonomous scientific discovery (including semiconductor coolant molecules) and defensive cyber auditing at $1.50/$4.50.",
+        "meta": "2026.11.16 & Dec 2026 · Alibaba · Flagship + Apache 2.0 MoE",
+        "desc": "Alibaba's Qwen4 spans two extremes: ~2.4T (~71B active) Qwen4-Max ($1.50/$4.50, 262K thinking) for multimodal science and reasoning, and Apache 2.0 open-weight Qwen4-35B-A3B (~35B total / ~3B active, 1M multimodal context) pushing API pricing down to $0.06/$0.36 ($0.003 cache read).",
         "specs": [
           {
             "label": "Architecture",
-            "value": "~2.4T Sparse MoE (~71B Active)"
+            "value": "Max: ~2.4T/71B · 35B-A3B: ~35B/3B (Apache 2.0)"
           },
           {
             "label": "Context / Thinking",
-            "value": "1M Context / ~262K Reasoning Output"
+            "value": "1M Context on Both (Max 262K thinking)"
           },
           {
-            "label": "Key Breakthrough",
-            "value": "Native Video Reasoning + AI4Science"
+            "label": "Strengths",
+            "value": "Video Reasoning + AI4Science / Single-GPU"
           },
           {
             "label": "Official API",
-            "value": "$1.50 In / $4.50 Out ($0.075 Cache Hit)"
+            "value": "Max $1.50/$4.50 · 35B-A3B $0.06/$0.36 ($0.003 cache)"
           }
         ]
       },
       {
-        "name": "Kimi K3.1 Pro",
+        "name": "Kimi K3.1 Pro & Kimi K3.2 Flash",
         "icon": "🌙",
-        "meta": "2026.11 Release · Moonshot AI · 2.8T Open-Weights Gated-DSA + KDA",
-        "desc": "Moonshot AI's upgraded ~2.8-Trillion parameter (104B active) open-weight colossus combining Gated DeepSeek Sparse Attention (Gated DSA) with Kernelized Delta Attention (KDA) across a 1.04M window. Excels at repository-scale engineering, 3D generation, and life-sciences/financial research, accompanied by a K3.1 Pro Highspeed serving variant.",
+        "meta": "2026.11 & 12.22 Releases · Moonshot AI · Open 2.8T + $0.006 Cache Tier",
+        "desc": "Complementing the open-weight 2.8T (104B active) Kimi K3.1 Pro (Gated-DSA + KDA, 1.04M), Moonshot launched Kimi K3.2 Flash on December 22, 2026: native image/video 1M context priced at $0.30/$1.20 with a 98%-discounted cache read rate of $0.006/1M.",
         "specs": [
           {
             "label": "Context Window",
-            "value": "1,048,576 Tokens (1.04M)"
+            "value": "K3.1 Pro 1.04M · K3.2 Flash 1M"
           },
           {
             "label": "Architecture",
-            "value": "~2.8T MoE (104B Active) · Gated-DSA + KDA"
+            "value": "K3.1 Pro 2.8T(104B) Gated-DSA + KDA"
           },
           {
-            "label": "Distribution",
-            "value": "Open-Weights (+ Highspeed Variant)"
+            "label": "Modality & Speed",
+            "value": "K3.2 Flash Native Image/Video · Fast Agent"
           },
           {
             "label": "Official API",
-            "value": "$2.00 In / $10.00 Out ($0.20 Cache Hit)"
+            "value": "K3.1 Pro $2/$10 · K3.2 Flash $0.30/$1.20 ($0.006 cache)"
           }
         ]
       },
       {
         "name": "Muse Wonder & Ember",
         "icon": "♾️",
-        "meta": "2026.10.12 & 11.09 Release · Meta Superintelligence Labs",
-        "desc": "Meta's frontier debut from Superintelligence Labs: Muse Wonder (Oct 12) claims #3 on LMArena (~1511 Elo) with native 1M audio/video/image/text comprehension and persistent Active Memory across weeks; Muse Ember (Nov 9), distilled from Muse Wonder Full, drives high-volume agentic tool calling down to $0.10/$0.50.",
+        "meta": "2026.10.12 & 11.09 Releases · Meta Superintelligence Labs",
+        "desc": "Muse Wonder holds top-tier Arena standing (~1515 Elo) with native 1M audio/video/image/text input and persistent cross-week Active Memory, while distilled sibling Muse Ember keeps high-volume agent routing down to $0.10/$0.50 (≤200K).",
         "specs": [
           {
             "label": "Context Window",
@@ -703,7 +753,7 @@
           },
           {
             "label": "LMArena Standing",
-            "value": "Muse Wonder ~1511 Elo (#3 Worldwide)"
+            "value": "Muse Wonder ~1515 Elo"
           },
           {
             "label": "Ember Pricing",
@@ -712,34 +762,10 @@
         ]
       },
       {
-        "name": "Claude Opus 5.5 & Haiku 5.5",
-        "icon": "🧡",
-        "meta": "2026.09.22 & 10.07 Release · Anthropic Production Duo",
-        "desc": "Anthropic's recommended daily engineering baseline: Claude Opus 5.5 ($4/$20) pairs always-on extended thinking with industry-best terminal coding ergonomics; Claude Haiku 5.5 (Oct 7, $0.20/$0.80) brings a full 1M context window, 128K output, and Adjustable Effort to ultra-low-latency sub-agent routing.",
-        "specs": [
-          {
-            "label": "Context / Output",
-            "value": "1M Context / 128K Output on Both"
-          },
-          {
-            "label": "Routing Role",
-            "value": "Opus Daily SWE · Haiku Swarm Dispatch"
-          },
-          {
-            "label": "Opus 5.5 API",
-            "value": "$4.00 In / $20.00 Out (/1M Tokens)"
-          },
-          {
-            "label": "Haiku 5.5 API",
-            "value": "$0.20 In / $0.80 Out (/1M Tokens)"
-          }
-        ]
-      },
-      {
         "name": "DeepSeek-V4-Pro & V4.1-Flash-1017",
         "icon": "🐳",
-        "meta": "2026.08–10.17 Releases · DeepSeek · Open-Source Production Stack",
-        "desc": "DeepSeek's V4 production lineup: 1.6T (49B active) V4-Pro anchors private enterprise clusters (landing on AWS SageMaker JumpStart in Nov 2026), while the Oct 17 V4.1-Flash-1017 update (552B asymmetric MoE: 8B prefill / 16B decode) adds native 1M chart/screenshot multimodality atop the open-source DeepInfer + deepseek-recipe stack.",
+        "meta": "2026.08–12 Evolution · DeepSeek · Open-Source Production Stack",
+        "desc": "1.6T (49B active) V4-Pro anchors private enterprise clusters, while the 552B asymmetric MoE V4.1-Flash (8B prefill / 16B decode) brings native 1M chart/document multimodality atop DeepInfer + deepseek-recipe.",
         "specs": [
           {
             "label": "Context Window",
@@ -763,7 +789,7 @@
         "name": "MiniMax M3.1 Flash & GLM-5.3",
         "icon": "⚡",
         "meta": "2026.08–11.18 Evolution · Open Agentic & Computer-Use Leaders",
-        "desc": "Built for high-concurrency GUI and CLI agents: MiniMax M3.1 Flash (~428B total / 23B active open-weights) completed full generational cutover from M2.5/2.7 on November 18, 2026 at $0.15/$0.60; Zhipu's GLM-5.3 (753B dual-sparse MoE) leads open CLI reliability via Environment Scaling while paving Z.ai's 1T+ GLM-5.4/5.5 roadmap.",
+        "desc": "MiniMax M3.1 Flash (~428B total / 23B active open-weights) dominates $0.15/$0.60 GUI/browser automation; Zhipu's GLM-5.3 (753B dual-sparse MoE) leads open CLI reliability via Environment Scaling.",
         "specs": [
           {
             "label": "Context Window",
@@ -792,61 +818,61 @@
       {
         "date": "2026.07–08",
         "name": "Kimi K3, DeepSeek-V4-Pro & GLM-5.3 Anchor 1M Open Ecosystem",
-        "desc": "Trillion-parameter open-weight MoEs and Environment Scaling RL reshape enterprise self-hosting",
+        "desc": "Trillion-parameter open-weight MoEs and Environment Scaling RL reshape self-hosting",
         "latest": false
       },
       {
         "date": "2026.09.22",
         "name": "Anthropic Ships Claude Opus 5.5 & Sonnet 5.5",
-        "desc": "Always-on extended thinking at $4/$20 establishes the daily production standard for CLI coding agents",
+        "desc": "Always-on extended thinking at $4/$20 sets the production CLI coding standard",
         "latest": false
       },
       {
-        "date": "2026.10.07",
-        "name": "Claude Haiku 5.5 & ChatGPT Intelligent UI Rollout",
-        "desc": "Haiku 5.5 brings Adjustable Effort to 1M context; OpenAI ships dynamic generative UI widgets to 1.2B+ weekly users",
+        "date": "2026.10.12–17",
+        "name": "Meta Muse Wonder, Gemini 4 Argon & DeepSeek-V4.1-Flash-1017 Debut",
+        "desc": "Active Memory and asymmetric multimodal MoE enter production workloads",
         "latest": false
       },
       {
-        "date": "2026.10.12–13",
-        "name": "Meta Muse Wonder & Google Gemini 4 Argon Debut",
-        "desc": "Meta enters the top-3 Arena tier with persistent Active Memory; Google kicks off the Gemini 4 wave",
+        "date": "2026.11.09–12",
+        "name": "Claude Fable 5.2, Muse Ember, Gemini 4 Carbon & Hydrogen Launch",
+        "desc": "Fable 5.2 reaches 64.6; Carbon launches with a November introductory rate",
         "latest": false
       },
       {
-        "date": "2026.10.17",
-        "name": "DeepSeek-V4.1-Flash-1017 & DeepInfer Open-Source Stack",
-        "desc": "552B asymmetric MoE gains native 1M multimodal support alongside DeepSeek's 155T tokens/day serving disclosures",
+        "date": "2026.11.16–18",
+        "name": "Qwen4-Max & GPT-6.2 Astra/Sol Launch; MiniMax Moves to M3.1 Flash",
+        "desc": "2.4T omnimodal Qwen4 and 20%-cheaper GPT-6.2 ship; M2 endpoints sunset",
         "latest": false
       },
       {
-        "date": "2026.10.30",
-        "name": "OpenAI GPT-6 Rosalind & Kimi K3.1 Pro Pivot to Hard Science",
-        "desc": "Frontier labs expand beyond saturated SWE benchmarks into autonomous life sciences and molecular discovery",
-        "latest": false
-      },
-      {
-        "date": "2026.11.09",
-        "name": "Claude Fable 5.2 (Mythos 5.2) & Meta Muse Ember Launch",
-        "desc": "Fable 5.2 claims #1 on AA Intelligence Index v5 (64.6) at $8/$40; Muse Ember drops agent input pricing to $0.10/M",
+        "date": "2026.12.01",
+        "name": "Gemini 4 Carbon Reverts to $4/$20 Standard Pricing",
+        "desc": "Introductory $2/$10 November promo concludes across API budgets",
         "latest": true
       },
       {
-        "date": "2026.11.10–12",
-        "name": "Google Gemini 4 Carbon GA & Gemini 4 Hydrogen Release",
-        "desc": "Carbon takes #1 on LMArena (~1526 Elo); Hydrogen introduces 4-tier effort scaling at $1.50/$7.50",
+        "date": "2026.12.11",
+        "name": "OpenAI Launches GPT-6.3 Astra (#1 LMArena ~1552 Elo)",
+        "desc": "Native audio/video + persistent Codex sets 67.3% TB-4.1 and 78.9% TB-Science",
         "latest": true
       },
       {
-        "date": "2026.11.16",
-        "name": "Alibaba Launches Qwen4-Max (~2.4T Omnimodal Flagship)",
-        "desc": "Unifies text/image/video with 262K thinking output and autonomous materials science breakthroughs",
+        "date": "2026.12.18",
+        "name": "Google Releases Gemini Helium Replacing Hydrogen",
+        "desc": "Matches reasoning intelligence with ~40% fewer output tokens at $1.50/$7.50",
         "latest": true
       },
       {
-        "date": "2026.11.17–18",
-        "name": "OpenAI Launches GPT-6.2 Astra & Sol; MiniMax Sunsets M2 for M3.1",
-        "desc": "GPT-6.2 Astra cuts pricing 20% ($8/$40) and takes #2 on AA v5; MiniMax completes migration to M3.1 Flash",
+        "date": "2026.12.21",
+        "name": "Anthropic Ships Claude Opus 5.6 & Sonnet 5.6",
+        "desc": "Opus 5.6 hits #1 on AA v5.1 (~65.0) at $4/$20 with always-on adaptive thinking",
+        "latest": true
+      },
+      {
+        "date": "2026.12.22",
+        "name": "Moonshot Ships Kimi K3.2 Flash; Alibaba Opens Qwen4-35B-A3B",
+        "desc": "K3.2 Flash cuts cache reads to $0.006/M; Apache 2.0 35B/3B MoE hits $0.06/$0.36",
         "latest": true
       }
     ],
@@ -854,8 +880,8 @@
     "paginationNext": "Next",
     "readMore": "Read More",
     "meta": {
-      "title": "November 2026 Frontier AI Models Benchmark & Pricing Matrix | LLM Systems Architecture",
-      "desc": "Updated November 18, 2026: Live leaderboard standings, star chart, and verified API pricing across GPT-6.2 Astra & Sol, Claude Fable 5.2 & Opus 5.5, Gemini 4 Carbon/Hydrogen/Argon, Meta Muse Wonder, Qwen4-Max, Kimi K3.1 Pro, DeepSeek-V4.1-Flash-1017, and MiniMax M3.1 Flash."
+      "title": "December 2026 Frontier AI Models Benchmark & Pricing Matrix | LLM Systems Architecture",
+      "desc": "Updated December 29, 2026: Live leaderboard standings and verified API pricing across GPT-6.3 Astra, Claude Opus 5.6 & Sonnet 5.6, Gemini 4 Carbon & Helium, Meta Muse Wonder, Qwen4-Max & Qwen4-35B-A3B, Kimi K3.1 Pro & K3.2 Flash, DeepSeek-V4.1-Flash, and MiniMax M3.1 Flash."
     },
     "relatedTitle": "Related 2026 Frontier Articles"
   },
@@ -1256,7 +1282,7 @@
     "vramDesc": "Accurately estimate VRAM requirements across 2026 frontier models under various quantization levels (FP16/INT8/INT4), context lengths, and concurrency batches, with automated GPU topology recommendations.",
     "vramTerminalTitle": "Runtime: vram_estimator.sh --arch=dense_and_moe --target=nvidia_gpus",
     "tokenTitle": "2026 Frontier LLM Token Counter & Pricing Matrix",
-    "tokenDesc": "Compute prompt tokens in real time and benchmark official November 2026 API costs across GPT-6.2 Astra/Sol, Claude Fable 5.2/Opus 5.5, Gemini 4 Carbon/Hydrogen, Qwen4-Max, Kimi K3.1 Pro, and DeepSeek-V4.",
+    "tokenDesc": "Compute prompt tokens in real time and benchmark official December 2026 API costs across GPT-6.3 Astra, Claude Opus 5.6/Sonnet 5.6, Gemini 4 Carbon/Helium, Qwen4-Max/35B-A3B, Kimi K3.1 Pro/K3.2 Flash, and DeepSeek-V4.",
     "tokenTerminalTitle": "Runtime: token_pricing_matrix.sh --models=2026_frontier",
     "jsonTitle": "JSON Formatter, String Escaper & TypeScript Interface Generator",
     "jsonDesc": "Format, minify, escape/unescape JSON, pinpoint syntax errors, and auto-generate clean TypeScript interfaces via AST inference.",

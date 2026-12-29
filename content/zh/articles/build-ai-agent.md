@@ -129,10 +129,10 @@ for event in app.stream(inputs, stream_mode="values"):
 
 | 需求 | 推荐模型 | 原因 |
 |------|----------|------|
-| 复杂 Agent 任务 | Claude Opus 4.6 | 顶尖的自主规划、多步工具调用与 Computer Use |
-| 日常 Agent 开发 | Claude Sonnet 4.6 | 极高智能度、快速响应与工程落地的最佳平衡 |
-| 需要深度推理的 Agent | OpenAI o3 / GPT-5.4 | 透明的深度思考链，复杂数理逻辑与符号推演 |
-| 高调用量生产环境 | Gemini 3.1 Flash-Lite | 极低单次延迟与最高性价比的轻量基座 |
+| 复杂 Agent 任务 | Claude Opus 5.6 / GPT-6.3 Astra | 顶尖自主规划、跨百文件重构与自适应推理 |
+| 日常 Agent 开发 | Claude Sonnet 5.6 / GPT-6.2 Sol | 高智能度、快速响应与 `$2 / $10` 档工程平衡 |
+| 需要深度推理的 Agent | GPT-6.3 Astra / Claude Opus 5.6 | 长链条自适应思考、复杂数理逻辑与科研推演 |
+| 高调用量生产环境 | Gemini Helium / Kimi K3.2 Flash | 极低输出 Token 开销或超低缓存读取成本 |
 
 ## 最佳实践
 

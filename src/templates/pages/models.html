@@ -434,28 +434,28 @@
     const presetTop = document.getElementById('presetTop');
     if (presetTop) {
       presetTop.addEventListener('click', () => {
-        setVisibility(ds => ['Claude Fable 5.2', 'GPT-6.2 Astra', 'Gemini 4 Carbon', 'Claude Opus 5.5', 'Qwen4-Max', 'Kimi K3.1 Pro'].includes(ds.label));
+        setVisibility(ds => ['Claude Opus 5.6', 'GPT-6.3 Astra', 'Claude Fable 5.2', 'Gemini 4 Carbon', 'Qwen4-Max', 'Kimi K3.1 Pro'].includes(ds.label));
       });
     }
 
     const presetChina = document.getElementById('presetChina');
     if (presetChina) {
       presetChina.addEventListener('click', () => {
-        setVisibility(ds => ['Qwen4-Max', 'Kimi K3.1 Pro', 'DeepSeek-V4-Pro', 'DeepSeek-V4.1-Flash', 'GLM-5.3', 'MiniMax M3.1 Flash'].includes(ds.label));
+        setVisibility(ds => ['Qwen4-Max', 'Kimi K3.1 Pro', 'Kimi K3.2 Flash', 'DeepSeek-V4-Pro', 'DeepSeek-V4.1-Flash', 'GLM-5.3', 'MiniMax M3.1 Flash', 'Qwen4-35B-A3B'].includes(ds.label));
       });
     }
 
     const presetOpen = document.getElementById('presetOpen');
     if (presetOpen) {
       presetOpen.addEventListener('click', () => {
-        setVisibility(ds => ['Kimi K3.1 Pro', 'DeepSeek-V4-Pro', 'DeepSeek-V4.1-Flash', 'GLM-5.3', 'MiniMax M3.1 Flash'].includes(ds.label));
+        setVisibility(ds => ['Kimi K3.1 Pro', 'DeepSeek-V4-Pro', 'DeepSeek-V4.1-Flash', 'GLM-5.3', 'MiniMax M3.1 Flash', 'Qwen4-35B-A3B'].includes(ds.label));
       });
     }
 
     const presetSpeed = document.getElementById('presetSpeed');
     if (presetSpeed) {
       presetSpeed.addEventListener('click', () => {
-        setVisibility(ds => ['Gemini 4 Hydrogen', 'MiniMax M3.1 Flash', 'DeepSeek-V4.1-Flash', 'Claude Haiku 5.5', 'Muse Ember'].includes(ds.label));
+        setVisibility(ds => ['Qwen4-35B-A3B', 'Kimi K3.2 Flash', 'Gemini Helium', 'MiniMax M3.1 Flash', 'DeepSeek-V4.1-Flash', 'Claude Haiku 5.5', 'Muse Ember'].includes(ds.label));
       });
     }
 

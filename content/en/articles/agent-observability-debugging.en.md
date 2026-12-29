@@ -7,93 +7,148 @@ tagClass: tag-purple
 category: AI Agent
 series: ai-agent
 seriesOrder: 19
-description: AI Agents are not traditional software; we are debugging the reasoning process rather than the code itself. This article explores Trajectory Evaluation, LLM-as-a-Judge, and practical applications of mainstream Agent observability tools like LangSmith and Langfuse.
+description: "Production agent observability architecture: OpenTelemetry GenAI and OpenInference conventions, traceparent propagation across async loops and MCP, tail-based sampling math, deterministic cassette replay, and trajectory evals."
 extraTags:
   - Observability
   - Debugging
   - Trajectory Evaluation
-  - LangSmith
+  - OpenTelemetry
+updated: 2026-12-29
 ---
 
-In 2026, if you are still using `print()` statements or scrolling through simple flat text logs to debug your AI Agent, you've likely experienced pure despair. You know the feeling: the Agent gets stuck in an infinite tool-calling loop, or inexplicably "forgets" the very first instruction by step four.
+## 1. Why Traditional APM Fails on AI Agents
 
-The biggest difference between an AI Agent and traditional software is that an Agent is **non-deterministic**. It goes through multiple rounds of thought, self-reflection, tool invocation, and state transitions. Therefore, debugging an Agent is no longer about checking whether a specific line of code executed; it is about **debugging its "Reasoning Process".**
+Classic microservice APM tracks HTTP status codes, `p99` latency, and unhandled exceptions. In production AI agents, **the most dangerous failures return `HTTP 200 OK`**:
+- The model fabricates a plausible tool argument or conclusion and proceeds silently;
+- A retrieval query misses one decisive policy clause, causing coherent reasoning over the wrong premise;
+- A loop oscillates between editing a file, failing tests, and reverting until it burns dollars against the wall-clock timeout.
 
-This requires us to transform the Agent from a "black box" into a "white box" by building robust **Agentic Observability**.
+Debugging agents means debugging **non-deterministic multi-step reasoning trajectories**, not static branches. Production observability rests on four pillars: **standardized span semantics, cross-boundary trace propagation, tail-based sampling, and deterministic checkpoint replay**.
 
-## Why Do Traditional Monitoring Tools Fail for Agents?
+```mermaid
+flowchart TB
+    A["Gateway / API Entry (Mint traceparent)"] --> B["agent.run (Root Span: run_id / budget / outcome)"]
+    B --> C["context.assemble (Prefix Hash / Hit Ratio)"]
+    B --> D["llm.generate (gen_ai.* attrs / tokens / cost)"]
+    B --> E["tool.execute (Inject MCP _meta.traceparent)"]
+    E --> F["Remote MCP Server (Child Span: SQL / Shell / HTTP)"]
+    B --> G["eval.guardrail (Deterministic Checks / Async Judge)"]
+    B --> H["Tail-Based Sampler (100% Errors + Tails / 5% Healthy)"]
+    H --> I["Trace Backend (Langfuse / Phoenix / OTel Collector)"]
+```
 
-In traditional web services, we care about interface Latency, Error Rate, and Throughput. But in an Agent system, a single user request might trigger:
-1. Three internal chains of thought.
-2. Five external tool invocations (including successes and retries).
-3. Two RAG (Retrieval-Augmented Generation) searches.
-4. Spawning of other Sub-Agents.
+## 2. Standard Semantics: OpenTelemetry GenAI & OpenInference
 
-Traditional flat logs cannot represent this **deep, tree-like execution structure**. When you see a final hallucinated response returned to the user, you can't immediately isolate the cause: Did the RAG system fail to retrieve the right chunk? Was the prompt poorly constructed? Or did a tool return dirty data that misled the model? Structuring explicit state exposure and audit trails is essential for reliable deployment, as explored in [7 Runtime Practices for Building AI Agents](/en/articles/agent-runtime-practices/).
+Avoid inventing brittle bespoke JSON schemas. The ecosystem has converged around **OpenTelemetry GenAI Semantic Conventions (`gen_ai.*`)** and **OpenInference** (supported across Langfuse, Arize Phoenix, and OTel backends):
 
-## The Core Concept of Agent Debugging: Execution Trees
+| Span Name | Role | Required Core Attributes |
+|-----------|------|--------------------------|
+| `agent.run` | Root span | `agent.run_id`, `agent.max_steps`, `agent.exit_reason`, `agent.total_cost_usd` |
+| `llm.generate` | Model call | `gen_ai.system`, `gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`, `llm.cache_read_tokens`, `llm.prefix_hash` |
+| `tool.execute` | Tool execution | `tool.name`, `tool.idempotency_key`, `tool.exit_code`, `tool.offloaded_artifact_id` |
+| `retrieval.query` | Paged retrieval | `retrieval.index`, `retrieval.top_k`, `retrieval.doc_ids`, `retrieval.rerank_score_max` |
+| `guardrail.check` | Safety/schema | `guardrail.policy`, `guardrail.passed`, `guardrail.violation_code` |
 
-To solve these problems, the current standard practice is to record the Agent's execution trajectory as an **Execution Tree** or a **Multi-span Trace**.
+> **Privacy guardrail**: Configure redaction processors inside the OTel Collector *before* traces hit external SaaS or dashboards—mask API keys, bearer tokens, emails, and PII, or store salted hashes alongside artifact pointers.
 
-In this tree, every node (span) represents an action taken by the Agent:
-- 🟢 **LLM Call:** Records the exact prompt, the generated output, token consumption, and latency.
-- 🔵 **Tool Call:** Records the passed parameters, internal tool execution details, and the returned result (or error stack trace).
-- 🟡 **Retrieval:** Records the user's query and the Document Chunks retrieved by the vector database.
+## 3. Propagating `traceparent` Across Async Tasks and MCP
 
-Leveraging semantic standards like OpenTelemetry (OTel) and OpenInference, we can clearly unfold this tree on specialized dashboards (such as LangSmith, Langfuse, or Arize Phoenix) to precisely pinpoint exactly which node caused the Agent's reasoning to derail.
+Modern agents fan out across `asyncio.gather` sub-agents and remote **MCP (Model Context Protocol)** servers. Without explicit W3C `traceparent` propagation, execution trees fracture into disconnected orphan spans.
 
-## Advanced Playbook: Trajectory Evaluation
+- **In-process async**: Python `contextvars` propagate automatically across `asyncio.create_task`, but thread pools and message queues require explicit `carrier` injection.
+- **Cross-MCP calls**: embed W3C `traceparent` and `tracestate` inside JSON-RPC `_meta`, extracting upstream context on the server side:
 
-With execution trees recorded, we can perform advanced evaluations. Previously, we could only do "Outcome Evaluation" (e.g., the user asked A, did the Agent answer correctly?). Now, we must perform **Trajectory Evaluation**.
+```python
+from opentelemetry import trace
+from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
 
-Trajectory Evaluation looks not just at the result, but at the process. For example:
-- **Tool Selection Accuracy:** Did the Agent pick the correct tool on the first try?
-- **Redundancy Rate:** Did the Agent repeatedly call the same useless API?
-- **Retrieval Efficiency:** Out of the 5 chunks retrieved by RAG, how many actually contributed to the final answer?
+propagator = TraceContextTextMapPropagator()
+tracer = trace.get_tracer("llmgo.agent.runtime")
 
-### The Introduction of LLM-as-a-Judge
+def build_mcp_call_params(tool_name: str, arguments: dict) -> dict:
+    """Inject W3C traceparent into MCP _meta to stitch client and server spans."""
+    carrier: dict[str, str] = {}
+    propagator.inject(carrier)
+    return {
+        "name": tool_name,
+        "arguments": arguments,
+        "_meta": carrier,
+    }
 
-Given the massive volume of Trace data, manual inspection is unrealistic. In 2026, the standard approach is to use **LLM-as-a-Judge**.
+def handle_mcp_request(params: dict):
+    """Extract upstream traceparent on the MCP server to attach the child span."""
+    parent_ctx = propagator.extract(params.get("_meta", {}))
+    with tracer.start_as_current_span(f"mcp.tool.{params['name']}", context=parent_ctx) as span:
+        span.set_attribute("tool.name", params["name"])
+        return {"ok": True}
+```
 
-We configure a background Judge Agent (typically using a more powerful, albeit more expensive model like Claude Opus 4.6 or GPT-5.4). When a business Agent completes a task and generates a Trace tree, the Judge Agent analyzes this tree and tags specific spans:
-- `hallucination=True` (Hallucination detected)
-- `tool_efficiency=Low` (Excessive/inefficient tool calls)
-- `score=4/5` (Overall quality rating)
+For authorization boundaries around MCP tool execution, see [Agent Security, Prompt Injection & MCP Permission Governance](/en/articles/agent-security-prompt-injection-mcp-permission-governance/).
 
-## Mainstream Observability Tools Comparison (2026 Edition)
+## 4. Tail-Based Tiered Sampling & Storage Cost Math
 
-There are many observability and evaluation tools specifically targeting LLM/Agent scenarios today. Here are the characteristics of the top choices:
+Agent traces dwarf standard HTTP access logs. Suppose an average run emits `12` spans totaling `40 KB` each at `100,000` runs/day:
 
-1. **LangSmith**
-   - **Pros:** If you are using LangChain or LangGraph, this is the undeniable top choice. Its Trace visualization is incredibly smooth and integrates flawlessly with LangGraph's state machine.
-   - **Features:** Allows you to edit prompts on the fly and "Replay" failed traces directly from the Web UI.
+$$\text{Raw Volume} = 100{,}000 \times 12 \times 40\text{ KB} \approx 48\text{ GB/day} \approx 1.44\text{ TB/month}$$
 
-2. **Langfuse**
-   - **Pros:** Open-source and lightweight, offering excellent support for pure prompt-driven workflows. Perfect for teams who don't want to be locked into a specific framework ecosystem.
-   - **Features:** Powerful Experiment Management and version control.
+Simple **head-based 5% sampling** throws away `95%` of rare crashes, loops, and policy violations! Instead, spill bulky payloads to object storage (keeping pointers in spans) and deploy **tail-based sampling** in the OTel Collector:
 
-3. **Arize Phoenix**
-   - **Pros:** Deeply embraces OpenTelemetry, making it suitable for enterprise-grade unified observability architectures.
-   - **Features:** Excels at detecting "Data Drift" and analyzing anomalies at the embedding layer.
+1. **Keep 100%**: `status == ERROR`, `doom_loop` / `budget_exceeded`, human escalations, or guardrail violations;
+2. **Keep 100%**: `P95+` latency or cost outliers (e.g., `> $0.50` or `> 60s`);
+3. **Keep 5%**: random sample of healthy runs for baseline drift monitoring.
 
-4. **Laminar**
-   - **Pros:** Specifically designed for long-lifecycle Agents, it excels at displaying complex textual interactions over exceptionally long running periods.
+With `~1.5%` error traces, `~5%` tail outliers (say `~6%` combined after dedup), plus `~5%` healthy traces, total retention sits near `10.7%`—**cutting storage cost by ~89% while keeping 100% of production incidents**.
 
-## Conclusion
+## 5. Deterministic Checkpoint Replay (Cassette Pattern)
 
-In the era of developing monolithic scripts, you might not have needed complex tracing. But when you start building multi-agent collaboration systems or deploying Agents into production environments where they are accountable for business outcomes, **observability is your lifeline.**
+Nothing wastes engineering time faster than *"it broke in prod once, passed locally."* Sampling randomness, live APIs, and mutable database rows prevent naive reruns.
 
-Establishing a closed loop of: Trace Collection -> LLM Automated Evaluation -> Error Node Discovery -> Prompt Modification -> Replay, is the correct posture for developing highly efficient AI Agents in 2026. Stop groping in the dark in your console—let your Agents run in the daylight!
+Record `(step, kind, req_hash, resp)` into an immutable **Cassette** during critical runs. Replaying locally stubs IO calls deterministically—reproducing step-7 crashes at zero API cost and letting you fork counterfactual prompt edits cleanly:
+
+```python
+import hashlib
+import json
+from dataclasses import dataclass
+
+@dataclass
+class CassetteRecorder:
+    path: str
+    records: list[dict]
+
+    def record(self, step: int, kind: str, req_payload: dict, resp_payload: dict) -> None:
+        digest = hashlib.sha256(
+            json.dumps(req_payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        ).hexdigest()[:16]
+        self.records.append({"step": step, "kind": kind, "req_hash": digest, "resp": resp_payload})
+
+    def replay_lookup(self, step: int, kind: str, req_payload: dict) -> dict:
+        digest = hashlib.sha256(
+            json.dumps(req_payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        ).hexdigest()[:16]
+        for rec in self.records:
+            if rec["step"] == step and rec["kind"] == kind and rec["req_hash"] == digest:
+                return rec["resp"]
+        raise KeyError(f"Cassette miss at step={step}, kind={kind}, req_hash={digest}")
+```
+
+## 6. Closing the Loop: Online & Offline Trajectory Evals
+
+Traces should feed continuous regression defenses rather than sit cold in storage:
+- **Online monitors**: track `prefix_cache_hit_rate`, `tool_schema_error_rate`, repeated-action rates, and implicit user corrections (e.g., immediate follow-ups like *"no, revert that"*).
+- **Offline golden sets**: promote `20–50` scrubbed real failure trajectories per week into CI regression suites. Gate every prompt, model, or tool change against them; see [Agent Orchestration & Evals for Compounding Error](/en/articles/agent-orchestration-evals/) and [LLM Evaluation Guide](/en/articles/llm-evaluation-guide/).
 
 ---
 
 ## Frequently Asked Questions (FAQ)
 
-### Q1: How do we mitigate explosive storage costs when logging full-fidelity multi-span agent traces?
-Implement an intelligent tiered sampling strategy: log lightweight metadata (durations, token tallies, tool names, exit codes) for successful low-complexity interactions, while enforcing 100% full-payload retention for failed spans, tool exceptions, or sessions with negative user feedback. Combining this with prompt payload sanitization from our [7 Runtime Practices for Building AI Agents](/en/articles/agent-runtime-practices/) drastically curtails trace storage overhead.
+### Q1: Why adopt OpenTelemetry span trees instead of flat prompt logs?
+Flat text logs obscure causal parent-child timing across planning calls, parallel sub-agents, retrievers, and remote MCP tools. OTel span trees isolate whether latency came from prefill, retries, or tool execution and plug directly into Jaeger, Tempo, Langfuse, or Phoenix.
 
-### Q2: How can execution traces effectively pinpoint the root cause of agent infinite loops?
-Examine the trace tree and diff consecutive input/output spans. If the agent receives identical tool error outputs and repeatedly responds with near-identical tool arguments across multiple steps, the system suffers from inadequate error recovery reflection and missing iteration budgets. Introducing state diffing and circuit breaker patterns from [Deep Dive into AI Agent Architecture Evolution: From Prompt to Loop Engineering](/en/articles/loop-engineering/) breaks these deadlocks.
+### Q2: What is the practical difference between head-based and tail-based sampling?
+Head-based sampling drops traces before knowing the outcome, discarding `95%` of rare loops and high-cost bugs. Tail-based sampling decides after `agent.run` completes, cutting storage ~89% while retaining 100% of error and outlier traces.
 
-### Q3: How should teams structure LLM-as-a-Judge evaluations within automated CI/CD pipelines?
-Maintain a versioned Golden Dataset of representative agent tasks paired with benchmark reference trajectories. During pull request testing, replay candidate agent runs and instruct the judge model to evaluate tool selection precision, step efficiency, and hallucination rates against baseline traces, automatically blocking deployment if regression thresholds are breached.
+### Q3: How do you debug a historical production failure without paying API fees or mutating state?
+Use deterministic Cassette replay: archive `(step, kind, req_hash, resp)` per run, stub IO locally for zero-cost reproduction, and selectively unmock only the step under counterfactual testing.
+
+### Q4: What is the top compliance rule when storing agent traces?
+Redact secrets, tokens, and PII inside the OTel Collector *before* exporting traces, and store oversized raw payloads separately in encrypted object storage governed by strict RBAC and TTL expiry.

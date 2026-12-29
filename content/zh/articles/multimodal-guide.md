@@ -7,7 +7,8 @@ tagClass: tag-emerald
 category: 模型工程
 series: llm-post-training
 seriesOrder: 2
-description: 探索 GPT-5.4、Gemini 3.1 Pro 等多模态模型的图文理解能力，附带图像分析、视频理解等实际应用案例。
+description: 探索 GPT-6.3 Astra、Gemini 4 Carbon / Helium 与 Claude Sonnet 5.6 等多模态模型的图文音视频理解能力与工程实践。
+updated: 2026-12-29
 ---
 
 ## 什么是多模态 AI？
@@ -16,11 +17,12 @@ description: 探索 GPT-5.4、Gemini 3.1 Pro 等多模态模型的图文理解�
 
 | 模型 | 文本 | 图像 | 音频 | 视频 | 代码 |
 |------|:----:|:----:|:----:|:----:|:----:|
-| GPT-5.4 | ✅ | ✅ | ✅ | ❌ | ✅ |
-| Claude Sonnet 4.6 | ✅ | ✅ | ❌ | ❌ | ✅ |
-| Gemini 3.1 Pro | ✅ | ✅ | ✅ | ✅ | ✅ |
+| GPT-6.3 Astra | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Claude Sonnet 5.6 | ✅ | ✅ | ❌ | ❌ | ✅ |
+| Gemini 4 Carbon / Helium | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Kimi K3.2 Flash | ✅ | ✅ | — | ✅ | ✅ |
 
-> Gemini 3.1 Pro 是目前唯一原生支持**全五种模态**的模型，在视频理解上有显著优势。
+> 截至 2026 年 12 月，GPT-6.3 Astra 与 Gemini 4 系列均已原生覆盖**全五种模态**，Kimi K3.2 Flash 亦提供原生图文与视频输入；接入前请以各厂商 API 最新模态支持矩阵为准。
 
 ## 核心能力
 
@@ -30,7 +32,7 @@ description: 探索 GPT-5.4、Gemini 3.1 Pro 等多模态模型的图文理解�
 
 所有视觉大模型底层都基于 **Vision Transformer (ViT)**。它们不是把整张图输入进去，而是按照特定的分辨率方块（Patch）进行切割压缩：
 
-- **基础 Token 消耗算法**：以 GPT-5.4 为例，每张图片首先扣除 85 个 base tokens 的初始化开销。
+- **基础 Token 消耗算法（经典 ViT 分块示例）**：以 OpenAI 经典 512px Patch 计费模型为例，每张图片首先扣除 85 个 base tokens 的初始化开销（最新旗舰型号请以官方 Tokenizer 计费文档为准）。
 - **Patch 缩放 (Scaling)**：假设它将图片按 512x512 的块（Tiles）进行切割，每一个 Tile 对应 170 tokens。
 - **成本刺客**：如果你传一张 4K 分辨率（3840 x 2160）的高清大图，它会先被等比缩放到 2048×2048 内（此时为 2048×1152），再继续缩放至短边 768（变为 1365×768）。然后按 512×512 切分，最终产生 `ceil(1365/512) * ceil(768/512) = 3 * 2 = 6` 个 Tile。
 - **最终算账**：`85 + (6 * 170) = 1,105 Tokens`。这仅仅是“看一眼”一张图的起步成本！如果是原始未缩放的 40 个 Tile，费用会极其恐怖。
@@ -60,7 +62,7 @@ def resize_for_llm(img_path, max_edge=1024):
 
 ### 2. 视频理解（Gemini 独占优势）
 
-Gemini 3.1 Pro 的视频理解能力是当前最领先的：
+Gemini 4 Carbon / Helium 与 GPT-6.3 Astra 均支持原生视频理解（以下以 Gemini Files API 为例）：
 
 ```python
 import time
@@ -79,9 +81,9 @@ while video_file.state.name == "PROCESSING":
 if video_file.state.name != "ACTIVE":
     raise RuntimeError(f"视频文件处理失败，当前状态: {video_file.state.name}")
 
-# 3. 分析视频内容（按账号实际模型列表使用 gemini-3.1-pro 或 gemini-3.1-pro-preview）
+# 3. 分析视频内容（按账号实际模型列表填写，例如 gemini-4-carbon 或 gemini-helium）
 response = client.models.generate_content(
-    model="gemini-3.1-pro",
+    model="gemini-helium",
     contents=[
         video_file,
         "请详细分析这个产品演示视频：\n"
@@ -108,11 +110,11 @@ print(response.text)
 
 **传统拼接架构遭遇的“级联延迟 (Cascading Latency)”灾难**：
 - **步骤 1 (ASR)**：语音转文字 (Whisper, 耗时 300ms)
-- **步骤 2 (LLM)**：文字生成文字 (GPT-4, 首字延迟 TTFT 400ms)
+- **步骤 2 (LLM)**：文字生成文字（通用文本模型，典型 TTFT ~400ms）
 - **步骤 3 (TTS)**：文字转语音 (ElevenLabs, 推流耗时 300ms)
 - **总延迟**：轻松突破 1000ms (1秒)，并且彻底**丢失了用户的语气、笑声和重音**（被 ASR 抹平为了冷冰冰的文本）。
 
-**原生端到端架构（如 GPT-5.4 语音模式 API）**：
+**原生端到端架构（如 GPT-6.3 Astra / Gemini 原生多模态音频 API）**：
 原生多模态直接跳过了中间的文字翻译转换，直接吃进音频波形，预测输出波形。
 - **时间优势**：响应延迟通常稳定在 **250ms - 320ms**（接近人类对话的反应阈值）。
 - **空间优势**：保留了所有的空间、情绪提示信息。你能让它“用讽刺的语调小声说话”，这是传统文本拼接架构绝对无法做到的。
@@ -169,7 +171,7 @@ class InvoiceData(BaseModel):
 client = instructor.from_openai(OpenAI())
 
 invoice_info = client.chat.completions.create(
-    model="gpt-5.4",
+    model="gpt-6.3-astra",
     response_model=InvoiceData, # 强制按照此格式输出
     messages=[
         {
@@ -187,17 +189,17 @@ print(invoice_info.model_dump_json(indent=2))
 
 ### 多模态流水线的关键挑战
 - **并发与重试机制**：由于图片处理耗时较长，生产环境需使用消息队列（如 RabbitMQ / Kafka）异步处理。遇到 `json_decode_error` 时应实现自动重试。
-- **降本增效 (Vision Routing)**：在处理短视频流（如安防监控异常检测）时，先使用轻量级的本地分类模型（如 Llama-Vision-8B）对视频帧进行初步筛选，只将疑似异常的关键帧发送给 GPT-5.4 或 Gemini 3.1 Pro 深入分析，可节省 90% 的成本。
+- **降本增效 (Vision Routing)**：在处理短视频流（如安防监控异常检测）时，先使用轻量级的本地分类模型（如 Llama-Vision-8B）对视频帧进行初步筛选，只将疑似异常的关键帧发送给 GPT-6.3 Astra 或 Gemini Helium 深入分析，可显著降低最高约 90% 的视觉 Token 成本。
 
 ## 模型选择建议
 
 | 场景 | 推荐模型 | 原因 |
 |------|----------|------|
-| 图像 OCR / 文档分析 | GPT-5.4 或 Claude Sonnet 4.6 | 文本提取精度高 |
-| 视频内容理解 | Gemini 3.1 Pro | 唯一原生视频支持 |
-| UI/UX 审查 | Claude Sonnet 4.6 | 设计理解和建议质量优 |
-| 音频转录 + 分析 | GPT-5.4 | 原生音频支持，识别准确 |
-| 图文混合推理 | Gemini 3.1 Pro | 多模态融合推理最强 |
+| 图像 OCR / 文档分析 | GPT-6.3 Astra 或 Claude Sonnet 5.6 | 文档与版面识别精度高 |
+| 视频内容理解 | Gemini 4 Carbon / Helium 或 GPT-6.3 Astra | 原生视频帧与时序理解 |
+| UI/UX 审查 | Claude Sonnet 5.6 | 设计规范与代码联动优 |
+| 音频转录 + 分析 | GPT-6.3 Astra 或 Gemini Helium | 原生音频输入与语义分析 |
+| 低成本长视频/图文批处理 | Kimi K3.2 Flash 或 Qwen4-35B-A3B | 极低单价与缓存折扣 |
 
 ## 注意事项
 
@@ -211,7 +213,7 @@ print(invoice_info.model_dump_json(indent=2))
 ## 常见问题 (FAQ)
 
 ### Q1: 多模态大模型如何处理长视频输入？
-目前如 Gemini 3.1 Pro 等模型可以原生支持长视频理解。在实际应用中，开发者可以结合[大模型提示工程实践](/articles/prompt-engineering-guide/)，提取关键帧或分段上传视频，以提高大模型的分析准确度和效率。
+目前如 Gemini 4 Carbon / Helium 与 GPT-6.3 Astra 等模型均可原生支持长视频理解。在实际应用中，开发者可以结合[大模型提示工程实践](/articles/prompt-engineering-guide/)，提取关键帧或分段上传视频，以提高大模型的分析准确度和效率。
 
 ### Q2: 视觉 Token 的计算方式是什么？
 多模态模型通常基于 Vision Transformer (ViT) 将图片切割为 Patch。高分辨率图像会导致 Token 消耗成倍增加，因此建议在后端执行降采样，以平衡成本和解析精度。

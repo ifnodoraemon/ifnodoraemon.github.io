@@ -3,11 +3,11 @@
     "siteName": "智算架构志",
     "home": {
       "title": "智算架构志 — 大模型推理架构与系统工程笔记",
-      "desc": "本站是大模型推理架构与系统工程笔记（更新至 2026.11）：覆盖 vLLM/SGLang/DeepInfer 推理、DeepSeek MLA、分布式 RL (verl)、Firecracker 沙箱、InfiniBand/NVL72 网络与前沿模型选型。"
+      "desc": "本站是大模型推理架构与系统工程笔记（更新至 2026.12）：覆盖 vLLM/SGLang/DeepInfer 推理、DeepSeek MLA、分布式 RL (GRPO/verl)、Firecracker 沙箱、InfiniBand/NVL72/UEC 网络与前沿模型选型。"
     },
     "models": {
-      "title": "2026.11 最新前沿大模型全维评测与选型矩阵 | 智算架构志",
-      "desc": "实时同步截至 2026 年 11 月 18 日最新大模型排行榜与官方 API 定价：全面对比 GPT-6.2 Astra/Sol、Claude Fable 5.2/Opus 5.5、Gemini 4 Carbon/Hydrogen/Argon、Meta Muse Wonder、Qwen4-Max、Kimi K3.1 Pro、DeepSeek-V4.1-Flash-1017 与 MiniMax M3.1 Flash。"
+      "title": "2026.12 最新前沿大模型全维评测与选型矩阵 | 智算架构志",
+      "desc": "实时同步截至 2026 年 12 月下旬最新大模型排行榜与官方 API 定价：全面对比 GPT-6.3 Astra、Claude Opus 5.6/Sonnet 5.6/Fable 5.2、Gemini 4 Carbon/Helium、Meta Muse Wonder、Qwen4-Max/Qwen4-35B-A3B、Kimi K3.1 Pro/K3.2 Flash、DeepSeek-V4.1-Flash 与 MiniMax M3.1 Flash。"
     },
     "projects": {
       "title": "作品与系统工程 | 智算架构志",
@@ -23,53 +23,53 @@
     }
   },
   "models": {
-    "pageTag": "2026.11 FRONTIER LLM MATRIX",
-    "pageTitle": "2026 年 11 月前沿大模型全维评测与选型指南",
-    "pageDesc": "数据更新至 2026 年 11 月 18 日：全面收录 11 月最新发布的 OpenAI GPT-6.2 Astra & Sol（11.17）、阿里 Qwen4-Max（11.16）、Google Gemini 4 Carbon & Hydrogen（11.10–11.12）、Anthropic Claude Fable 5.2（11.09）与 Meta Muse Wonder/Ember，同步月之暗面 Kimi K3.1 Pro、DeepSeek-V4.1-Flash-1017、MiniMax M3.1 Flash 与智谱 GLM-5.3，对标 LMArena 与 Artificial Analysis Intelligence Index v5 最新权威数据。",
-    "heroTag": "2026.11 MODEL DATABASE",
-    "heroTitle": "2026.11 最新旗舰模型库",
-    "heroDesc": "追踪截至 2026 年 11 月中旬全球最新发布的顶尖闭源与开放权重系统，覆盖中美欧七大核心实验室的架构规格、实测基准与最新缓存/分时 API 定价。",
-    "leaderboardsTitle": "2026 年 11 月权威排行榜最新战况",
-    "leaderboardsSubtitle": "同步截至 2026 年 11 月 18 日全球四大权威独立评测平台最新核验数据",
+    "pageTag": "2026.12 FRONTIER LLM MATRIX",
+    "pageTitle": "2026 年 12 月前沿大模型全维评测与选型指南",
+    "pageDesc": "数据更新至 2026 年 12 月 29 日：全面收录 12 月最新发布的 Anthropic Claude Opus 5.6 & Sonnet 5.6（12.21）、月之暗面 Kimi K3.2 Flash（12.22）、Google Gemini Helium（12.18）、OpenAI GPT-6.3 Astra（12.11）与阿里开源 Qwen4-35B-A3B，协同 Qwen4-Max、Kimi K3.1 Pro、DeepSeek-V4.1-Flash-1017、MiniMax M3.1 Flash 与 GLM-5.3，对标 LMArena 与 Artificial Analysis Intelligence Index v5.1 最新核验数据。",
+    "heroTag": "2026.12 MODEL DATABASE",
+    "heroTitle": "2026.12 最新旗舰模型库",
+    "heroDesc": "追踪截至 2026 年 12 月下旬全球最新发布的顶尖闭源与开放权重系统，覆盖中美欧核心实验室的架构规格、实测基准与最新缓存/分时 API 定价。",
+    "leaderboardsTitle": "2026 年 12 月权威排行榜最新战况",
+    "leaderboardsSubtitle": "同步截至 2026 年 12 月下旬全球四大权威独立评测平台最新核验数据",
     "leaderboardBadges": [
       {
         "icon": "👑",
-        "board": "LMArena 盲测总榜 (2026.11)",
-        "champion": "Gemini 4 Carbon / Argon",
-        "score": "Elo ~1526 / ~1522",
-        "desc": "Google 11月正式全量开放的 Gemini 4 Carbon 携手 Argon 包揽盲测前二，Meta Muse Wonder (~1511) 位列第三",
+        "board": "LMArena 盲测总榜 (2026.12)",
+        "champion": "GPT-6.3 Astra / Gemini 4 Carbon",
+        "score": "Elo ~1552 / ~1529",
+        "desc": "OpenAI 12月11日发布的 GPT-6.3 Astra 登顶盲测总榜，Google Gemini 4 Carbon 与 Argon 紧随其后",
         "url": "https://lmarena.ai/"
       },
       {
         "icon": "🧠",
-        "board": "Artificial Analysis 智能指数 v5 (2026.11)",
-        "champion": "Claude Fable 5.2 / GPT-6.2 Astra",
-        "score": "Index 64.6 / 62.0",
-        "desc": "Anthropic 11月9日发布的 Claude Fable 5.2 登顶 v5 综合智能榜，OpenAI 11月17日发布的 GPT-6.2 Astra 跃升第二",
+        "board": "Artificial Analysis 智能指数 v5.1 (2026.12)",
+        "champion": "Claude Opus 5.6 / Fable 5.2 / GPT-6.3 Astra",
+        "score": "Index ~65.0 / 64.6 / ~64.0",
+        "desc": "Anthropic 12月21日发布的 Claude Opus 5.6 以半价 ($4/$20) 登顶 v5.1 综合智能榜，力压 Fable 5.2 与 GPT-6.3 Astra",
         "url": "https://artificialanalysis.ai/"
       },
       {
         "icon": "💻",
-        "board": "SWE & Terminal-Bench 工程榜 (2026.11)",
-        "champion": "Claude Opus 5.5 / GPT-6.2 Astra",
-        "score": "Top-1 CLI / Science",
-        "desc": "Claude Opus 5.5 稳坐日常终端编码主力王座，GPT-6.2 Astra 刷新 Terminal-Bench-Science 与 Agents' Last Exam 纪录",
+        "board": "Terminal-Bench 4.1 & Science (2026.12)",
+        "champion": "GPT-6.3 Astra / Claude Opus 5.6",
+        "score": "67.3% TB-4.1 / 78.9% Science",
+        "desc": "GPT-6.3 Astra 携常驻 Codex 模式刷新终端编程与科研评测纪录，Claude Opus 5.6 稳守日常自主 SWE 主力王座",
         "url": "https://www.swebench.com/"
       },
       {
         "icon": "⚡",
-        "board": "帕累托质价比前沿 (2026.11)",
-        "champion": "Gemini 4 Hydrogen / M3.1 Flash",
-        "score": "$1.50 / $0.15 (/1M)",
-        "desc": "Gemini 4 Hydrogen 配备四档思考调节，MiniMax M3.1 Flash (23B激活开源) 与 Muse Ember 击穿高并发 Agent 成本底线",
+        "board": "帕累托质价比前沿 (2026.12)",
+        "champion": "Qwen4-35B-A3B / Kimi K3.2 Flash / Gemini Helium",
+        "score": "$0.06 / $0.30 / $1.50 (/1M)",
+        "desc": "Apache 2.0 开源 Qwen4-35B-A3B 击穿成本地板；Kimi K3.2 Flash 缓存读取低至 $0.006/M；Gemini Helium 输出 Token 锐减约 40%",
         "url": "https://artificialanalysis.ai/"
       }
     ],
-    "benchmarksTitle": "2026.11 前沿大模型六维能力星状图 (Star Chart)",
-    "benchmarksSubtitle": "基于 Artificial Analysis Intelligence Index v5.0.1（2026.11）六维评测体系，融合 LMArena 盲测、Terminal-Bench 与真实工程性价比标定",
-    "radarSelectHint": "点击模型药丸可在星状图中实时叠加/取消对比（已同步至 2026.11.18 最新世代）：",
-    "sourceTitle": "2026.11 权威榜单数据源",
-    "sourceDesc": "数据综合源自 Artificial Analysis Intelligence Index v5 (2026.11)、LMArena 盲测竞技场、Terminal-Bench / FrontierSWE，以及 OpenAI (11.17)、Alibaba Qwen (11.16)、Google DeepMind (11.10–12)、Anthropic (11.09)、Meta、Moonshot、DeepSeek、MiniMax 官方发布报告。",
+    "benchmarksTitle": "2026.12 前沿大模型六维能力星状图 (Star Chart)",
+    "benchmarksSubtitle": "基于 Artificial Analysis Intelligence Index v5.1（2026.12）六维评测体系，融合 LMArena 盲测、Terminal-Bench 4.1 与真实工程性价比标定",
+    "radarSelectHint": "点击模型药丸可在星状图中实时叠加/取消对比（已同步至 2026.12 最新世代）：",
+    "sourceTitle": "2026.12 权威榜单数据源",
+    "sourceDesc": "数据综合源自 Artificial Analysis Intelligence Index v5.1 (2026.12)、LMArena 盲测竞技场、Terminal-Bench 4.1 / Science，以及 Anthropic (12.21)、Moonshot AI (12.22)、Google DeepMind (12.18)、OpenAI (12.11)、Alibaba Qwen、DeepSeek、MiniMax 官方发布信息。",
     "radarLabels": [
       "深度推理 (Reasoning)",
       "代码工程 (Coding)",
@@ -80,39 +80,54 @@
     ],
     "radarDatasets": [
       {
-        "label": "Claude Fable 5.2",
+        "label": "Claude Opus 5.6",
         "provider": "Anthropic",
-        "type": "2026.11.09 闭源旗舰 / AA v5 榜首 (64.6)",
+        "type": "2026.12.21 旗舰 / AA v5.1 榜首 (~65.0)",
         "color": "#ea580c",
         "data": [
           100,
-          99,
+          100,
           100,
           99,
           98,
-          82
+          92
         ],
         "defaultActive": true
       },
       {
-        "label": "GPT-6.2 Astra",
+        "label": "GPT-6.3 Astra",
         "provider": "OpenAI",
-        "type": "2026.11.17 闭源旗舰 / 复杂科研与多步Agent",
+        "type": "2026.12.11 旗舰 / LMArena #1 (~1552)",
         "color": "#10b981",
         "data": [
           100,
-          98,
           99,
           100,
+          100,
+          98,
+          84
+        ],
+        "defaultActive": true
+      },
+      {
+        "label": "Claude Fable 5.2",
+        "provider": "Anthropic",
+        "type": "2026.11.09 科研旗舰 / AA v5.1 64.6",
+        "color": "#c2410c",
+        "data": [
+          100,
+          99,
+          99,
+          99,
           98,
           82
         ],
-        "defaultActive": true
+        "defaultActive": false
       },
       {
         "label": "Gemini 4 Carbon",
         "provider": "Google",
-        "type": "2026.11.10 闭源旗舰 / LMArena #1 (~1526)",
+        "type": "2026.11.10 闭源旗舰 / LMArena ~1529",
         "color": "#38bdf8",
         "data": [
           99,
@@ -120,29 +135,29 @@
           99,
           99,
           100,
-          90
+          88
         ],
         "defaultActive": true
       },
       {
-        "label": "Claude Opus 5.5",
+        "label": "Claude Sonnet 5.6",
         "provider": "Anthropic",
-        "type": "2026.09.22 工程主力 / 终端 Agent 标杆",
+        "type": "2026.12.21 主力 / 自适应思考 ($2/$10)",
         "color": "#f97316",
         "data": [
+          97,
           98,
-          99,
-          99,
           98,
           97,
-          90
+          98,
+          95
         ],
         "defaultActive": true
       },
       {
         "label": "Qwen4-Max",
         "provider": "阿里通义 (Alibaba)",
-        "type": "2026.11.16 旗舰 / 2.4T MoE 全模态与科学发现",
+        "type": "2026.11.16 旗舰 / 2.4T MoE 全模态",
         "color": "#eab308",
         "data": [
           98,
@@ -172,7 +187,7 @@
       {
         "label": "Muse Wonder",
         "provider": "Meta",
-        "type": "2026.10.12 旗舰 / LMArena #3 & 跨周期主动记忆",
+        "type": "2026.10.12 旗舰 / LMArena ~1515 & 主动记忆",
         "color": "#6366f1",
         "data": [
           97,
@@ -181,21 +196,6 @@
           97,
           98,
           89
-        ],
-        "defaultActive": false
-      },
-      {
-        "label": "Gemini 4 Argon",
-        "provider": "Google",
-        "type": "2026.10.13 旗舰 / LMArena #2 & 具身安全",
-        "color": "#0ea5e9",
-        "data": [
-          98,
-          97,
-          98,
-          98,
-          100,
-          88
         ],
         "defaultActive": false
       },
@@ -215,17 +215,32 @@
         "defaultActive": false
       },
       {
-        "label": "Gemini 4 Hydrogen",
+        "label": "Gemini Helium",
         "provider": "Google",
-        "type": "2026.11.12 极速执行 / 四档思考强度调节",
+        "type": "2026.12.18 高速执行 / 输出 Token -40%",
         "color": "#22d3ee",
         "data": [
-          95,
           96,
+          97,
           97,
           95,
           99,
-          96
+          97
+        ],
+        "defaultActive": false
+      },
+      {
+        "label": "Kimi K3.2 Flash",
+        "provider": "月之暗面 (Moonshot)",
+        "type": "2026.12.22 极速多模态 / 缓存 $0.006",
+        "color": "#d946ef",
+        "data": [
+          94,
+          96,
+          96,
+          94,
+          99,
+          99
         ],
         "defaultActive": false
       },
@@ -247,7 +262,7 @@
       {
         "label": "DeepSeek-V4.1-Flash",
         "provider": "DeepSeek",
-        "type": "2026.10.17 开放权重 / 552B 原生多模态默认引擎",
+        "type": "2026.10.17 开放权重 / 552B 原生多模态",
         "color": "#2563eb",
         "data": [
           95,
@@ -277,7 +292,7 @@
       {
         "label": "MiniMax M3.1 Flash",
         "provider": "MiniMax",
-        "type": "2026.11 开放权重 / 428B(23B激活) 极速计算机操控",
+        "type": "2026.11 开放权重 / 428B(23B激活)",
         "color": "#ec4899",
         "data": [
           93,
@@ -290,9 +305,24 @@
         "defaultActive": false
       },
       {
+        "label": "Qwen4-35B-A3B",
+        "provider": "阿里通义 (Alibaba)",
+        "type": "2026.12 Apache 2.0 开源 / 35B(3B激活)",
+        "color": "#facc15",
+        "data": [
+          90,
+          92,
+          93,
+          90,
+          97,
+          100
+        ],
+        "defaultActive": false
+      },
+      {
         "label": "Claude Haiku 5.5",
         "provider": "Anthropic",
-        "type": "2026.10.07 极速闭源 / 1M窗口与可调思考强度",
+        "type": "2026.10.07 极速闭源 / 1M窗口可调思考",
         "color": "#f59e0b",
         "data": [
           91,
@@ -307,7 +337,7 @@
       {
         "label": "Muse Ember",
         "provider": "Meta",
-        "type": "2026.11.09 轻量高吞吐 / 超低单价智能体编排",
+        "type": "2026.11.09 轻量高吞吐 / 超低单价编排",
         "color": "#8b5cf6",
         "data": [
           90,
@@ -352,78 +382,78 @@
         "desc": "参考 Artificial Analysis 实测每秒生成 Token 数 (TPS) 及百万 Token 定价综合得分。"
       }
     ],
-    "tableTitle": "2026 年 11 月主流前沿模型核心规格与定价总表",
-    "tableSubtitle": "汇集截至 2026.11.18 最新发布的 16 款核心模型，对标 LMArena Elo、AA Intelligence Index v5、上下文窗口与百万 Token 官方定价",
+    "tableTitle": "2026 年 12 月主流前沿模型核心规格与定价总表",
+    "tableSubtitle": "汇集截至 2026.12.29 最新发布的 18 款核心模型，对标 LMArena Elo、AA Intelligence Index v5.1、上下文窗口与百万 Token 官方定价",
     "tableHeaders": [
       "模型名称",
       "发布时间与厂商",
       "架构与核心定位",
       "LMArena Elo",
-      "AA 智能指数 v5",
+      "AA 智能指数 v5.1",
       "上下文 / 最大输出",
       "核心强项与特长",
       "官方 API 定价 (/1M)"
     ],
     "tableRows": [
       [
+        "Claude Opus 5.6",
+        "2026.12.21 Anthropic",
+        "新一代旗舰主力 (默认常驻自适应思考)",
+        "~1530",
+        "~65.0 (#1)",
+        "1M / 128K",
+        "AA 榜首 / 复杂工程与长程 Agent 闭环",
+        "$4.00 / $20.00 (缓存$0.20)"
+      ],
+      [
+        "GPT-6.3 Astra",
+        "2026.12.11 OpenAI",
+        "全模态旗舰 + 常驻 Codex 工作流",
+        "~1552 (#1)",
+        "~64.0",
+        "1.05M / 128K",
+        "LMArena 冠军 / TB-4.1 67.3% / 科研 78.9%",
+        "$8.00 / $40.00 (缓存$0.40)"
+      ],
+      [
         "Claude Fable 5.2",
         "2026.11.09 Anthropic",
-        "顶级科研与超长程推理 (提速30%)",
+        "极限科研与超长程推理 (提速30%)",
         "~1515",
-        "64.6 (#1)",
+        "64.6 (#2)",
         "1M / 128K",
         "开放式科研证明 / 极限架构重构",
         "$8.00 / $40.00"
       ],
       [
-        "GPT-6.2 Astra",
-        "2026.11.17 OpenAI",
-        "新一代全能推理旗舰 (较6.0降价20%)",
-        "~1520",
-        "62.0 (#2)",
-        "1.05M / 128K",
-        "Agents' Last Exam / 科学终端榜首",
-        "$8.00 / $40.00 (缓存$0.40)"
-      ],
-      [
         "Gemini 4 Carbon",
         "2026.11.10 Google",
-        "全模态长程推理旗舰 (支持1M长解码)",
-        "~1526 (#1)",
-        "60.0 (#3)",
+        "全模态长程推理旗舰 (支持1M异步解码)",
+        "~1529",
+        "60.0",
         "1M / 64K(1M异步)",
-        "盲测总榜第一 / 超大代码库与网安",
-        "$4.00 / $20.00 (标准价; 11月特惠已结束)"
+        "超大代码库与网安 / 全五模态",
+        "$4.00 / $20.00 (11月特惠已结束)"
       ],
       [
-        "Gemini 4 Argon",
-        "2026.10.13 Google",
-        "具身规划与高可靠多步基座",
-        "~1522 (#2)",
-        "59.5",
-        "1M / 64K",
-        "LMArena 亚军 / 机器人与安全审计",
-        "$4.00 / $20.00"
+        "Claude Sonnet 5.6",
+        "2026.12.21 Anthropic",
+        "高性价比自适应思考编程主力",
+        "—",
+        "—",
+        "1M / 128K",
+        "日常编码 / CI 自动审查 / Batch 半价",
+        "$2.00 / $10.00 (缓存$0.10)"
       ],
       [
         "Muse Wonder",
         "2026.10.12 Meta",
         "全模态前沿底座 + Active Memory",
-        "~1511 (#3)",
+        "~1515",
         "58.8",
         "1M / 64K",
         "跨周/月主动长程记忆与 Muse Code",
         "$1.25~$4.00 / $4.25~$20.00"
-      ],
-      [
-        "Claude Opus 5.5",
-        "2026.09.22 Anthropic",
-        "日常软件工程与终端 Agent 王牌",
-        "~1507 (#4)",
-        "59.1 (#4)",
-        "1M / 128K",
-        "Claude Code 终端执行率与低摩擦编码",
-        "$4.00 / $20.00"
       ],
       [
         "Qwen4-Max",
@@ -432,7 +462,7 @@
         "~1510",
         "59.4",
         "1M / 262K(思考)",
-        "图文视频全理解 / 科学分子发现与防御",
+        "图文视频全理解 / 科学分子发现",
         "$1.50 / $4.50 (缓存$0.075)"
       ],
       [
@@ -442,7 +472,7 @@
         "~1514",
         "59.6",
         "1.04M / 128K",
-        "开放权重巨擘 / 复杂编码、3D与生医科研",
+        "开放权重巨擘 / 复杂编码与科研",
         "$2.00 / $10.00 (缓存$0.20, 开源)"
       ],
       [
@@ -456,14 +486,24 @@
         "$2.00 / $10.00 (缓存$0.10)"
       ],
       [
-        "Gemini 4 Hydrogen",
-        "2026.11.12 Google",
-        "源自 Carbon 的高速执行引擎 (4档思考)",
-        "~1505",
-        "56.8",
+        "Gemini Helium",
+        "2026.12.18 Google",
+        "Hydrogen 继任者 (输出冗余降约40%)",
+        "—",
+        "—",
         "1M / 64K",
-        "low~xhigh 动态算力 / 高频工具编排",
-        "$1.50 / $7.50 (缓存$0.075)"
+        "高频 Agent 编排与网安专长",
+        "$1.50 / $7.50"
+      ],
+      [
+        "Kimi K3.2 Flash",
+        "2026.12.22 月之暗面",
+        "原生图文视频极速长文 Agent 引擎",
+        "—",
+        "—",
+        "1M / —",
+        "98% 缓存折扣 / 高频文档与代理",
+        "$0.30 / $1.20 (缓存$0.006)"
       ],
       [
         "DeepSeek-V4-Pro",
@@ -506,6 +546,16 @@
         "$0.15 / $0.60 (缓存$0.015, 开源)"
       ],
       [
+        "Qwen4-35B-A3B",
+        "2026.12 阿里通义",
+        "35B 稀疏 MoE (3B激活) Apache 2.0 开源",
+        "—",
+        "—",
+        "1M / 131K~256K",
+        "端边/单卡极速多模态与工具调用",
+        "$0.06 / $0.36 (缓存$0.003, 开源)"
+      ],
+      [
         "Claude Haiku 5.5",
         "2026.10.07 Anthropic",
         "1M 窗口超低延迟轻量模型",
@@ -530,160 +580,160 @@
     "sceneSubtitle": "结合国内领跑（Kimi / GLM / DeepSeek）与国际旗舰的实战落地推荐",
     "scenes": [
       {
-        "title": "复杂科研攻关与超长程架构推演",
-        "desc": "开放式数学物理证明、跨学科生医材料探索、零容错核心分布式架构设计",
-        "badge": "首选: Claude Fable 5.2 / GPT-6.2 Astra",
-        "reason": "11 月新发的 Claude Fable 5.2（AA v5 64.6 榜首）与 GPT-6.2 Astra（62.0，双双降至 $8/$40）代表当前人类 AI 深度推理的最高水位。"
+        "title": "复杂科研攻关与极限系统架构推演",
+        "desc": "开放式数学物理证明、跨学科生医探索、零容错核心分布式架构设计",
+        "badge": "首选: Claude Opus 5.6 / GPT-6.3 Astra / Fable 5.2",
+        "reason": "12 月发布的 Claude Opus 5.6（AA v5.1 ~65.0 榜首，$4/$20）与 GPT-6.3 Astra（LMArena #1 ~1552 Elo，Terminal-Bench-Science 78.9%）刷新推理上限。"
       },
       {
-        "title": "端到端大型代码库重构与终端 Agent",
-        "desc": "百万行仓库跨文件重构、Claude Code / CLI 自动化排障与 CI/CD 闭环修复",
-        "badge": "首选: Claude Opus 5.5 / Gemini 4 Carbon / GPT-6.2 Sol",
-        "reason": "Claude Opus 5.5（$4/$20）以极低工具摩擦稳居日常 SWE 首选；Gemini 4 Carbon（$4/$20）登顶 LMArena 盲测；GPT-6.2 Sol（$2/$10）兼顾高吞吐与低成本。"
+        "title": "端到端大型代码库重构与常驻终端 Agent",
+        "desc": "百万行仓库跨文件重构、常驻 Codex / Claude Code 自动化排障与 CI/CD 闭环修复",
+        "badge": "首选: Claude Opus 5.6 / Sonnet 5.6 / GPT-6.3 Astra",
+        "reason": "Opus 5.6 ($4/$20) 与 Sonnet 5.6 ($2/$10) 内置默认自适应思考，GPT-6.3 Astra 拿下 Terminal-Bench 4.1 67.3%（>272K 长输入注意 $16/$60 阶梯价）。"
       },
       {
         "title": "百万级多模态长文档与跨周期记忆助手",
-        "desc": "整本技术手册/财报视频混合研读、跨数周持续追踪用户项目状态的个人/企业 OS",
-        "badge": "首选: Gemini 4 Carbon / Qwen4-Max / Muse Wonder",
-        "reason": "Gemini 4 Carbon 支持全五模态 1M 输入与异步 1M 超长输出；阿里 11.16 发布的 Qwen4-Max（$1.5/$4.5）兼顾图文视频与 262K 思考输出；Meta Muse Wonder 内置跨月 Active Memory。"
+        "desc": "整本技术手册/财报视频混合研读、跨数周持续追踪项目状态的个人/企业 OS",
+        "badge": "首选: Gemini 4 Carbon / Qwen4-Max / Kimi K3.2 Flash",
+        "reason": "Gemini 4 Carbon 支持全五模态 1M 输入与异步 1M 长解码；Qwen4-Max 兼顾视频与 262K 思考输出；12.22 发布的 Kimi K3.2 Flash 缓存读取低至 $0.006/M。"
       },
       {
-        "title": "高频多智能体编排与弹性思考预算工作流",
-        "desc": "数十个子 Agent 并发调度、按任务难度动态切换思考深度的实时生产流水线",
-        "badge": "首选: Gemini 4 Hydrogen / Claude Haiku 5.5 / Muse Ember",
-        "reason": "11.12 发布的 Gemini 4 Hydrogen（$1.5/$7.5）原生支持 low/medium/high/xhigh 四档思考分级；搭配 Haiku 5.5（$0.2/$0.8）与 Muse Ember（$0.1/$0.5）实现延迟与智商最优配比。"
+        "title": "高频多智能体编排与低冗余输出流水线",
+        "desc": "数十个子 Agent 并发调度、严控思考冗余 Token 成本的实时生产系统",
+        "badge": "首选: Gemini Helium / Claude Sonnet 5.6 / Qwen4-35B-A3B",
+        "reason": "12.18 发布的 Gemini Helium ($1.5/$7.5) 将输出 Token 压低约 40%；开源 Qwen4-35B-A3B (3B 激活，$0.06/$0.36) 成为子任务路由与批处理的性价比标杆。"
       },
       {
         "title": "企业核心数据主权与私有化算力集群部署",
         "desc": "金融、政务、核心研发代码库零外泄自建 H100/B200/昇腾推理集群",
-        "badge": "首选: Kimi K3.1 Pro / DeepSeek-V4-Pro / GLM-5.3",
-        "reason": "Kimi K3.1 Pro（2.8T Gated-DSA + KDA）、DeepSeek-V4-Pro（1.6T MLA）与 GLM-5.3 均提供开放权重生态，配合 vLLM/SGLang/DeepInfer 可在私有集群跑出媲美闭源旗舰的效果。"
+        "badge": "首选: Kimi K3.1 Pro / DeepSeek-V4-Pro / Qwen4-35B-A3B",
+        "reason": "Kimi K3.1 Pro（2.8T Gated-DSA + KDA）与 DeepSeek-V4-Pro（1.6T MLA）领跑重型私有集群，Qwen4-35B-A3B（Apache 2.0）则让单卡即可满血跑起 1M 原生多模态。"
       },
       {
         "title": "大规模 GUI 计算机操控与极低成本批处理",
         "desc": "高并发网页/桌面自动化操作、海量工单多模态解析与百万级文档清洗",
-        "badge": "首选: DeepSeek-V4.1-Flash-1017 / MiniMax M3.1 Flash",
-        "reason": "V4.1-Flash-1017（552B 非对称 MoE）与 MiniMax M3.1 Flash（428B 总参 / 23B 激活，$0.15/$0.60）专为高吞吐多模态与 Computer-Use 打造，单任务成本低至传统旗舰的 1/30。"
+        "badge": "首选: DeepSeek-V4.1-Flash-1017 / MiniMax M3.1 Flash / Kimi K3.2 Flash",
+        "reason": "三款轻量高速 MoE 均控制在 $0.15~$0.30 输入区间，配合 90%+ 前缀缓存折扣将单轨迹 Agent 成本压至传统旗舰的 1/30。"
       }
     ],
     "details": [
       {
-        "name": "GPT-6.2 Astra & Sol",
+        "name": "GPT-6.3 Astra & GPT-6.2 Sol",
         "icon": "🟢",
-        "meta": "2026.11.17 发布 · OpenAI 最新双星 · 较初代降价 20%",
-        "desc": "OpenAI 于 2026 年 11 月 17 日重磅推出的最新主力与旗舰组合（跳过 6.1 Astra 直接跃升 6.2）。GPT-6.2 Astra 在 Artificial Analysis 智能指数 v5 跃居 62.0（全球第二），刷新 Agents' Last Exam 与 Terminal-Bench-Science 纪录，同时标准定价下调 20% 至 $8/$40（缓存输入仅 $0.40）；同日发布的 GPT-6.2 Sol 以 $2/$10 承载高频生产编码与 Ultrafast 低延迟流。",
+        "meta": "2026.12.11 发布 · OpenAI 最新旗舰 · LMArena 盲测 #1 (~1552 Elo)",
+        "desc": "OpenAI 于 2026 年 12 月 11 日推出的全新旗舰 GPT-6.3 Astra，集成原生音视频多模态与常驻 Codex 长程编码模式。在 LMArena 盲测总榜登顶 (~1552 Elo)，并拿下 Terminal-Bench 4.1 67.3%、Vals Code Migration 89.6% 与 Terminal-Bench-Science 78.9%；标准档定价维持 $8/$40（缓存 $0.40；>272K 长输入 $16/$60；Batch $4/$20）。",
         "specs": [
           {
             "label": "上下文 / 输出",
-            "value": "1.05M 窗口 / 128K 最大输出"
+            "value": "1.05M 总窗口 (922K 输入 / 128K 输出)"
           },
           {
-            "label": "AA v5 智能指数",
-            "value": "Astra 62.0 (#2) / Sol 57.0"
+            "label": "权威榜单",
+            "value": "LMArena ~1552 (#1) · AA v5.0.2 ~64.0"
           },
           {
-            "label": "安全等级",
-            "value": "触及自改进 High 阈值 (Control Room 监管)"
+            "label": "终端与科研",
+            "value": "TB-4.1 67.3% · TB-Science 78.9%"
           },
           {
             "label": "官方 API 价格",
-            "value": "Astra $8/$40 · Sol $2/$10 (缓存 $0.40/$0.10)"
+            "value": "Astra $8/$40 (缓存$0.40; >272K $16/$60) · Sol $2/$10"
           }
         ]
       },
       {
-        "name": "Claude Fable 5.2",
+        "name": "Claude Opus 5.6 & Sonnet 5.6",
         "icon": "👑",
-        "meta": "2026.11.09 发布 · Anthropic 巅峰王座 · AA v5 全球第一 (64.6)",
-        "desc": "Anthropic 于 11 月 9 日发布的最高阶推理模型（与受限科研版 Mythos 5.2 同源架构）。在最大思考强度下以 64.6 分夺得 Artificial Analysis Intelligence Index v5 全球榜首，输出速度较 Fable 5.1 提升 30% 并提供 2.5 倍速 Fast Mode，单价从 $10/$50 下调至 $8/$40，专为极限科研攻关、形式化验证与超复杂系统架构而生。",
+        "meta": "2026.12.21 发布 · Anthropic 双核升级 · AA v5.1 全球第一 (~65.0)",
+        "desc": "Anthropic 于 12 月 21 日全线升级 Opus 5.6 与 Sonnet 5.6，均默认启用自适应思考（Adaptive Thinking）并提供 1M 上下文与 128K 输出。Claude Opus 5.6 维持 $4/$20 定价（缓存读取 $0.20）即在 Artificial Analysis Intelligence Index v5.1 以 ~65.0 分反超 11 月的 Fable 5.2（$8/$40，64.6）登顶榜首；Sonnet 5.6 以 $2/$10 承接日常工程主力。",
         "specs": [
           {
             "label": "上下文 / 输出",
-            "value": "1,000,000 Tokens (1M) / 128K 输出"
+            "value": "双模型均支持 1M 窗口 / 128K 输出"
           },
           {
-            "label": "AA v5 智能指数",
-            "value": "64.6 (全球第一)"
+            "label": "AA v5.1 智能指数",
+            "value": "Opus 5.6 ~65.0 (#1 全球第一)"
           },
           {
-            "label": "推理加速",
-            "value": "较 5.1 提速 30% (可选 2.5x Fast Mode)"
+            "label": "核心能力",
+            "value": "默认自适应思考 · Batch API 5 折"
           },
           {
             "label": "官方 API 价格",
-            "value": "输入 $8.00 / 输出 $40.00 (每百万Token)"
+            "value": "Opus 5.6 $4/$20 (缓存$0.20) · Sonnet 5.6 $2/$10"
           }
         ]
       },
       {
-        "name": "Gemini 4 Carbon & Hydrogen",
+        "name": "Gemini 4 Carbon & Gemini Helium",
         "icon": "💎",
-        "meta": "2026.11.10–12 发布 · Google DeepMind · LMArena 盲测总冠军",
-        "desc": "Google DeepMind 在 11 月中旬全面铺开的第四代核心矩阵。旗舰 Gemini 4 Carbon（11.10 GA）以 ~1526 Elo 登顶 LMArena 盲测总榜，支持全五模态 1M 上下文及最高 1M 异步长解码；11 月 12 日发布的 Gemini 4 Hydrogen 则从 Carbon 精炼而来，支持 low/medium/high/xhigh 四档思考深度调节，成为高吞吐 Agent 执行中坚。",
+        "meta": "2026.11.10 & 12.18 发布 · Google DeepMind · 高精低冗余组合",
+        "desc": "Google 第四代矩阵在 12 月完成价格与效率切换：旗舰 Gemini 4 Carbon 自 12 月 1 日起执行标准价 $4/$20（LMArena ~1529 Elo 稳居前列），支持全五模态 1M 输入与最高 1M 异步长解码；12 月 18 日接棒 Hydrogen 的 Gemini Helium 在维持同等智商的同时削减约 40% 输出冗余 Token。",
         "specs": [
           {
             "label": "上下文与长解码",
-            "value": "1M 全模态输入 / 最高 1M 异步续写"
+            "value": "1M 全模态输入 / Carbon 最高 1M 异步续写"
           },
           {
             "label": "LMArena 盲测",
-            "value": "Carbon ~1526 Elo (#1) · Argon ~1522 (#2)"
+            "value": "Carbon ~1529 Elo · Argon ~1523 Elo"
           },
           {
-            "label": "Carbon 定价",
-            "value": "标准价 $4.00 / $20.00 (11月 $2/$10 特惠已结束)"
+            "label": "Carbon 标准价",
+            "value": "$4.00 / $20.00 (11月 $2/$10 特惠已结束)"
           },
           {
-            "label": "Hydrogen 定价",
-            "value": "输入 $1.50 / 输出 $7.50 (缓存读取 $0.075)"
+            "label": "Helium 效率与定价",
+            "value": "$1.50 / $7.50 (输出 Token 减少约 40%)"
           }
         ]
       },
       {
-        "name": "Qwen4-Max",
+        "name": "Qwen4-Max & Qwen4-35B-A3B",
         "icon": "🟡",
-        "meta": "2026.11.16 发布 · 阿里通义 · ~2.4T 稀疏 MoE 全模态旗舰",
-        "desc": "阿里巴巴于 2026 年 11 月 16 日正式发布的下一代全模态旗舰（约 2.4 万亿总参数、71B 激活参数）。原生打通文本、高分辨率图像与长视频深度推理，预留高达 262K 思考输出空间，在自主材料/分子科学发现与合规安全防御审计中表现突出，同时以 $1.50/$4.50 定价保持极强商业竞争力。",
+        "meta": "2026.11.16 & 12 月发布 · 阿里通义 · 旗舰 + Apache 2.0 极小激活双线",
+        "desc": "阿里通义 Qwen4 生态形成两极闭环：2.4T 稀疏 MoE 旗舰 Qwen4-Max（71B 激活，262K 思考输出，$1.50/$4.50）主攻科学发现与长视频深度推理；12 月同步铺开的 Apache 2.0 开源稀疏模型 Qwen4-35B-A3B（仅 3B 激活，原生多模态 1M 窗口）将 API 成本击穿至 $0.06/$0.36，极度适合单卡私有化与大规模子智能体并发。",
         "specs": [
           {
-            "label": "参数与架构",
-            "value": "~2.4T MoE (~71B 动态激活)"
+            "label": "参数架构",
+            "value": "Max: ~2.4T/71B · 35B-A3B: ~35B/3B (Apache 2.0)"
           },
           {
-            "label": "上下文 / 思考上限",
-            "value": "1M 上下文 / ~262K 推理输出"
+            "label": "上下文 / 输出",
+            "value": "双模型原生 1M 上下文 (Max 思考上限 262K)"
           },
           {
             "label": "核心突破",
-            "value": "原生图文视频推理 + AI4Science 分子发现"
+            "value": "原生图文视频推理 + AI4Science / 端边高效部署"
           },
           {
             "label": "官方 API 价格",
-            "value": "输入 $1.50 / 输出 $4.50 (隐式缓存 $0.075)"
+            "value": "Max $1.50/$4.50 · 35B-A3B $0.06/$0.36 (缓存$0.003)"
           }
         ]
       },
       {
-        "name": "Kimi K3.1 Pro",
+        "name": "Kimi K3.1 Pro & Kimi K3.2 Flash",
         "icon": "🌙",
-        "meta": "2026.11 发布 · 月之暗面 · 2.8T 开放权重 Gated-DSA + KDA",
-        "desc": "月之暗面在 Kimi K3 基础上升级推出的 3 万亿级开放权重旗舰。融合门控稀疏注意力（Gated DeepSeek Sparse Attention）与核化增量注意力（KDA），在 1.04M 超长窗口下兼顾复杂代码工程、3D 生成与生物医药/金融深度研报，并同步提供 K3.1 Pro Highspeed 高速推理变体。",
+        "meta": "2026.11 & 12.22 发布 · 月之暗面 · 2.8T 开源与超低缓存成本极速版",
+        "desc": "月之暗面在 Kimi K3.1 Pro（2.8T 总参 / 104B 激活，Gated-DSA + KDA，1.04M 开放权重）之外，于 12 月 22 日正式推出 Kimi K3.2 Flash：原生支持 1M 上下文与图像/视频多模态输入，API 定价仅 $0.30/$1.20，缓存命中低至惊人的 $0.006/1M（较标准输入直降 98%）。",
         "specs": [
           {
             "label": "上下文窗口",
-            "value": "1,048,576 Tokens (1.04M)"
+            "value": "K3.1 Pro 1.04M · K3.2 Flash 1M"
           },
           {
             "label": "模型架构",
-            "value": "~2.8T MoE (104B 激活) · Gated-DSA + KDA"
+            "value": "K3.1 Pro 2.8T(104B激活) Gated-DSA + KDA"
           },
           {
-            "label": "开源属性",
-            "value": "开放权重 (含 Highspeed 极速变体)"
+            "label": "模态与速度",
+            "value": "K3.2 Flash 原生图文视频 · 极速长文 Agent"
           },
           {
             "label": "官方 API 价格",
-            "value": "输入 $2.00 / 输出 $10.00 (缓存命中 $0.20)"
+            "value": "K3.1 Pro $2/$10 · K3.2 Flash $0.30/$1.20 (缓存$0.006)"
           }
         ]
       },
@@ -691,7 +741,7 @@
         "name": "Muse Wonder & Ember",
         "icon": "♾️",
         "meta": "2026.10.12 & 11.09 发布 · Meta 超智能实验室 · 主动记忆底座",
-        "desc": "Meta Superintelligence Labs 全新开辟的前沿模型系谱。10 月 12 日发布的 Muse Wonder 凭借原生全模态 1M 窗口与跨天/周/月持续沉淀用户上下文的 Active Memory 杀入 LMArena 全球前三（~1511 Elo）；11 月 9 日追加发布的轻量版 Muse Ember 则以 $0.10/$0.50 极低成本支撑海量并发工具调用。",
+        "desc": "Meta Superintelligence Labs 前沿系谱：Muse Wonder 凭借原生全模态 1M 窗口与跨天/周/月持续沉淀上下文的 Active Memory 稳居 LMArena 第一梯队（~1515 Elo）；蒸馏轻量版 Muse Ember 则以 $0.10/$0.50（≤200K）支撑海量并发工具调用。",
         "specs": [
           {
             "label": "上下文窗口",
@@ -703,7 +753,7 @@
           },
           {
             "label": "LMArena 盲测",
-            "value": "Muse Wonder ~1511 Elo (全球第三)"
+            "value": "Muse Wonder ~1515 Elo"
           },
           {
             "label": "Ember 轻量定价",
@@ -712,34 +762,10 @@
         ]
       },
       {
-        "name": "Claude Opus 5.5 & Haiku 5.5",
-        "icon": "🧡",
-        "meta": "2026.09.22 & 10.07 发布 · Anthropic 生产双核 · SWE 主力标杆",
-        "desc": "Anthropic 官方推荐的日常工程双底座：Claude Opus 5.5 内置常驻扩展思考链，在终端执行与多文件重构中具备最低的工具摩擦成本（$4/$20）；10 月 7 日发布的 Claude Haiku 5.5 则将 1M 窗口与 128K 输出下放至极速轻量层，并支持 Adjustable Effort 动态思考调节。",
-        "specs": [
-          {
-            "label": "上下文 / 输出",
-            "value": "双模型均支持 1M 窗口 / 128K 输出"
-          },
-          {
-            "label": "工程定位",
-            "value": "Opus 日常重度编码 · Haiku 高频子Agent路由"
-          },
-          {
-            "label": "Opus 5.5 价格",
-            "value": "输入 $4.00 / 输出 $20.00 (/1M)"
-          },
-          {
-            "label": "Haiku 5.5 价格",
-            "value": "输入 $0.20 / 输出 $0.80 (/1M)"
-          }
-        ]
-      },
-      {
         "name": "DeepSeek-V4-Pro & V4.1-Flash-1017",
         "icon": "🐳",
-        "meta": "2026.08–10.17 持续迭代 · DeepSeek · 开源生产全栈标杆",
-        "desc": "DeepSeek V4 双线矩阵：1.6T（49B 激活）的 V4-Pro 稳坐企业私有化代码与推理基石（11月已登陆 AWS SageMaker JumpStart）；10 月 17 日更新的 V4.1-Flash-1017（552B 非对称 MoE，Prefill 8B / Decode 16B）全面升级 1M 原生多模态图表文档解析，配合开源 DeepInfer 引擎创下极高吞吐能效比。",
+        "meta": "2026.08–12 持续演进 · DeepSeek · 开源生产全栈标杆",
+        "desc": "DeepSeek V4 双线矩阵：1.6T（49B 激活）的 V4-Pro 稳坐企业私有化代码与推理基石；552B 非对称 MoE（Prefill 8B / Decode 16B）的 V4.1-Flash 系列配合开源 DeepInfer 引擎，在高吞吐多模态文档图表解析场景创下极高能效比。",
         "specs": [
           {
             "label": "上下文窗口",
@@ -763,7 +789,7 @@
         "name": "MiniMax M3.1 Flash & GLM-5.3",
         "icon": "⚡",
         "meta": "2026.08–11.18 演进 · 国产 Agentic 与 Computer-Use 双锋",
-        "desc": "面向自主工具与终端操控的高效双雄：MiniMax M3.1 Flash 采用 ~428B 总参（23B 激活）开放权重架构，11月18日正式完成对旧代 M2 系列的全面接棒，以 $0.15/$0.60 刷新桌面/浏览器操控性价比；智谱 GLM-5.3（753B 双稀疏 MoE）深耕环境缩放强化学习，并已公布迈向万亿参数的 GLM-5.4/5.5 双轨路线。",
+        "desc": "面向自主工具与终端操控的高效双雄：MiniMax M3.1 Flash 采用 ~428B 总参（23B 激活）开放权重架构，以 $0.15/$0.60 刷新桌面/浏览器操控性价比；智谱 GLM-5.3（753B 双稀疏 MoE）深耕环境缩放强化学习，稳居开源终端智能体第一梯队。",
         "specs": [
           {
             "label": "上下文窗口",
@@ -792,7 +818,7 @@
       {
         "date": "2026.07–08",
         "name": "Kimi K3、DeepSeek-V4-Pro 与 GLM-5.3 奠定国产 1M 基座",
-        "desc": "开放权重万亿 MoE 与环境缩放（Environment Scaling）后训练范式全面普及",
+        "desc": "开放权重万亿 MoE 与环境缩放后训练范式全面普及",
         "latest": false
       },
       {
@@ -802,51 +828,51 @@
         "latest": false
       },
       {
-        "date": "2026.10.07",
-        "name": "Claude Haiku 5.5 与 ChatGPT Intelligent UI 上线",
-        "desc": "Haiku 5.5 引入 1M 窗口可调思考强度；OpenAI 向十亿级用户推送动态生成交互界面",
+        "date": "2026.10.12–17",
+        "name": "Meta Muse Wonder、Gemini 4 Argon 与 DeepSeek-V4.1-Flash-1017 亮相",
+        "desc": "主动记忆与非对称多模态 MoE 全面进入生产主力梯队",
         "latest": false
       },
       {
-        "date": "2026.10.12–13",
-        "name": "Meta Muse Wonder 与 Google Gemini 4 Argon 双双亮相",
-        "desc": "Meta 携跨月 Active Memory 重返前沿前三；Google 开启 Gemini 4 第四代序幕",
+        "date": "2026.11.09–12",
+        "name": "Claude Fable 5.2、Muse Ember、Gemini 4 Carbon 与 Hydrogen 连发",
+        "desc": "Fable 5.2 创 64.6 分纪录，Carbon 开启 11 月限时推广价",
         "latest": false
       },
       {
-        "date": "2026.10.17",
-        "name": "DeepSeek-V4.1-Flash-1017 升级与 DeepInfer 全栈开源",
-        "desc": "552B 非对称 MoE 升级原生多模态 1M 窗口，随后公开单集群 155 万亿 Token/日推理底座",
+        "date": "2026.11.16–18",
+        "name": "Qwen4-Max、GPT-6.2 Astra & Sol 发布；MiniMax 切换至 M3.1 Flash",
+        "desc": "通义 2.4T 全模态与 OpenAI 降价 20% 旗舰落地，M2 系列正式下线",
         "latest": false
       },
       {
-        "date": "2026.10.30",
-        "name": "OpenAI GPT-6 Rosalind 与 Kimi K3.1 Pro 聚焦科学探索",
-        "desc": "前沿实验室集体从刷榜饱和的代码题转向生命科学、材料与分子发现深水区",
-        "latest": false
-      },
-      {
-        "date": "2026.11.09",
-        "name": "Claude Fable 5.2 (Mythos 5.2) 与 Meta Muse Ember 同日发布",
-        "desc": "Fable 5.2 提速 30% 并以 64.6 分登顶 AA v5 智能总榜；Muse Ember 将轻量 Agent 输入压至 $0.10/M",
+        "date": "2026.12.01",
+        "name": "Gemini 4 Carbon 结束特惠恢复标准定价 ($4/$20)",
+        "desc": "Google 第四代旗舰回归长期挂牌价，企业预算模型统一切换标准口径",
         "latest": true
       },
       {
-        "date": "2026.11.10–12",
-        "name": "Google Gemini 4 Carbon 正式版 (GA) 与 Hydrogen 连发",
-        "desc": "Carbon 以 ~1526 Elo 登顶 LMArena 盲测总榜；Hydrogen 带来四档思考深度极速执行引擎",
+        "date": "2026.12.11",
+        "name": "OpenAI 发布 GPT-6.3 Astra（LMArena #1 ~1552 Elo）",
+        "desc": "原生音视频多模态叠加常驻 Codex 模式，刷新 Terminal-Bench 4.1 (67.3%) 与科研 (78.9%) 纪录",
         "latest": true
       },
       {
-        "date": "2026.11.16",
-        "name": "阿里通义正式发布 Qwen4-Max (~2.4T 全模态旗舰)",
-        "desc": "支持图文视频原生推理与 262K 超长思考输出，在半导体冷却分子等科学发现上取得突破",
+        "date": "2026.12.18",
+        "name": "Google 发布 Gemini Helium 接棒 Hydrogen",
+        "desc": "维持同等推理智商下输出冗余 Token 锐减约 40%，定价 $1.50/$7.50",
         "latest": true
       },
       {
-        "date": "2026.11.17–18",
-        "name": "OpenAI 发布 GPT-6.2 Astra & Sol；MiniMax 完成 M3.1 世代切换",
-        "desc": "GPT-6.2 Astra 降价 20% 跃居 AA v5 第二并刷新科学终端纪录；MiniMax 下线旧代全面转向 M3.1 Flash",
+        "date": "2026.12.21",
+        "name": "Anthropic 发布 Claude Opus 5.6 与 Sonnet 5.6",
+        "desc": "Opus 5.6 以半价 ($4/$20) 登顶 AA 智能指数 v5.1 (~65.0)，默认常驻自适应思考",
+        "latest": true
+      },
+      {
+        "date": "2026.12.22",
+        "name": "月之暗面发布 Kimi K3.2 Flash；阿里开源 Qwen4-35B-A3B",
+        "desc": "K3.2 Flash 缓存读取低至 $0.006/M；Apache 2.0 开源 35B/3B MoE 击穿 $0.06/$0.36 成本线",
         "latest": true
       }
     ],
@@ -854,8 +880,8 @@
     "paginationNext": "下一页",
     "readMore": "阅读全文",
     "meta": {
-      "title": "2026.11 最新前沿大模型全维评测与选型矩阵 | 智算架构志",
-      "desc": "实时同步截至 2026 年 11 月 18 日最新大模型排行榜与官方 API 定价：全面对比 GPT-6.2 Astra/Sol、Claude Fable 5.2/Opus 5.5、Gemini 4 Carbon/Hydrogen/Argon、Meta Muse Wonder、Qwen4-Max、Kimi K3.1 Pro、DeepSeek-V4.1-Flash-1017 与 MiniMax M3.1 Flash。"
+      "title": "2026.12 最新前沿大模型全维评测与选型矩阵 | 智算架构志",
+      "desc": "实时同步截至 2026 年 12 月下旬最新大模型排行榜与官方 API 定价：全面对比 GPT-6.3 Astra、Claude Opus 5.6/Sonnet 5.6/Fable 5.2、Gemini 4 Carbon/Helium、Meta Muse Wonder、Qwen4-Max/Qwen4-35B-A3B、Kimi K3.1 Pro/K3.2 Flash、DeepSeek-V4.1-Flash 与 MiniMax M3.1 Flash。"
     },
     "relatedTitle": "2026 相关前沿深度文章"
   },
@@ -1256,7 +1282,7 @@
     "vramDesc": "精确推演 2026 主流前沿模型在不同量化精度（FP16/INT8/INT4）、上下文长度和并发 Batch Size 下的显存开销，智能给出 GPU 选型与 Tensor Parallelism 建议。",
     "vramTerminalTitle": "Runtime: vram_estimator.sh --arch=dense_and_moe --target=nvidia_gpus",
     "tokenTitle": "2026 前沿大模型 Token 计数与 API 账单对比",
-    "tokenDesc": "实时测算输入 Prompt 的 Token 消耗，横向对比截至 2026.11 最新的 GPT-6.2 Astra/Sol、Claude Fable 5.2/Opus 5.5、Gemini 4 Carbon/Hydrogen、Qwen4-Max、Kimi K3.1 Pro 与 DeepSeek-V4 等官方 API 账单。",
+    "tokenDesc": "实时测算输入 Prompt 的 Token 消耗，横向对比截至 2026.12 最新的 GPT-6.3 Astra、Claude Opus 5.6/Sonnet 5.6、Gemini 4 Carbon/Helium、Qwen4-Max/35B-A3B、Kimi K3.1 Pro/K3.2 Flash 与 DeepSeek-V4 等官方 API 账单。",
     "tokenTerminalTitle": "Runtime: token_pricing_matrix.sh --models=2026_frontier",
     "jsonTitle": "JSON 格式化、转义反转义与 TypeScript Interface 生成",
     "jsonDesc": "毫秒级格式化、语法错误行号定位、双向字符串转义/反转义，以及基于 AST 自动推导结构化 TypeScript 类型代码。",

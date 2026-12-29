@@ -3,10 +3,70 @@
 <channel>
   <title>LLM Systems Architecture</title>
   <link>https://blog.llmgo.top/en/</link>
-  <description>Engineering notes on LLM inference (vLLM, SGLang, DeepInfer, MLA), distributed RL (verl), Firecracker Agent sandboxes, InfiniBand/NVL72 fabrics, and Nov 2026 frontier models.</description>
+  <description>Engineering notes on LLM inference (vLLM, SGLang, DeepInfer, MLA), distributed RL (GRPO/verl), Firecracker Agent sandboxes, InfiniBand/NVL72/UEC fabrics, and Dec 2026 frontier models.</description>
   <language>en</language>
-  <pubDate>Tue, 29 Dec 2026 08:45:57 GMT</pubDate>
+  <pubDate>Tue, 29 Dec 2026 09:07:30 GMT</pubDate>
   <atom:link href="https://blog.llmgo.top/en/feed.xml" rel="self" type="application/rss+xml" />
+  <item>
+    <title>K8s Batch GPU Scheduling: Kueue, DRA Dynamic Allocation &amp; Topology Awareness</title>
+    <link>https://blog.llmgo.top/en/articles/k8s-batch-scheduling-kueue-dra-gpu-topology/</link>
+    <guid>https://blog.llmgo.top/en/articles/k8s-batch-scheduling-kueue-dra-gpu-topology/</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <dc:creator>ifnodoraemon</dc:creator>
+    <category>GPU Scheduling</category>
+    <description>Evolve past integer Device Plugins with Kubernetes 1.34+ GA DRA (resource.k8s.io/v1) and Kueue (kueue.x-k8s.io/v1beta1): gang scheduling, TAS topology placement, and cohort quota borrowing.</description>
+    <enclosure url="https://blog.llmgo.top/og/en/k8s-batch-scheduling-kueue-dra-gpu-topology.png" length="150000" type="image/png" />
+  </item>
+  <item>
+    <title>LLM Data Engineering: MinHash LSH Dedup, Quality Filtering &amp; Decontamination</title>
+    <link>https://blog.llmgo.top/en/articles/llm-data-engineering-minhash-dedup-quality-filtering/</link>
+    <guid>https://blog.llmgo.top/en/articles/llm-data-engineering-minhash-dedup-quality-filtering/</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <dc:creator>ifnodoraemon</dc:creator>
+    <category>Data Engineering</category>
+    <description>Build reproducible pre-training and post-training data pipelines: heuristic filters, MinHash LSH S-curve math, runnable Python LSH dedup with Union-Find, quality classifiers, and 13-gram decontamination.</description>
+    <enclosure url="https://blog.llmgo.top/og/en/llm-data-engineering-minhash-dedup-quality-filtering.png" length="150000" type="image/png" />
+  </item>
+  <item>
+    <title>LLM Inference SLO, Goodput &amp; Capacity Planning: From Roofline to Fleet Sizing</title>
+    <link>https://blog.llmgo.top/en/articles/llm-inference-slo-goodput-capacity-planning/</link>
+    <guid>https://blog.llmgo.top/en/articles/llm-inference-slo-goodput-capacity-planning/</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <dc:creator>ifnodoraemon</dc:creator>
+    <category>Capacity Planning</category>
+    <description>Move beyond vanity peak tok/s: model TTFT/TPOT Goodput, H100 Roofline ridge points, Little's Law KV memory ceilings, P/D disaggregation ratios, and a runnable Python GPU fleet planner.</description>
+    <enclosure url="https://blog.llmgo.top/og/en/llm-inference-slo-goodput-capacity-planning.png" length="150000" type="image/png" />
+  </item>
+  <item>
+    <title>Lossless Ethernet for AI Clusters: RoCEv2, PFC Deadlock, DCQCN &amp; UEC</title>
+    <link>https://blog.llmgo.top/en/articles/lossless-ethernet-rocev2-dcqcn-pfc-deadlock-uec/</link>
+    <guid>https://blog.llmgo.top/en/articles/lossless-ethernet-rocev2-dcqcn-pfc-deadlock-uec/</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <dc:creator>ifnodoraemon</dc:creator>
+    <category>Lossless Networking</category>
+    <description>Deep dive into RoCEv2 lossless Ethernet at GPU cluster scale: PFC backpressure and deadlock risks, ECN/CNP/DCQCN threshold math, headroom sizing, PFC Watchdog, packet spraying, and UEC.</description>
+    <enclosure url="https://blog.llmgo.top/og/en/lossless-ethernet-rocev2-dcqcn-pfc-deadlock-uec.png" length="150000" type="image/png" />
+  </item>
+  <item>
+    <title>Multi-LoRA Serving at Scale: S-LoRA, Punica BGMV &amp; SGMV Kernels</title>
+    <link>https://blog.llmgo.top/en/articles/multi-lora-serving-slora-punica-bgmv-sgmv/</link>
+    <guid>https://blog.llmgo.top/en/articles/multi-lora-serving-slora-punica-bgmv-sgmv/</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <dc:creator>ifnodoraemon</dc:creator>
+    <category>Multi-Tenant Serving</category>
+    <description>Architecture guide to serving hundreds of LoRA adapters on one shared LLM backbone: S-LoRA unified paging, adapter VRAM math, Punica BGMV/SGMV kernels, Triton demo, and thrashing-proof routing.</description>
+    <enclosure url="https://blog.llmgo.top/og/en/multi-lora-serving-slora-punica-bgmv-sgmv.png" length="150000" type="image/png" />
+  </item>
+  <item>
+    <title>RLVR, Verifiable Rewards &amp; Sandbox Verifiers: Stopping Reward Hacking</title>
+    <link>https://blog.llmgo.top/en/articles/rlvr-verifiable-rewards-sandbox-verifier-prm/</link>
+    <guid>https://blog.llmgo.top/en/articles/rlvr-verifiable-rewards-sandbox-verifier-prm/</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <dc:creator>ifnodoraemon</dc:creator>
+    <category>Verifiable RL</category>
+    <description>Engineering guide to Reinforcement Learning with Verifiable Rewards (RLVR): deterministic math/code verifiers, anti-reward-hacking sandboxing, GRPO zero-variance filtering, and PRM hybrids.</description>
+    <enclosure url="https://blog.llmgo.top/og/en/rlvr-verifiable-rewards-sandbox-verifier-prm.png" length="150000" type="image/png" />
+  </item>
   <item>
     <title>Tiered KV Cache Pooling &amp; Offloading: LMCache, Mooncake Store, and GPUDirect Storage</title>
     <link>https://blog.llmgo.top/en/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/</link>
@@ -524,7 +584,7 @@
     <pubDate>Fri, 18 Sep 2026 00:00:00 GMT</pubDate>
     <dc:creator>ifnodoraemon</dc:creator>
     <category>Engine Architecture</category>
-    <description>Compare SGLang RadixAttention and vLLM APC, structured-output backends, minimal serving baselines, and reproducible cold/warm-cache latency and throughput evaluation.</description>
+    <description>Deep technical comparison of vLLM V1 (EngineCore, unified token budget, Piecewise CUDA Graph) and SGLang (RadixCache, zero-overhead overlap scheduler, Jump-Forward) with an open-loop Poisson benchmark script.</description>
     <enclosure url="https://blog.llmgo.top/og/en/sglang-vs-vllm-architecture.png" length="150000" type="image/png" />
   </item>
   <item>
@@ -558,13 +618,13 @@
     <enclosure url="https://blog.llmgo.top/og/en/deepseek-v4-kimi-k3-deployment-guide.png" length="150000" type="image/png" />
   </item>
   <item>
-    <title>November 2026 Chinese Frontier LLMs: Qwen4-Max, Kimi K3.1 Pro, DeepSeek-V4, MiniMax M3.1 &amp; GLM-5.3</title>
+    <title>December 2026 Domestic &amp; Open-Weight LLMs: Qwen4-Max/35B-A3B, Kimi K3.1/K3.2 Flash, DeepSeek-V4 &amp; MiniMax M3.1 / GLM-5.3</title>
     <link>https://blog.llmgo.top/en/articles/domestic-llm-comparison-2026/</link>
     <guid>https://blog.llmgo.top/en/articles/domestic-llm-comparison-2026/</guid>
     <pubDate>Mon, 07 Sep 2026 00:00:00 GMT</pubDate>
     <dc:creator>ifnodoraemon</dc:creator>
-    <category>Chinese LLMs</category>
-    <description>Engineering comparison of China's November 18, 2026 frontier LLMs—Qwen4-Max, Kimi K3.1 Pro, DeepSeek-V4-Pro / V4.1-Flash, MiniMax M3.1 Flash, and GLM-5.3—covering sparse architectures, matching benchmarks, checkpoint formats, and evaluation plans.</description>
+    <category>Domestic LLMs</category>
+    <description>Late-December 2026 engineering guide comparing Qwen4-Max/35B-A3B, Kimi K3.1 Pro/K3.2 Flash, DeepSeek-V4, MiniMax M3.1 Flash, and GLM-5.3 architectures, benchmarks, and API pricing.</description>
     <enclosure url="https://blog.llmgo.top/og/en/domestic-llm-comparison-2026.png" length="150000" type="image/png" />
   </item>
   <item>
@@ -574,7 +634,7 @@
     <pubDate>Mon, 07 Sep 2026 00:00:00 GMT</pubDate>
     <dc:creator>ifnodoraemon</dc:creator>
     <category>Environment Scaling</category>
-    <description>What agent environment scaling needs: varied tasks, a resettable state, independent checks, a careful reading of terminal scores, and cleanup after a timeout.</description>
+    <description>Deep dive into verifiable agent environment scaling: POMDP framing, reset topologies, anti-reward-hacking verifier isolation, expiry reaper daemons, and budget math.</description>
     <enclosure url="https://blog.llmgo.top/og/en/environment-scaling-agent-guide.png" length="150000" type="image/png" />
   </item>
   <item>
@@ -594,7 +654,7 @@
     <pubDate>Thu, 16 Jul 2026 00:00:00 GMT</pubDate>
     <dc:creator>ifnodoraemon</dc:creator>
     <category>Self-Correction</category>
-    <description>How an agent checks itself with an actor-critic pair, then searches candidate fixes with Monte Carlo tree search, using test-time compute for self-correction.</description>
+    <description>Why blind self-reflection fails due to correlated errors, and how to build isolated grounded Actor-Critic loops, ORM vs PRM scoring, and pruned PUCT MCTS with token circuit breakers.</description>
     <enclosure url="https://blog.llmgo.top/og/en/agent-reflection-self-correction.png" length="150000" type="image/png" />
   </item>
   <item>
@@ -604,7 +664,7 @@
     <pubDate>Wed, 15 Jul 2026 00:00:00 GMT</pubDate>
     <dc:creator>ifnodoraemon</dc:creator>
     <category>Orchestration &amp; Evals</category>
-    <description>How a small per-step error compounds across an agent workflow, and how splitting work with orchestration plus repeatable evals keeps that drift visible.</description>
+    <description>Control DAG compounding error with Durable Execution, Transactional Outbox and idempotency keys (SQLite code), logprob-entropy routing, position-swap LLM judges, G-Eval expected scores, and Cohen's κ calibration.</description>
     <enclosure url="https://blog.llmgo.top/og/en/agent-orchestration-evals.png" length="150000" type="image/png" />
   </item>
   <item>
@@ -614,7 +674,7 @@
     <pubDate>Sun, 28 Jun 2026 00:00:00 GMT</pubDate>
     <dc:creator>ifnodoraemon</dc:creator>
     <category>Loop Engineering</category>
-    <description>A deep dive into the evolution of AI Agent architectures, exploring the 4-layer control plane extrapolation from Prompt, Context, Harness to Loop Engineering, and the 4 diseases of the ReAct architecture.</description>
+    <description>Concentric Prompt→Context→Harness→Loop control planes, absorbing Markov chain compounding-error math vs local retry-with-verifier, 5-tuple convergence controller, and a sliding-window Doom-loop detector in Python.</description>
     <enclosure url="https://blog.llmgo.top/og/en/loop-engineering.png" length="150000" type="image/png" />
   </item>
   <item>
@@ -654,7 +714,7 @@
     <pubDate>Mon, 15 Jun 2026 00:00:00 GMT</pubDate>
     <dc:creator>ifnodoraemon</dc:creator>
     <category>Observability</category>
-    <description>AI Agents are not traditional software; we are debugging the reasoning process rather than the code itself. This article explores Trajectory Evaluation, LLM-as-a-Judge, and practical applications of mainstream Agent observability tools like LangSmith and Langfuse.</description>
+    <description>Production agent observability architecture: OpenTelemetry GenAI and OpenInference conventions, traceparent propagation across async loops and MCP, tail-based sampling math, deterministic cassette replay, and trajectory evals.</description>
     <enclosure url="https://blog.llmgo.top/og/en/agent-observability-debugging.png" length="150000" type="image/png" />
   </item>
   <item>
@@ -664,7 +724,7 @@
     <pubDate>Mon, 15 Jun 2026 00:00:00 GMT</pubDate>
     <dc:creator>ifnodoraemon</dc:creator>
     <category>Context Engineering</category>
-    <description>The hottest concept in 2026, evolving from Prompt Engineering to Context Engineering. A deep dive into managing the context window through Write, Select, Compress, and Isolate strategies to solve long-context amnesia, hallucinations, and context poisoning.</description>
+    <description>Treat the context window as agent virtual RAM: master Write/Select/Compress/Isolate primitives, byte-stable prefix caching rules, artifact pointer offloading, trajectory compaction schemas, and sub-agent isolation.</description>
     <enclosure url="https://blog.llmgo.top/og/en/context-engineering-guide.png" length="150000" type="image/png" />
   </item>
   <item>
@@ -784,7 +844,7 @@
     <pubDate>Sat, 07 Mar 2026 00:00:00 GMT</pubDate>
     <dc:creator>ifnodoraemon</dc:creator>
     <category>Tech Trends</category>
-    <description>From Thinking reasoning modes to Agentic applications, a deep dive into the top 11 trends in AI foundation models for 2026.</description>
+    <description>From adaptive reasoning to agentic systems, a deep dive into the top 11 AI foundation model trends updated through December 2026.</description>
     <enclosure url="https://blog.llmgo.top/og/en/ai-trends-2026.png" length="150000" type="image/png" />
   </item>
   <item>
@@ -808,13 +868,13 @@
     <enclosure url="https://blog.llmgo.top/og/en/rag-in-practice.png" length="150000" type="image/png" />
   </item>
   <item>
-    <title>Nov 2026 Frontier Models: GPT-6.2 Astra, Claude Fable 5.2 &amp; Gemini 4</title>
+    <title>December 2026 Model Comparison: GPT-6.3 Astra, Claude Opus 5.6 &amp; Gemini 4</title>
     <link>https://blog.llmgo.top/en/articles/model-comparison-2026/</link>
     <guid>https://blog.llmgo.top/en/articles/model-comparison-2026/</guid>
     <pubDate>Sun, 01 Mar 2026 00:00:00 GMT</pubDate>
     <dc:creator>ifnodoraemon</dc:creator>
-    <category>Model Benchmark</category>
-    <description>Compare Claude Fable 5.2, GPT-6.2 Astra/Sol, Gemini 4 Carbon/Hydrogen, and Meta Muse Wonder as of Nov 18, 2026 across API specs, pricing tiers, SDKs, and TCO formulas.</description>
+    <category>Model Comparison</category>
+    <description>Late-December 2026 commercial LLM guide comparing Claude Opus 5.6 / Sonnet 5.6, GPT-6.3 Astra, Gemini 4 Carbon / Helium, and Muse Wonder pricing, SDK usage, and effective cost.</description>
     <enclosure url="https://blog.llmgo.top/og/en/model-comparison-2026.png" length="150000" type="image/png" />
   </item>
   <item>
@@ -824,7 +884,7 @@
     <pubDate>Sat, 28 Feb 2026 00:00:00 GMT</pubDate>
     <dc:creator>ifnodoraemon</dc:creator>
     <category>Multimodal LLMs</category>
-    <description>Explore the vision and text capabilities of multimodal models like GPT-5.4 and Gemini 3.1 Pro, with practical use cases in image and video analysis.</description>
+    <description>Explore the text, image, audio, and video capabilities of GPT-6.3 Astra, Gemini 4 Carbon / Helium, and Claude Sonnet 5.6, with practical engineering examples.</description>
     <enclosure url="https://blog.llmgo.top/og/en/multimodal-guide.png" length="150000" type="image/png" />
   </item>
   <item>

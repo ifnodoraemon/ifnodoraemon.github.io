@@ -9,14 +9,14 @@ series: llm-post-training
 seriesOrder: 1
 description: 深入探讨如何设计高效的提示词，提升大模型的输出质量与准确性。涵盖 Few-Shot、Chain-of-Thought、ReAct 等核心技巧与实战案例。
 extraTags:
-  - GPT-5.4
-  - Claude 4.6
+  - GPT-6.3 Astra
+  - Claude 5.6
   - Prompt
 ---
 
 ## 什么是提示工程？
 
-提示工程（Prompt Engineering）是设计和优化输入提示以引导大语言模型产生期望输出的技术。随着 GPT-5.4、Claude Sonnet 4.6 等模型的推理能力日益增强，提示工程已从简单的指令构造演变为一门系统化的技术学科。
+提示工程（Prompt Engineering）是设计和优化输入提示以引导大语言模型产生期望输出的技术。随着 GPT-6.3 Astra、Claude Opus/Sonnet 5.6 与 Gemini 4 等模型的自适应推理能力日益增强，提示工程已从简单的指令构造演变为一门系统化的技术学科。
 
 一个好的提示需要在**明确性**、**上下文丰富度**和**约束精确度**之间取得平衡。本文将从核心策略到实战技巧，系统讲解提示工程的最佳实践。
 
@@ -46,7 +46,7 @@ Input: "Large Language Model" → Output:
 
 ### 2. Chain-of-Thought (CoT)
 
-鼓励模型逐步推理，而非直接给出答案。GPT-5.4 Thinking 模式本质上就是将 CoT 内化为模型的原生能力。
+鼓励模型逐步推理，而非直接给出答案。现代推理模型（如 GPT-6.3 Astra 与 Claude 5.6 的 Adaptive Thinking）本质上是将 CoT 内化为可配置预算的原生能力。
 
 ```text
 问题：一个商店打 8 折促销，原价 250 元的商品，
@@ -94,7 +94,7 @@ Answer: 今天北京晴天，温度 12°C 到 22°C，北风 3 级。
 import dspy
 from dspy.teleprompt import MIPROv2
 
-dspy.configure(lm=dspy.LM("openai/gpt-5.4"))
+dspy.configure(lm=dspy.LM("openai/gpt-6.2-sol"))
 
 # 准备标注训练集样本
 my_dataset = [
@@ -169,7 +169,7 @@ final_prompt = ChatPromptTemplate.from_messages([
     ("human", "{user_query}")
 ])
 
-llm = ChatOpenAI(model="gpt-5.4")
+llm = ChatOpenAI(model="gpt-6.2-sol")
 response = llm.invoke(final_prompt.format_messages(user_query="如何处理数据库死锁？"))
 ```
 
@@ -183,7 +183,7 @@ prompts:
   - file://prompts/system_v1.txt
   - file://prompts/system_v2_dspy_optimized.txt
 providers:
-  - openai:gpt-5.4
+  - openai:gpt-6.2-sol
   - anthropic:messages:claude-sonnet-4-6
 tests:
   - vars:
@@ -235,7 +235,7 @@ class SecurityException(PermissionError):
     """检测到高危提示词注入或越狱载荷时抛出的安全异常"""
 
 
-# 在到达核心 GPT-5.4 之前，先让廉价极速的 Guard 模型做二分类
+# 在到达核心旗舰模型（如 Claude Opus 5.6 / GPT-6.3 Astra）之前，先让廉价极速的 Guard 模型做二分类
 tokenizer = AutoTokenizer.from_pretrained("meta-llama/Llama-Prompt-Guard-2-86M")
 model = AutoModelForSequenceClassification.from_pretrained("meta-llama/Llama-Prompt-Guard-2-86M")
 
@@ -256,9 +256,9 @@ if predicted_class == 1:
 
 | 模型 | 最佳适用 | 提示技巧 |
 |------|----------|----------|
-| GPT-5.4 | 复杂推理、代码生成 | 使用 Thinking 模式，明确要求展示推理步骤 |
-| Claude Sonnet 4.6 | 长文档分析、Agent 任务 | 利用 200K 标准 / 1M Beta 上下文 |
-| Gemini 3.1 Pro | 多模态、超长上下文 | 搭配图片/视频/音频输入，利用 1M 窗口 |
+| GPT-6.3 Astra | 复杂科研、跨文件编码与全模态任务 | 合理设置推理预算；注意 `>272K` 输入阶梯计价 |
+| Claude Opus / Sonnet 5.6 | 自主编码、长文档与高性价比 Agent | 保持系统前缀字节级稳定以吃满 Prompt Cache，按需调节 Adaptive Thinking |
+| Gemini 4 Carbon / Helium | 多模态推理与高性价比输出 | 利用 1M 原生窗口；高频并发优先选用输出更精炼的 Helium |
 
 ## 实战建议
 

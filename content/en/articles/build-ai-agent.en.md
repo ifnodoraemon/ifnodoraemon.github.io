@@ -129,10 +129,10 @@ for event in app.stream(inputs, stream_mode="values"):
 
 | Requirements | Recommended Model | Reason |
 |------|----------|------|
-| Complex Agent tasks | Claude Opus 4.6 | State-of-the-art autonomous planning, tool orchestration, and Computer Use |
-| Daily Agent development | Claude Sonnet 4.6 | Premier balance between high intelligence, latency, and engineering ergonomics |
-| Agents requiring deep reasoning | OpenAI o3 / GPT-5.4 | Transparent chain-of-thought, symbolic deduction, and multi-step reasoning |
-| High-volume production environments | Gemini 3.1 Flash-Lite | Ultra-low per-token latency and optimal throughput cost-efficiency |
+| Complex Agent tasks | Claude Opus 5.6 / GPT-6.3 Astra | Frontier autonomous planning, multi-file engineering, and adaptive reasoning |
+| Daily Agent development | Claude Sonnet 5.6 / GPT-6.2 Sol | Strong balance of intelligence, latency, and `$2 / $10` production economics |
+| Agents requiring deep reasoning | GPT-6.3 Astra / Claude Opus 5.6 | Adaptive deep thinking, scientific deduction, and multi-step reasoning |
+| High-volume production environments | Gemini Helium / Kimi K3.2 Flash | Fewer output tokens or ultra-cheap prompt cache reads for high throughput |
 
 ## Best Practices
 

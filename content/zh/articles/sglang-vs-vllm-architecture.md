@@ -7,7 +7,7 @@ tagClass: tag-cyan
 category: 推理系统
 series: llm-inference
 seriesOrder: 18
-description: "比较 SGLang RadixAttention 与 vLLM APC 的前缀复用机制、结构化输出和部署基线，并给出控制变量、冷暖缓存及延迟吞吐的可复现评测方法。"
+description: "深度拆解 vLLM V1（EngineCore、扁平 Token 预算、Piecewise CUDA Graph）与 SGLang（RadixCache、零开销重叠调度、Jump-Forward），并给出开环 Poisson 与闭环并发可复现评测脚本。"
 featured: true
 featuredStats:
   - label: 比较引擎
@@ -16,86 +16,191 @@ featuredStats:
     value: APC / Radix
   - label: 评测方式
     value: 复现设计
-updated: 2026-10-20
+updated: 2026-12-29
 ---
 
-> [!NOTE] 核心速览 (TL;DR)
-> - **前缀复用数据结构对比**：SGLang 采用 RadixAttention 基数树管理可变长共享前缀，vLLM APC 采用编码前序上下文链的块级哈希；两者均可复用多轮对话分叉前的历史 KV，实际命中率取决于块粒度、容量淘汰策略与网关路由。
-> - **受控实验优先于绝对排名**：现代 vLLM 与 SGLang 均支持连续批处理与语法约束结构化输出；脱离固定硬件、镜像版本、冷热缓存与业务 SLO 回放集的笼统“吞吐/延迟胜负”不能作为生产选型依据。
-> - **落地关联**：建议结合 [前缀缓存与 RadixAttention 原理](/articles/prefix-caching-radix-attention-internals/) 与 [vLLM 生产级落地部署指南](/articles/vllm-serving-guide/) 设计本地基准压测。
+## 一、核心架构差异总览：两条演化路径
 
-## vLLM 与 SGLang 应该比较什么？
+在生产级开源 LLM 推理引擎赛道中，**vLLM（尤其是 V1 架构）**与 **SGLang** 均已支持连续批处理、Chunked Prefill、前缀缓存、投机解码与结构化输出，但二者的内核调度哲学存在清晰分工：
 
-两者都是持续演进的推理服务框架，都支持前缀缓存、连续批处理以及结构化输出。本文比较数据结构与评测方法，不提供本站集群实测排名；没有原始请求、日志、版本与复现脚本支撑的“8×H100 跑分”不能作为选型证据。
-
-## 分页分配与前缀复用是不同层次
-
-PagedAttention 将逻辑 KV 块映射到非连续物理存储，降低大块连续分配的浪费；前缀缓存决定已有 KV 能否在新请求中复用。RadixAttention 用基数树组织共享 Token 前缀，也可以配合分页存储。两者并非二选一的物理内存体系。
+- **vLLM V1**：以**工程通用性与执行隔离**为中心，将 API 进程与 `EngineCore` 解耦，采用无预填充/解码硬划分的**统一扁平 Token 预算调度器**、基于**哈希链的块级 APC（Automatic Prefix Caching）**与 **Piecewise CUDA Graph**（保留动态 Attention 分支同时固化线性层与 MLP）。
+- **SGLang**：以**高复用结构化 Agent 负载与极致 CPU 开销压缩**为中心，围绕 **RadixAttention（基数树前缀缓存）**构建 `sglang-router` 缓存感知路由、**Zero-Overhead Overlap Scheduler（CPU 调度与 GPU Kernel 异步重叠）**，并在受约束解码中深度融合 **Jump-Forward（确定性前缀跳过）**。
 
 ```mermaid
-flowchart TD
-    Request["请求的 Token 前缀"] --> Match{"共享前缀检索"}
-    Match --> Hash["vLLM APC：带前缀链信息的块哈希"]
-    Match --> Tree["SGLang：基数树组织前缀"]
-    Hash --> Reuse["复用仍驻留的匹配 KV"]
-    Tree --> Reuse
-    Reuse --> Compute["计算未缓存后缀并继续生成"]
+flowchart TB
+    subgraph VLLM["vLLM V1 架构"]
+        VA["API Server (Tokenizer / Detokenizer)"] --> VB["EngineCore (独立进程 / ZMQ)"]
+        VB --> VC["统一扁平 Token 预算调度 (Unified Scheduler)"]
+        VC --> VD["链式哈希块缓存 (Chained-Hash APC)"]
+        VD --> VE["Piecewise CUDA Graph 执行"]
+    end
+    subgraph SGLANG["SGLang 架构"]
+        SA["sglang-router (缓存感知树路由)"] --> SB["Overlap Scheduler (CPU 提前排程)"]
+        SB --> SC["RadixCache (LRU 基数树前缀共享)"]
+        SC --> SD["XGrammar / Jump-Forward 跳跃解码"]
+        SD --> SE["CudaGraphRunner + FlashInfer"]
+    end
 ```
 
-vLLM 的块哈希包含前面的前缀信息，不是只对孤立块做相等匹配。因此多轮历史发生分叉时，两个引擎都可能复用分叉前的共同前缀，不能断言只有树结构才能做到。命中范围还受块粒度、淘汰策略、路由、缓存盐与可用容量影响。
+## 二、前缀复用底层：Chained-Hash APC vs RadixCache
 
-参考 [vLLM 前缀缓存设计](https://docs.vllm.ai/en/v0.29.0/design/prefix_caching/)、[SGLang 论文](https://arxiv.org/abs/2312.07104)。更完整的背景见 [前缀缓存与 RadixAttention](/articles/prefix-caching-radix-attention-internals/)。
+两套引擎都依赖**页式 KV Block**（物理显存非连续），但在索引数据结构与逐出策略上截然不同：
 
-## 结构化输出不是单方独有能力
+| 对比维度 | vLLM V1 APC（哈希链块表） | SGLang RadixCache（压缩基数树） |
+|------|------|------|
+| **索引结构** | 固定大小 Block（如 `16` tokens）的链式哈希：`hash(parent_hash, block_tokens)` | 压缩前缀树（Compressed Trie），边长度可变，按公共前缀动态分裂/合并节点 |
+| **匹配粒度** | 按 Block 边界对齐，尾部不足一个 Block 的部分不参与复用 | 支持任意前缀切分匹配（仍按页分配物理 KV），对极短公共前缀或高频分支更灵活 |
+| **驱逐策略** | 基于引用计数的 LRU 自由块队列回收 | 引用计数为 `0` 的**叶子节点优先按 LRU 逐出**，天然保留高扇出共享根前缀 |
+| **多节点路由配合** | 依赖上层 Gateway（如 Prefix-Aware Router）按前缀哈希亲和分发 | 原生配套 `sglang-router`（近似前缀树路由 / 负载均衡回退） |
+| **查找复杂度** | $O(L / B)$ 哈希表查表，极易实现与并行化 | 树深度通常远小于 token 数（随分支点增长），但极端并发分叉下需锁与内存管理优化 |
 
-现代 vLLM 与 SGLang 均可通过语法约束后端限制输出。JSON Schema 编译、Token mask 和确定性字符串跳步是不同优化，支持范围随引擎版本、tokenizer 与后端变化。不能沿用早期某个后端的 CPU 瓶颈，推导所有 vLLM 部署都比 SGLang 慢。
+> **关键工程提醒**：不论采用 APC 还是 RadixCache，只要客户端在 System Prompt 顶部插入动态时间戳、随机 `request_id` 或变更 JSON 工具顺序，前缀命中率就会从 `80%+` 瞬间跌至 `0%`。详细内存管理与分页原理参见 [vLLM 生产级部署全指南](/articles/vllm-serving-guide/) 与 [PagedAttention 原理剖析](/articles/pagedattention-memory-virtualization/)。
 
-结构化输出应同时测量 schema 合法率、字段语义正确率、编译冷启动、首 Token 延迟与生成速度。合法 JSON 不代表业务事实正确。参考 [vLLM 结构化输出](https://docs.vllm.ai/en/v0.29.0/features/structured_outputs/)、[SGLang 结构化输出](https://docs.sglang.io/docs/advanced_features/structured_outputs)。
+## 三、调度器与 CPU 瓶颈：EngineCore 隔离 vs Zero-Overhead Overlap
 
-## 可复现的对比实验设计
+在高并发短输出场景下（例如单卡每秒处理上百个请求），**Python 控制面的调度、元数据打包与采样准备耗时很容易盖过 GPU Decode Kernel 耗时**，造成 GPU 利用率锯齿抖动（Bubble）。
 
-| 场景 | 控制变量 | 重点记录 |
-|------|---------|---------|
-| 无共享前缀问答 | 同一权重、精度、输入与输出长度 | 输出吞吐、P50/P95/P99 TTFT 与 ITL |
-| 多轮 Agent | 固定共享 Token 序列与分叉位置 | 冷/热缓存延迟、命中量、淘汰与路由 |
-| JSON 抽取 | 同一 schema 集合与约束后端 | 合法率、语义准确率、编译与生成耗时 |
-| 压力与故障 | 同一到达率、排队限制、超时预算 | SLO 内完成量、错误率、抢占与恢复 |
+1. **vLLM V1 的解法**：
+   - **进程解耦**：把 HTTP 解析、分词、反分词与流式 SSE 全部放到前端进程，让 `EngineCore` 专注无锁循环调度，避免 GIL 竞争。
+   - **扁平 Token 预算**：不再区分独立的 `prefill` 与 `decode` 队列，每步统一按 `max_num_batched_tokens` 分配各请求要推进的 token 数，新请求只要有空闲预算即可切块插队，显著抑制长 Prompt 对 Decode 尾延迟（TPOT）的尖峰冲击。
+   - **Piecewise CUDA Graph**：传统全图 CUDA Graph 难以兼容可变长度 FlashAttention 元数据；分段图只把 Attention 之外的算子（RMSNorm、QKV 投影、RoPE、MoE/MLP）录成 Graph，既保留动态批处理灵活性，又吃下绝大部分 Launch Overhead 优化。
+2. **SGLang 的解法**：
+   - **Zero-Overhead Overlap Scheduler**：利用双流/异步队列在 GPU 执行第 $t$ 步 Decode 时，CPU 并发完成第 $t+1$ 步的 Radix 匹配、Batch 元数据构建与输入拷贝，几乎隐藏了全部 Python 调度气泡。
+   - **Cache-Aware 调度顺序**：调度队列优先排入前缀命中深度最高的等待请求（最长匹配优先 LPM 启发式），在请求潮汐期提高物理显存复用率并减少重复 Prefill 算力消耗（但需注意配合防饥饿机制保护冷启动长尾请求）。
 
-固定镜像 digest、GPU 型号、驱动、CUDA、模型 revision、量化方式、TP/DP 和缓存预算。使用同一请求回放集，记录输入/输出实际长度；分别运行冷缓存与预热后的测试，重复实验并保留原始输出。开放环到达率能揭示排队，固定并发闭环测试适合观察饱和吞吐，二者不能混为一组结果。
+## 四、结构化输出与 Jump-Forward 跳跃机制
 
-不要只报告总体 tokens/s：输出被截断、超时或 schema 不合法时，吞吐仍可能看起来很好。应优先比较满足业务 SLO 的成功请求量和整机成本。
+当业务要求严格输出 JSON Schema 或函数调用参数时，两套引擎均支持集成 **XGrammar**（基于下推自动机 FSM / 上下文无关文法 CFG 的位掩码预计算），但工程细节不同：
 
-## 最小启动配置
+- **Token 掩码开销**：在每步 Decode 采样前，把当前文法状态合法的 token 集合映射到词表 logit mask，将非法 token 置为 $-\infty$。具体压缩编译原理见 [结构化输出与受约束解码（XGrammar / FSM）](/articles/structured-output-constrained-decoding-xgrammar-fsm/)。
+- **Jump-Forward（确定性字符快进）**：在输出 JSON 时，诸如 `{"status": "`、`", "score": ` 等键名和分隔符在语法上往往只有唯一确定后继字符。SGLang 允许引擎跳过逐 token 采样循环，**直接把整段确定性字符串作为单次 Prefill 前向塞回 KV Cache**，在字段冗长的 JSON 负载下能显著缩短输出步数（仍需警惕多 token 边界与 Tokenizer 切分一致性）。
 
-下面仅作通用 Qwen2.5-7B 基线，假设已安装兼容 GPU、驱动和框架，显存足够。它们不是大型 MoE 的硬件配方；依实际安装版本的 `--help` 确认参数。
+## 五、最小可运行部署基线（以官方文档核对参数）
+
+升级版本前请先查阅各项目当前发行说明，切勿把历史小版本 CLI 参数直接照搬进生产流水线：
 
 ```bash
-vllm serve Qwen/Qwen2.5-7B-Instruct \
-  --max-model-len 8192 \
+# vLLM（V1 架构基线示例）
+python3 -m vllm.entrypoints.openai.api_server \
+  --model Qwen/Qwen4-35B-A3B \
   --enable-prefix-caching \
+  --enable-chunked-prefill \
+  --max-num-batched-tokens 8192 \
   --port 8000
-```
 
-```bash
+# SGLang（RadixAttention + Overlap 基线示例）
 python3 -m sglang.launch_server \
-  --model-path Qwen/Qwen2.5-7B-Instruct \
-  --context-length 8192 \
+  --model-path Qwen/Qwen4-35B-A3B \
+  --attention-backend flashinfer \
   --port 30000
 ```
 
-不用旧的 `--enable-flashinfer` 开关；需要指定 attention backend 时按当前 [SGLang 参数文档](https://docs.sglang.io/docs/advanced_features/server_arguments) 中的 `--attention-backend` 选择受支持后端。vLLM 运维配置见 [部署指南](/articles/vllm-serving-guide/)。
+多副本场景下还应配合 KV 缓存感知路由网关部署，参见 [K8s AI 推理网关与 LWS KV 缓存路由实战](/articles/k8s-ai-inference-gateway-lws-kv-cache-routing/)。
 
-## 如何选型？
+## 六、可复现评测方法：为什么闭环并发测不出真实 SLO？
 
-先排除不支持目标模型、量化格式或硬件的版本，再用自己的业务回放验证。现有监控、故障恢复、API 行为与运维经验也是成本；共享前缀较多或 JSON 较重只是增加测试这些能力的优先级，并不自动决定赢家。
+很多团队用“固定并发 `concurrency=64` 死循环发请求”做选型对比，这在统计上存在致命缺陷：**闭环（Closed-Loop）测试隐藏了排队积压效应**——一旦引擎变慢，发送速率会自动跟着变慢，掩盖真实的 `TTFT P99` 爆炸。
+
+生产验收必须使用**开环泊松到达（Open-Loop Poisson Arrival）**，固定到达率 $\lambda$（req/s），独立测出三组场景：
+1. **冷缓存基准（Cold Cache）**：每条请求使用唯一前缀 UUID，测量纯 Prefill 与显存带宽极限；
+2. **多轮暖缓存基准（Warm Shared Prefix）**：模拟真实 Agent 负载（如 `8K` 固定系统前缀 + 多轮递增历史）；
+3. **混合结构化输出**：携带真实 JSON Schema 约束，观察 Grammar 编译冷启动与稳态 `TPOT`。
+
+下面给出一段零第三方依赖之外仅需 `aiohttp` 的可复现开环压测脚本，支持严格记录 `TTFT`、`TPOT` 与 `Goodput`（满足 SLO 的请求占比）：
+
+```python
+import asyncio
+import json
+import random
+import time
+import aiohttp
+
+async def send_one(session, url, model, prompt, max_tokens, req_timeout):
+    t0 = time.perf_counter()
+    first_tok_t = None
+    chunks = 0
+    payload = {
+        "model": model,
+        "messages": [{"role": "user", "content": prompt}],
+        "max_tokens": max_tokens,
+        "temperature": 0.0,
+        "stream": True,
+    }
+    try:
+        async with session.post(url, json=payload, timeout=req_timeout) as resp:
+            resp.raise_for_status()
+            async for raw in resp.content:
+                line = raw.decode("utf-8", errors="ignore").strip()
+                if not line.startswith("data: "):
+                    continue
+                body = line[6:]
+                if body == "[DONE]":
+                    break
+                data = json.loads(body)
+                delta = data["choices"][0]["delta"].get("content")
+                if delta:
+                    if first_tok_t is None:
+                        first_tok_t = time.perf_counter()
+                    chunks += 1
+        end_t = time.perf_counter()
+        ttft = (first_tok_t - t0) if first_tok_t else (end_t - t0)
+        tpot = ((end_t - first_tok_t) / max(1, chunks - 1)) if first_tok_t and chunks > 1 else 0.0
+        return {"ok": True, "ttft_ms": ttft * 1000, "tpot_ms": tpot * 1000, "chunks": chunks}
+    except Exception as exc:
+        return {"ok": False, "err": str(exc)}
+
+def pct(values, p):
+    if not values:
+        return 0.0
+    s = sorted(values)
+    idx = min(len(s) - 1, int(round((p / 100.0) * (len(s) - 1))))
+    return s[idx]
+
+async def run_open_loop(url, model, rps=4.0, total_reqs=80, warm_prefix=True, max_tokens=128, seed=42):
+    rng = random.Random(seed)
+    shared = "SYSTEM SPEC: " + ("deterministic policy clause; " * 200)
+    timeout = aiohttp.ClientTimeout(total=120)
+    tasks = []
+    async with aiohttp.ClientSession(timeout=timeout) as session:
+        t_next = time.perf_counter()
+        for i in range(total_reqs):
+            prefix = shared if warm_prefix else f"UNIQUE-{seed}-{i}: " + ("nonce " * 200)
+            prompt = f"{prefix}\nSummarize ticket #{i} in JSON with fields id, priority, action."
+            tasks.append(asyncio.create_task(send_one(session, url, model, prompt, max_tokens, timeout)))
+            # 按指数分布生成开环 Poisson 到达间隔
+            t_next += rng.expovariate(rps)
+            sleep_s = t_next - time.perf_counter()
+            if sleep_s > 0:
+                await asyncio.sleep(sleep_s)
+        results = await asyncio.gather(*tasks)
+
+    ok = [r for r in results if r["ok"]]
+    ttfts = [r["ttft_ms"] for r in ok]
+    tpots = [r["tpot_ms"] for r in ok]
+    good = [r for r in ok if r["ttft_ms"] <= 1000 and r["tpot_ms"] <= 40]
+    print(f"ok={len(ok)}/{total_reqs} | TTFT p50={pct(ttfts,50):.1f}ms p99={pct(ttfts,99):.1f}ms | "
+          f"TPOT p50={pct(tpots,50):.1f}ms p99={pct(tpots,99):.1f}ms | "
+          f"Goodput(<=1s,<=40ms)={len(good)/total_reqs*100:.1f}%")
+
+if __name__ == "__main__":
+    # 对比时分别指向 vLLM (:8000) 与 SGLang (:30000)，保持 seed、镜像与硬件完全一致
+    asyncio.run(run_open_loop("http://127.0.0.1:8000/v1/chat/completions", "Qwen/Qwen4-35B-A3B"))
+```
+
+关于如何把上述 `Goodput` 曲线换算成 GPU 卡数采购与多租户弹性容量规划，请继续阅读后续章节 [LLM 推理 SLO、Goodput 与容量规划](/articles/llm-inference-slo-goodput-capacity-planning/)。
+
+---
 
 ## 常见问题 (FAQ)
 
-### Q1: SGLang 的前缀树一定比 vLLM APC 命中率高吗？
-不一定。二者都可以复用分叉之前的历史前缀。粒度、淘汰、容量与路由决定实际命中率，需要同一工作负载验证。
+### Q1: SGLang 一定比 vLLM 更快吗？
+不一定。两者在主流模型和硬件上差距高度依赖工作负载形态：高比例共享前缀、多轮 Agent 树状分叉及长确定性 JSON 输出往往更有利于 SGLang 的 RadixCache 与 Jump-Forward；而在极端异构模型生态、多硬件平台兼容以及需要与复杂自定义算子或网关深度集成的集群中，vLLM V1 的 `EngineCore` 与生态广度常具优势。务必在同一硬件、同量化格式与开环负载下实测。
 
-### Q2: 前缀缓存能让整个请求免费吗？
-不能。它主要减少重复预填充，后续解码、KV 读取、缓存驻留与固定资源仍有成本。长输出场景总收益可能很有限。
+### Q2: 为什么基准测试要同时报告冷缓存、暖缓存和 `TTFT P99`？
+只报均值吞吐或暖缓存最佳数字会彻底掩盖真实生产体验。冷缓存测试暴露纯 Prefill 算力瓶颈，暖缓存测试检验前缀复用收益，而 `TTFT P99` 与 `Goodput` 才反映高峰期用户是否正在经历不可接受的排队卡顿。
 
-### Q3: 本文是否提供生产集群实测倍数？
-没有。本文提供来源可核查的机制与实验设计；上线选择需要保留可复现日志的本地评测。
+### Q3: 为什么闭环压测（固定并发数）容易高估引擎的真实承载能力？
+闭环测试中“只有上一条请求完成才发下一条”，一旦服务器排队变慢，请求到达速率自动下降，形成自我节流假象。真实线上流量遵循近似泊松分布的开环到达，不会因为你推理慢就主动礼让；一旦到达率超过服务率 $\mu$，队列会无界堆积并击穿 SLO。
+
+### Q4: 开启 Prefix Caching 后为什么有时命中率依然很低？
+最常见原因是请求头部的动态字段破坏了字节/Token 级前缀一致性（例如注入当前秒级时间戳、用户 ID、随机工具顺序），或上层负载均衡采用无状态轮询把相同会话打到了不同推理副本，导致本地 KV 树缓存无法跨节点命中。

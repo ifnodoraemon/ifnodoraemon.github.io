@@ -18,7 +18,7 @@ updated: 2026-10-20
 
 ## Why Do We Need Fine-Tuning?
 
-Although general-purpose large language models like GPT-5.4 and Claude 4.6 are incredibly capable, they still have limitations in specific scenarios:
+Although general-purpose foundation models like GPT-6.3 Astra, Claude Opus 5.6, and Gemini 4 are extraordinarily capable, they still have limitations in specific scenarios:
 
 - **Lack of domain knowledge**: Specialized terminology and logic in medical, legal, or financial fields.
 - **Mismatched output styles**: Requiring specific language styles, formatting, or industry standards.
@@ -247,7 +247,7 @@ In 2026, ML alchemy has transitioned from "voodoo parameter tweaking" to quantif
 2. **Catastrophic Forgetting**: The model loses its general capabilities after fine-tuning. Solution: mix in 5-10% general data.
 3. **Data Leakage**: Overlap between evaluation and training sets. Solution: strictly partition datasets.
 4. **Format Inconsistency**: Training chat template differs from inference. Solution: use the tokenizer's `apply_chat_template`.
-5. **Eyeball Evaluation**: This is the most common enterprise anti-pattern. Solution: Use `lm-eval-harness` for objective benchmarks, and use GPT-5.4 as a judge (LLM-as-a-Judge) for subjective evaluation to quantify win rates before and after fine-tuning (see our [Comprehensive LLM Evaluation Guide](/en/articles/llm-evaluation-guide/)).
+5. **Eyeball Evaluation**: This is the most common enterprise anti-pattern. Solution: Use `lm-eval-harness` for objective benchmarks, and use a strong cross-family frontier model (such as GPT-6.3 Astra or Claude Opus 5.6) as a judge (LLM-as-a-Judge) for subjective evaluation to quantify win rates before and after fine-tuning (see our [Comprehensive LLM Evaluation Guide](/en/articles/llm-evaluation-guide/)).
 
 ## Commercial API Fine-Tuning
 
@@ -257,7 +257,7 @@ If you don't want to manage GPU infrastructure, you can use commercial API fine-
 |------|----------|-----------|------|
 | OpenAI Fine-tuning | Check support by model and SFT / DPO / RFT method | Method dependent | GPT-5 and GPT-5 mini model pages list fine-tuning as unsupported; inference availability does not imply training support |
 | Amazon Bedrock | Check customization support by model and region | Model dependent | Support for one Claude version does not imply support for another |
-| Google Vertex AI | Check the current supervised-tuning model list | Model dependent | Do not assume all Gemini 3.x versions support tuning |
+| Google Vertex AI | Check the current supervised-tuning model list | Model dependent | Do not assume all Gemini 3.x / 4.x or newer flagship SKUs support tuning |
 
 Before uploading data, verify the official model, method, and region requirements: [GPT-5](https://developers.openai.com/api/docs/models/gpt-5), [GPT-5 mini](https://developers.openai.com/api/docs/models/gpt-5-mini), [Bedrock model customization](https://docs.aws.amazon.com/bedrock/latest/userguide/custom-models.html), and [Vertex AI supervised tuning](https://cloud.google.com/vertex-ai/generative-ai/docs/models/gemini-supervised-tuning).
 

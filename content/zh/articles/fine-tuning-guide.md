@@ -18,7 +18,7 @@ updated: 2026-10-20
 
 ## 为什么需要微调？
 
-尽管 GPT-5.4、Claude 4.6 等通用大模型能力强大，但在特定场景下仍存在局限：
+尽管 GPT-6.3 Astra、Claude Opus 5.6 与 Gemini 4 等通用大模型能力强大，但在特定场景下仍存在局限：
 
 - **领域知识不足**：医疗、法律、金融等专业领域的术语和逻辑
 - **输出风格不匹配**：需要特定的语言风格、格式或行业规范
@@ -67,7 +67,7 @@ $$\mathcal{L}_{SFT}(\theta) = - \sum_{t=k}^{N} \log P_\theta(x_t \mid x_{<t})$$
 |:---|:---|:---|:---|
 | **1. 严苛结构化输出与 Schema 契约** | 生成零语法错误的高阶嵌套 JSON、特定数据库方言 SQL、工业控制 DSL 脚本。 | 依靠 Few-shot 提示词极其浪费上下文 Token，长并发下偶发语法漏括号或废话前缀。 | LoRA（基于 1,000~2,000 条清洁样本） |
 | **2. 垂直行业专业行文风格与术语浸润** | 医疗临床病历规范转录、合规法律合同文本条款编写、符合财会准则的审计附注生成。 | 通用大模型经常退回泛化的“客服式客套话”，负向约束在多轮交互后容易被稀释失效。 | 行业专有语料 LoRA / QLoRA |
-| **3. 复杂推理能力蒸馏 (Teacher-to-Student)** | 将顶级模型（如 Claude 3.7 / DeepSeek-R1）的思维链（CoT）能力提炼至 8B/14B 端侧轻量模型。 | 小模型原厂欠缺长链路多跳推理能力，单靠 Prompt 无法激活复杂推导逻辑。 | 合成高质量推理轨迹 + SFT 与 DPO 对齐 |
+| **3. 复杂推理能力蒸馏 (Teacher-to-Student)** | 将顶级模型（如 Claude Opus 5.6 / DeepSeek-V4-Pro）的思维链（CoT）轨迹提炼至 8B/14B/35B 级轻量模型（使用前须核对对应服务条款是否允许输出蒸馏）。 | 小模型原厂欠缺长链路多跳推理能力，单靠 Prompt 无法激活复杂推导逻辑。 | 合成高质量推理轨迹 + SFT 与 DPO 对齐 |
 | **4. 绝对隔离的私有化数据安全主权** | 金融风控核心流水核验、军工与政务内网离线脱敏推理，彻底替代每月数十万的商业 API。 | 公有云商业 API 直接违背金融合规审查与数据出境法律；商用闭源底座无法私有化部署。 | QLoRA 蒸馏 + 本地 [vLLM 高并发推理](/articles/vllm-serving-guide/) |
 | **5. 亚 50 毫秒级极速智能体工具路由** | 高频智能体运行时负责即时分发 API 调用的前端决策中枢（Router Agent）。 | 每次路由携带庞大的 Tool Definitions 提示词会成倍拉高首字延迟（TTFT）。 | 轻量级小模型 (3B~8B) 专属微调 |
 
@@ -247,7 +247,7 @@ python -m vllm.entrypoints.openai.api_server \
 2. **灾难性遗忘**：微调后模型丧失通用能力。解决方案：混入 5-10% 的通用数据
 3. **数据泄漏**：评估集与训练集有重叠。解决方案：严格划分数据集
 4. **格式不一致**：训练数据的 chat template 与推理时不一致。解决方案：使用 tokenizer 的 `apply_chat_template`
-5. **靠肉眼评估**：这是最常见的企业级错误。解决方案：使用 `lm-eval-harness` 跑客观题，使用 GPT-5.4 作为裁判 (LLM-as-a-Judge) 跑主观评测，量化微调前后的胜率（系统化评估体系请参考 [大模型系统化评测指南](/articles/llm-evaluation-guide/)）。
+5. **靠肉眼评估**：这是最常见的企业级错误。解决方案：使用 `lm-eval-harness` 跑客观题，使用跨家族旗舰模型（如 GPT-6.3 Astra 或 Claude Opus 5.6）作为裁判 (LLM-as-a-Judge) 跑主观评测，量化微调前后的胜率（系统化评估体系请参考 [大模型系统化评测指南](/articles/llm-evaluation-guide/)）。
 
 ## 商业 API 微调
 
@@ -257,7 +257,7 @@ python -m vllm.entrypoints.openai.api_server \
 |------|----------|-----------|------|
 | OpenAI Fine-tuning | 按模型与 SFT / DPO / RFT 方法核对支持列表 | 按方法要求 | GPT-5 与 GPT-5 mini 的模型页均标为不支持微调，不可从推理 API 可用性推断微调支持 |
 | Amazon Bedrock | 按地区与模型核对自定义训练支持 | 按模型要求 | 不同 Claude 型号不能相互类推 |
-| Google Vertex AI | 按当前 supervised tuning 支持列表 | 按模型要求 | 不能假定所有 Gemini 3.x 型号均支持 |
+| Google Vertex AI | 按当前 supervised tuning 支持列表 | 按模型要求 | 不能假定所有 Gemini 3.x / 4.x 或新发布旗舰型号均支持 |
 
 下单或上传数据前检查官方支持矩阵、方法和地区限制：[GPT-5](https://developers.openai.com/api/docs/models/gpt-5)、[GPT-5 mini](https://developers.openai.com/api/docs/models/gpt-5-mini)、[Bedrock 自定义模型](https://docs.aws.amazon.com/bedrock/latest/userguide/custom-models.html)、[Vertex AI 监督微调](https://cloud.google.com/vertex-ai/generative-ai/docs/models/gemini-supervised-tuning)。
 
