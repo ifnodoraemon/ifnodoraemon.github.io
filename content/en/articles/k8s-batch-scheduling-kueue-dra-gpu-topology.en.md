@@ -1,5 +1,5 @@
 ---
-title: "K8s Batch GPU Scheduling: Kueue, DRA Dynamic Allocation & Topology Awareness"
+title: "K8s GPU Batch Scheduling: Stop Deadlocks with Kueue & Ditch Opaque GPU Integers with DRA"
 slug: k8s-batch-scheduling-kueue-dra-gpu-topology
 date: 2026-12-29
 tag: GPU Scheduling
@@ -7,36 +7,46 @@ tagClass: tag-blue
 category: Cloud Native
 series: container-k8s
 seriesOrder: 15
-description: "Evolve past integer Device Plugins with Kubernetes 1.34+ GA DRA (resource.k8s.io/v1) and Kueue (kueue.x-k8s.io/v1beta1): gang scheduling, TAS topology placement, and cohort quota borrowing."
+description: "Six 8-GPU nodes left, two 4-node training jobs arrive, default kube-scheduler hands each 3 nodes—48 H100s sit idle all night. Fix it with Kueue gang admission and Kubernetes 1.34+ GA DRA."
 updated: 2026-12-29
 ---
 
-## 1. Why Default `kube-scheduler` Deadlocks Distributed GPU Training
+## 48 H100s Doing Nothing All Night
 
-Stock Kubernetes scheduling optimizes for **single stateless pods**, creating three severe failures on multi-node LLM training clusters:
-1. **Partial allocation deadlock (no gang scheduling)**: two `4-Pod × 8-GPU` jobs contend for `6` nodes, each grabs `3`, and **all 48 GPUs sit idle forever** waiting for peers.
-2. **Opaque `nvidia.com/gpu: 8` integers**: legacy Device Plugins cannot express NVLink/NVSwitch domain affinity, NUMA-aligned NICs, or structured device attributes.
-3. **No multi-tenant borrowing or fair preemption**: idle team quotas stay stranded while neighboring queues starve.
+Picture this classic Friday-night cluster failure.
+
+Six 8-GPU H100 nodes remain free. Two training jobs show up, each needing **four nodes (32 GPUs)**.
+
+Default `kube-scheduler` places pods one by one and politely gives three nodes to Team A and three to Team B. Neither job can start NCCL. **Forty-eight expensive GPUs stare at each other all night doing zero work.**
+
+Stock Kubernetes carries two more blind spots on AI fleets:
+- **`nvidia.com/gpu: 8` is an opaque integer.** It cannot tell whether those 8 GPUs share one NVLink domain or sit across slow splits.
+- **No clean quota borrowing.** Idle team quotas sit stranded while neighboring queues starve.
+
+Two tools fix all three: **Kueue** (job admission and borrowing) and **DRA** (GA in Kubernetes `1.34+`, structured hardware claims).
 
 ```mermaid
 flowchart TB
-    A["Submit PyTorchJob / JobSet (suspend=true)"] --> B["Kueue Control Plane (LocalQueue -> ClusterQueue)"]
-    B --> C{"Quota Available or Cohort Borrowable?"}
-    C -->|"No"| D["Queue Suspended (Zero Deadlocked GPUs)"]
-    C -->|"Yes + TAS Topology Match"| E["Admit Job (Clear suspend)"]
+    A["Submit PyTorchJob / JobSet (suspend=true)"] --> B["Kueue Host (LocalQueue -> ClusterQueue)"]
+    B --> C{"Full Quota or Borrowable Cohort Slack?"}
+    C -->|"No"| D["Wait in Queue (Zero Deadlocked Pods)"]
+    C -->|"Yes + TAS Topology Fit"| E["Admit Job (Clear suspend)"]
     E --> F["Kubernetes DRA (resource.k8s.io/v1)"]
-    F --> G["Match DeviceClass / ResourceSlice (NVLink + NIC)"]
-    G --> H["Bind Whole Group onto Optimal Topology Pool"]
+    F --> G["Check DeviceClass / ResourceSlice (NVLink Domain)"]
+    G --> H["Bind Whole Group onto One Fast Domain"]
 ```
 
-## 2. Kueue: Job Admission, Cohort Borrowing & Topology-Aware Scheduling
+---
 
-Rather than replacing `kube-scheduler`, **Kueue (`kueue.x-k8s.io/v1beta1`)** runs as a lightweight **job-level admission controller**, holding workloads `suspend: true` until complete quota and topology fit are verified:
+## 1. Kueue: Like a Restaurant Host Who Won't Seat Half a Party
 
-- **`ResourceFlavor`**: abstracts hardware tiers (`h100-sxm-80g`, `l40s-48g`).
-- **`ClusterQueue` + `Cohort`**: sets `nominalQuota`, `borrowingLimit`, and fair preemption rules across teams.
-- **`LocalQueue`**: namespace-scoped team endpoint for RBAC isolation.
-- **`TopologyAwareScheduling` (TAS)**: encodes rack/leaf/spine hierarchy so whole `JobSet` groups land inside minimal network hops.
+**Kueue (`kueue.x-k8s.io/v1beta1`)** sits cleanly in front of `kube-scheduler`. Until full quota and topology fit exist, it keeps jobs `suspend: true`—zero orphan pods locking GPUs.
+
+Four pieces do the job:
+- **`ResourceFlavor`**: maps hardware tiers (`h100-sxm`, `l40s-48g`).
+- **`ClusterQueue` + `Cohort`**: sets `nominalQuota`, `borrowingLimit`, and fair reclaim preemption when the owning team returns.
+- **`LocalQueue`**: namespace-scoped endpoint for RBAC isolation.
+- **`TopologyAwareScheduling` (TAS)**: keeps an entire `JobSet` inside one rack/leaf switch instead of crossing spine hops.
 
 ```yaml
 apiVersion: kueue.x-k8s.io/v1beta1
@@ -71,20 +81,22 @@ spec:
   clusterQueue: llm-training-cq
 ```
 
-For **DRA-backed GPUs**, map `ResourceClaimTemplate` specs inside Kueue via `deviceClassMappings` instead of relying purely on opaque extended resource integers.
+On DRA-backed GPUs, Kueue maps `ResourceClaimTemplate` specs via `deviceClassMappings` instead of legacy extended-resource counts.
 
-## 3. DRA (`resource.k8s.io/v1`): GA in Kubernetes 1.34+
+---
 
-Dynamic Resource Allocation (**GA in K8s 1.34+**) brings PVC-style declarative modeling to GPUs and high-speed fabrics:
+## 2. DRA (`resource.k8s.io/v1`): PVC-Style GPU Allocation (GA in K8s 1.34+)
 
-| DRA Object | Storage Analogy | Role |
-|------------|-----------------|------|
-| **`DeviceClass`** | `StorageClass` | Admin-defined hardware class with CEL selectors |
-| **`ResourceSlice`** | Node disk inventory | Driver-published GPU model, VRAM, NVLink/PCIe topology attributes |
-| **`ResourceClaimTemplate`** | `VolumeClaimTemplate` | Workload request for `count` devices plus `constraints` |
-| **`ResourceClaim`** | `PVC` | Bound allocation shared safely across containers or pinned to one Pod |
+Just like `StorageClass` and `PVC` replaced raw disks, **DRA** exposes real GPU and NIC attributes:
 
-### Requesting 8 GPUs Inside One NVLink Domain
+| DRA Object | Storage Equivalent | Role |
+|------------|--------------------|------|
+| **`DeviceClass`** | `StorageClass` | Defines GPU classes and CEL selectors |
+| **`ResourceSlice`** | Disk inventory | Driver publishes model, VRAM, NVLink domain |
+| **`ResourceClaimTemplate`** | `VolumeClaimTemplate` | Requests `count` cards plus topology rules |
+| **`ResourceClaim`** | `PVC` | Bound allocation (supports safe sharing too) |
+
+Requesting **8 H100s guaranteed inside one NVLink domain**:
 
 ```yaml
 apiVersion: resource.k8s.io/v1
@@ -108,26 +120,28 @@ spec:
           matchAttribute: "gpu.nvidia.com/nvlinkDomain"
 ```
 
-Because `matchAttribute: "gpu.nvidia.com/nvlinkDomain"` is enforced atomically, Kubernetes refuses to assemble a fragmented 8-GPU job straddling slow cross-domain links.
+That final `matchAttribute` line blocks Kubernetes from piecing together a slow split-domain 8-GPU allocation.
 
-## 4. Production Integration Checklist
+---
 
-1. **Avoid overlapping schedulers**: never mix uncoordinated `Kueue`, `Volcano`, and aggressive node consolidation on the same GPU pool (pair long jobs with [Fault-Tolerant Async Checkpointing](/en/articles/fault-tolerant-llm-training-async-checkpoint-nccl-sdc/)).
-2. **Coordinate node health & spare pools**: combine `JobSet` failure restarts with [K8s GPU Operator Scheduling](/en/articles/k8s-gpu-operator-ai-inference-scheduling/) taints so bad NICs/GPUs drain automatically.
-3. **Protect live inference SLAs**: pin online serving ([K8s AI Inference Gateway & LWS](/en/articles/k8s-ai-inference-gateway-lws-kv-cache-routing/)) to high non-preemptible `PriorityClass` tiers while letting batch training soak up borrowable slack.
+## 3. Three Pitfalls to Avoid in Prod
+
+1. **One scheduler boss per GPU pool.** Never mix uncoordinated `Kueue`, `Volcano`, and aggressive node consolidation (pair long jobs with [Fault-Tolerant Async Checkpointing](/en/articles/fault-tolerant-llm-training-async-checkpoint-nccl-sdc/)).
+2. **Drain sick hardware automatically.** Combine [GPU Operator Scheduling](/en/articles/k8s-gpu-operator-ai-inference-scheduling/) taints with `JobSet` group restarts onto spare nodes.
+3. **Protect live serving.** Give online inference ([K8s AI Inference Gateway & LWS](/en/articles/k8s-ai-inference-gateway-lws-kv-cache-routing/)) non-preemptible high priority while training uses borrowable slack.
 
 ---
 
 ## Frequently Asked Questions (FAQ)
 
-### Q1: With Kueue deployed, do you still need Volcano?
-Not necessarily. For standard `Job`, `JobSet`, and `PyTorchJob` queueing, cohort borrowing, preemption, and topology-aware placement, Kueue works cleanly atop native `kube-scheduler` with minimal lock-in. Only keep Volcano if you depend deeply on custom pod-level scheduler plugins—never manage the same GPU pool with both.
+### Q1: With Kueue running, do I still need Volcano?
+Usually no. For standard `Job`, `JobSet`, and `PyTorchJob` queueing, borrowing, preemption, and rack placement, Kueue works atop native `kube-scheduler` cleanly. Only keep Volcano for custom pod-level plugins—and never point both at the same GPU nodes.
 
-### Q2: Why does DRA beat legacy `nvidia.com/gpu` Device Plugins?
-Legacy plugins expose only an opaque integer count. DRA (`resource.k8s.io/v1`, GA in K8s `1.34+`) advertises structured attributes via `ResourceSlice`, enforces CEL filters and `matchAttribute` topology constraints, and enables safe device sharing.
+### Q2: How does DRA beat `nvidia.com/gpu` Device Plugins?
+Legacy plugins advertise a blind integer. DRA (`resource.k8s.io/v1`, GA in K8s `1.34+`) exposes real attributes via `ResourceSlice` so CEL filters and `matchAttribute` guarantee intact NVLink/PCIe domains.
 
-### Q3: Does Cluster Autoscaler scale up nodes while a Kueue job stays `suspend=true`?
-No—suspended jobs emit no pending Pods. Integrate Kueue's `ProvisioningRequestConfig` with Cluster Autoscaler `ProvisioningRequest` so capacity scales atomically as a complete node group before admission.
+### Q3: Does Cluster Autoscaler spin up nodes while a Kueue job sits `suspend=true`?
+Not by default—suspended jobs emit zero pending pods. Wire Kueue's `ProvisioningRequestConfig` to `ProvisioningRequest` so autoscaling provisions whole node groups atomically.
 
-### Q4: What happens when a lending team submits a high-priority job during cohort borrowing?
-With `reclaimWithinCohort: LowerPriority` (or `Any`), Kueue gracefully evicts lower-priority borrowing jobs back to the queue (triggering checkpoint saves) and returns the intact quota to the owner.
+### Q4: What happens when a lending team submits a high-priority job?
+With `reclaimWithinCohort: LowerPriority` (or `Any`), Kueue gracefully evicts low-priority borrowers back to the queue (triggering checkpoint saves) and hands the quota back intact.

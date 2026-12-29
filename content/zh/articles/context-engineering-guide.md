@@ -1,5 +1,5 @@
 ---
-title: Context Engineering 实战指南：把上下文窗口当 RAM 管理
+title: "Context Engineering 实战：1M 窗口不是拿来倒日志垃圾的"
 slug: context-engineering-guide
 date: 2026-06-15
 tag: 上下文工程
@@ -7,7 +7,7 @@ tagClass: tag-purple
 category: AI Agent
 series: ai-agent
 seriesOrder: 5
-description: "将上下文窗口建模为 Agent 虚拟内存：系统拆解 Write/Select/Compress/Isolate 四大原语、字节级 Prefix Cache 稳定性规则、注意力熵与 Lost-in-the-Middle、产物指针卸载、轨迹压缩 Schema 与子 Agent 隔离实现。"
+description: "哪怕模型全有 1M 窗口，塞太满一样又慢又贵还忘规则。把上下文当内存管：守住 Prefix Cache 98% 折扣、把大日志落盘留指针、用防失忆压缩 Schema 和子 Agent 隔离脏活。"
 extraTags:
   - Context Engineering
   - Memory Management
@@ -15,55 +15,59 @@ extraTags:
 updated: 2026-12-29
 ---
 
-## 一、从 Prompt Engineering 到 Context Engineering：把窗口当 RAM 管理
+## 1M 窗口不是垃圾桶
 
-即使在 2026 年 12 月主流旗舰（`Claude Opus 5.6` / `Sonnet 5.6`、`GPT-6.3 Astra`、`Gemini 4 Carbon / Helium`、`Kimi K3.2 Flash`、`Qwen4-35B-A3B`）已普遍具备 **1M Token** 上下文窗口，“把整个仓库和日志全塞进去”依然是极其糟糕的工程方案：
+到了 2026 年 12 月，主流旗舰（`Claude Opus 5.6` / `Sonnet 5.6`、`GPT-6.3 Astra`、`Gemini 4 Carbon / Helium`、`Kimi K3.2 Flash`、`Qwen4-35B-A3B`）动不动就给你 **100 万 Token** 的窗口。
 
-1. **注意力熵稀释与 Lost-in-the-Middle**：随着序列长度 $N$ 暴增，Softmax 注意力分母不断扩大，关键约束的信息密度被海量无关工具输出淹没，模型对窗口中段规则的召回率显著下滑。
-2. **计费阶梯与 Prefill 延迟**：即便有前缀缓存，超长上下文依然拉高 `TTFT` 并触发计费断崖（例如 `GPT-6.3 Astra` 在 `>272K` 输入时单价翻倍至 `$16.00 / $60.00`）。
-3. **上下文污染（Context Poisoning）**：早期失败的栈追踪、过期 API 假设和幻觉中间结论会作为后续每一步的条件分布锚点，诱发级联错误。
+可很多团队一高兴，直接把整个仓库、5,000 行 `pytest` 报错栈和上周的调试记录全倒进去——结果上线就踩三个坑：
+1. **关键禁令被忘掉了**：窗口塞得越满，藏在中间那句“不准改生产表”就越容易被模型忽略（经典的 *Lost-in-the-Middle*）。
+2. **又慢又贵**：哪怕开了缓存，首字响应还是慢；而且一不小心跨过计费线（比如 `GPT-6.3 Astra` 输入超 `272K` 全单翻倍到 `$16.00 / $60.00`），账单瞬间炸裂。
+3. **老错误带偏新步骤**：第 2 轮猜错的一个接口名、一条旧报错一直留在对话里，模型后面每一步都会顺着错前提接着编。
 
-工程上最精准的心智模型是**把模型看作 CPU、把磁盘/数据库/文件系统看作硬盘，而把上下文窗口看作昂贵、易失且容量受限的 RAM**。Context Engineering 的全部工作，就是围绕 **Write / Select / Compress / Isolate（W-S-C-I）** 构建 Agent 的虚拟内存操作系统。
+最顺手的理解方式，就是把 **LLM 当 CPU、磁盘/数据库当硬盘、上下文窗口当又小又贵的内存（RAM）**。平时大家说的 Context Engineering（**Write / Select / Compress / Isolate**），其实就是帮 Agent 管好这块内存。
 
 ```mermaid
 flowchart TB
-    subgraph DISK["外存 / Durable Memory (低成本大容量)"]
-        D1["Artifact Store (大日志/构建输出/Diff)"]
-        D2["Vector + BM25 索引 (代码/文档)"]
-        D3["Structured Scratchpad (SQLite/JSON 状态)"]
+    subgraph DISK["外存 (便宜、大容量)"]
+        D1["日志和产物目录 (大报错 / Diff / 构建输出)"]
+        D2["检索索引 (BM25 + 向量)"]
+        D3["状态记录 (SQLite / JSON)"]
     end
-    subgraph RAM["上下文窗口 (Agent 虚拟 RAM)"]
-        R0["冻结前缀区 (System + Tools Schema, 字节稳定)"]
-        R1["工作集区 (Select 召回片段 + 当前任务)"]
-        R2["压缩摘要区 (Trajectory Compaction Schema)"]
+    subgraph RAM["上下文窗口 (贵、易失的内存)"]
+        R0["固定前缀区 (系统指令 + 排好序的工具表)"]
+        R1["当前工作区 (刚挑进来的片段 + 当前问题)"]
+        R2["压缩摘要区 (结构化进度单)"]
     end
-    subgraph SUB["Sub-Agent 隔离空间"]
-        S1["独立上下文执行脏活/搜索"]
-        S2["仅回传结构化结论指针"]
+    subgraph SUB["Sub-Agent 临时窗口"]
+        S1["开个新窗口去干翻箱倒柜的脏活"]
+        S2["只带回几行结论和文件路径"]
     end
-    DISK -->|"Select (按需换页)"| R1
-    RAM -->|"Write (产物指针卸载)"| D1
-    R1 -->|"Compress (低熵压缩)"| R2
-    R1 -->|"Isolate (上下文分叉)"| S1
+    DISK -->|"Select (按需取用)"| R1
+    RAM -->|"Write (大输出落盘留指针)"| D1
+    R1 -->|"Compress (折叠旧历史)"| R2
+    R1 -->|"Isolate (分出去单独查)"| S1
     S1 --> S2 --> R1
 ```
 
-## 二、字节级 Prefix Cache 稳定性规则：别自己打碎 90%–98% 折扣
+---
 
-在 2026 年 12 月的定价结构下，**前缀缓存命中率直接决定了 Agent 的单位经济模型**（`Kimi K3.2 Flash` 缓存读取 `$0.006/1M`，`Qwen4-35B-A3B` 仅 `$0.003/1M`，`Claude Opus 5.6` / `Sonnet 5.6` 仅 `$0.20` / `$0.10`）。
+## 一、保住 90%–98% 缓存折扣的四条铁律
 
-要稳定吃满 Prefix Cache，必须严守**四条“冻结前缀”铁律**：
-1. **严格分层排序（Immutable → Slow → Fast）**：
-   `System 指令` → `工具 Schema（按字典序固定排列）` → `项目长期规范` → `已压缩历史里程碑` → `动态时间戳 / 当前用户请求 / 最新工具返回`。
-2. **禁止在前缀顶部注入动态变量**：哪怕只把 `"当前时间: 2026-12-29 16:40:12"` 放在 System Prompt 第 1 行，每秒钟都会让整段 20K–100K 的前缀缓存 **100% 失效**。时间、随机数和 Trace ID 必须放到最后一条 User 消息末尾。
-3. **禁止动态增删工具定义**：多步中途不要频繁把工具 A 从 `tools=[]` 里移除再加进工具 B——改变 Schema 序列等于重写整个前缀。工具门禁应在执行器层拦截，或统一走稳定的元工具分派。
-4. **保持序列化字节确定性**：Python dict / JSON 序列化统一开启 `sort_keys=True`，避免哈希顺序漂移击穿缓存。
+按 2026 年 12 月的价格，缓存命中率直接决定你的 Agent 是“印钞机”还是“碎钞机”：`Kimi K3.2 Flash` 命中缓存读只要 `$0.006/1M`，`Qwen4-35B-A3B` 只要 `$0.003/1M`，`Claude Opus 5.6` / `Sonnet 5.6` 也只要 `$0.20` / `$0.10`。
 
-## 三、Write（卸载写入）与 Artifact Pointer 模式
+想让缓存乖乖命中，守住四条笨规矩：
+1. **不变得放前头，爱变得放最后**：固定顺序永远是 `系统规则` → `工具列表（按字母排好）` → `项目长期规范` → `压缩过的里程碑` → `当前时间 / 用户新消息 / 刚跑出来的工具结果`。
+2. **绝不在开头塞时间戳**：哪怕只是在 System Prompt 第 1 行写一句 `"当前时间: 2026-12-29 17:30:12"`，下一秒整段 5 万 Token 的缓存就 **100% 废掉**。时间、随机数和 Trace ID 统统丢到最后一条用户消息尾巴上。
+3. **中途别老删改 `tools=[]`**：改一次工具列表，前缀哈希全变，缓存从头重算。想限制某步不能调某个工具，直接在你代码里的执行器拦掉。
+4. **JSON 序列化统一排序**：Python `json.dumps` 加上 `sort_keys=True`，防止字典键顺序飘一下就把缓存捅破。
 
-长程 Agent 最常见的“RAM 爆表”元凶，是把 `pytest` 的 5,000 行堆栈日志、整个 `package-lock.json` 或大型 SQL 查询结果直接回填进对话消息。
+---
 
-**正确模式是 Artifact Pointer Offloading**：任何超过阈值（如 `2,000` 字符）的工具输出，先落盘至持久化产物存储，只向上下文写入**摘要元数据 + 字节范围 + 按需读取句柄**（让模型需要时再调用 `read_artifact_slice` 翻页）：
+## 二、Write：大输出落盘，窗口里只留个“纸条指针”
+
+把 5,000 行测试输出直接塞回对话，是撑爆窗口最快的方式。
+
+省事又干净的做法是：工具返回只要超过 `1,600` 个字符，**先存进本地 `.agent_artifacts/` 目录，只在对话里放头尾十几行预览 + 文件句柄**。模型真想细看哪段，再调 `read_artifact_slice` 按行号翻页读：
 
 ```python
 import hashlib
@@ -73,7 +77,7 @@ from typing import Any
 ARTIFACT_DIR = Path(".agent_artifacts")
 
 def offload_tool_output(name: str, raw_text: str, max_inline_chars: int = 1600) -> dict[str, Any]:
-    """超过阈值时卸载至外存，仅向 Agent 窗口回传紧凑指针与头尾预览。"""
+    """返回太长就落盘，窗口里只留头尾预览和按需读取指针。"""
     if len(raw_text) <= max_inline_chars:
         return {"mode": "inline", "tool": name, "content": raw_text}
 
@@ -97,16 +101,21 @@ def offload_tool_output(name: str, raw_text: str, max_inline_chars: int = 1600) 
     }
 ```
 
-## 四、Select（按需换页）：混合检索与位置偏置治理
+---
 
-选页的目标是在最小 Token 预算下最大化**信息召回精度**：
-- **混合检索 + RRF 融合**：纯向量语义检索对函数名、错误码、`errno` 与文件路径极不敏感；生产环境必须结合 **BM25/ripgrep 精确词法 + 向量语义 + RRF 重排**。
-- **关键约束双端锚定（Mitigating Lost-in-the-Middle）**：把最容易被忽略的硬性禁令（如“禁止修改生产表结构”）同时简洁地留在系统顶部与最新动作前提醒区，利用首尾高注意力权重（U 型分布）。
-- **工具定义按需发现**：当工具库超过 50 个时，不一次性倾倒全部 JSON Schema，而是保持固定顶层 `search_tools` 元工具，不破坏前缀稳定性，参见 [工具运行时与按需检索实现](/articles/advanced-agent-tool-use-and-function-calling/)。
+## 三、Select：只把真有用的片段请进窗口
 
-## 五、Compress（轨迹压缩）：带强 Schema 的无损要点折叠
+- **关键字 + 向量一起搜**：纯向量检索搜报错码、函数名和路径特别瞎。生产上老老实实上 **BM25 / `ripgrep` + 向量混合检索 + RRF 重排**。
+- **最重要的话说两遍**：模型对开头和结尾记得最牢。把“绝对别碰生产表”这种铁律，在系统顶部写一遍，在发动作前再用半句话提个醒。
+- **工具超过 50 个就别全倒进来**：只留一个固定的 `search_tools` 元工具按需找，既不占窗口，又不破坏前缀缓存（做法见 [工具运行时实战](/articles/advanced-agent-tool-use-and-function-calling/)）。
 
-朴素的“请总结以上对话”最容易丢失关键文件名、失败原因与精确报错行号，导致压缩后 Agent 原地重复踩同一个坑。生产级压缩应使用**结构化 Trajectory Compaction Schema**（按水印触发，例如上下文占用达到 `65%` 窗口预算时，保留冻结前缀 + 最近 `K` 轮原始工具交互，仅折叠中间区段）：
+---
+
+## 四、Compress：别让模型“自由发挥总结”，用固定 JSON 进度单
+
+直接跟模型说“把上面对话总结一下”，它十有八九会把精确文件名、报错行号、**尤其是“刚才哪些招已经试砸了”**全概括没了。压缩完下一轮，Agent 失忆了一样把失败的老路又走一遍。
+
+更好用的方式是：窗口占用到了 `65%` 时，留着固定前缀和最近 `K` 轮原始记录，中间那一大段压成固定格式的 JSON：
 
 ```json
 {
@@ -126,11 +135,13 @@ def offload_tool_output(name: str, raw_text: str, max_inline_chars: int = 1600) 
 }
 ```
 
-> 特别注意 **`failed_attempts_do_not_repeat`** 字段：把已经证伪的死胡同显式写进压缩块，是防止长周期 Agent 在压缩后陷入“失忆死循环”的关键设计。
+> 关键就是那个 **`failed_attempts_do_not_repeat`**——把踩过的坑白纸黑字钉死在进度单里，压缩完就不容易原地犯傻。
 
-## 六、Isolate（隔离执行）：Sub-Agent 上下文分叉模式
+---
 
-当主 Agent 需要“扫描 40 个文件查清一个调用链”或“反复试错调试一段正则”时，把这些探索过程全部留在主窗口里会严重污染主决策上下文。**Isolate 原语**的做法是派生一个独立上下文窗口的 Sub-Agent，只给它最小目标和只读工具，结束后丢弃其全部中间噪音，**只把校验过的 JSON 摘要回传给主 Agent**：
+## 五、Isolate：脏活分出去单独开窗口干
+
+主 Agent 需要“翻 40 个文件摸清调用链”，或者反复试一条正则表达式时，别让这些过程垃圾把主窗口弄脏。直接派生一个**全新空白上下文的 Sub-Agent** 去查，活干完把它的过程日志直接扔掉，**只带回几行验证过的 JSON 结论和文件坐标**：
 
 ```python
 from dataclasses import dataclass
@@ -147,13 +158,13 @@ def run_isolated_subagent(
     worker_llm: Callable[[list[dict]], SubtaskReport],
     shared_constraints: str,
 ) -> dict:
-    """用全新空窗口执行高噪音探索，杜绝中间检索日志污染主 Agent RAM。"""
+    """用全新空窗口干翻箱倒柜的活，主窗口只收紧凑结论。"""
     isolated_messages = [
         {"role": "system", "content": f"You are a focused research subagent.\n{shared_constraints}"},
         {"role": "user", "content": sub_goal},
     ]
     report = worker_llm(isolated_messages)
-    # 中间 dozens of tool calls 随着函数栈帧销毁，仅返回紧凑结果对象
+    # 中间几十次工具调用随函数返回直接丢弃
     return {
         "sub_goal": sub_goal,
         "summary": report.summary,
@@ -162,20 +173,20 @@ def run_isolated_subagent(
     }
 ```
 
-多 Sub-Agent 并行派生时必须搭配并发背压与令牌桶预算控制，避免瞬时成本飙升，详见 [多 Agent 并发协作与 Actor 运行时](/articles/multi-agent-collaboration-and-concurrency/) 与 [CLI Coding Agent 架构实战](/articles/cli-coding-agent-governed-agent-os-architecture/)。
+要是同时派出一堆 Sub-Agent，记得加限流和令牌桶别瞬间把额度打爆，具体见 [多 Agent 并发运行时](/articles/multi-agent-collaboration-and-concurrency/) 和 [CLI Coding Agent 实战架构](/articles/cli-coding-agent-governed-agent-os-architecture/)。
 
 ---
 
 ## 常见问题 (FAQ)
 
-### Q1: 2026 年主流模型都已经支持 1M 上下文窗口了，为什么还需要 Context Engineering？
-大窗口解决的是“放不放得下”，而不是“算不算得快、记不记得准、花不花得起”。超长上下文会推高 `TTFT` 与阶梯账单，稀释关键约束注意力（Lost-in-the-Middle），还会让过期错误日志污染后续推理。W-S-C-I 决定的是有效信噪比与单位成本。
+### Q1: 现在模型都能吃 1M Token 了，还费劲做 Context Engineering 干嘛？
+1M 解决的是“装不装得下”，没解决“读得快不快、记得牢不牢、花得起花不起”。塞满日志会拉高首字延迟、踩进翻倍计费线、淹没关键禁令，还会让早先的错日志带偏后面的推理。
 
-### Q2: 怎么做才能避免不小心破坏 API 的 Prompt Prefix Caching？
-严格遵循“不可变内容置顶、易变内容沉底”：把 System 指令、字典序固定的工具 Schema 和长期规范放在前面，把时间戳、用户 ID、Trace ID 和动态检索结果放到最新一条 User 消息尾部；序列化 JSON 统一开启 `sort_keys=True`，不要中途随意增删工具列表。
+### Q2: 平时最容易在不知不觉中打碎 Prompt 缓存的操作是什么？
+把当前时间、用户 ID、随机 UUID 写在系统提示词最顶上，或者每轮动态增删 `tools=[]` 数组。记住静态放前、动态放后，JSON 序列化开 `sort_keys=True`。
 
-### Q3: 压缩历史对话轨迹后，为什么 Agent 会反复尝试之前失败过的方法？
-因为朴素自由文本摘要经常抹掉了“已失败尝试及根因”。工程上必须采用强制 Schema 轨迹压缩，显式保留 `failed_attempts_do_not_repeat`、`verified_facts` 和对应产物句柄 `artifact_id`，并在触发压缩时保留最近 `K` 轮原始交互缓冲。
+### Q3: 为什么对话一压缩，Agent 就重新试起刚才失败过的老办法？
+因为自由文本总结很容易把“为什么失败”丢了。用固定 JSON 进度单把 `failed_attempts_do_not_repeat` 和产物指针显式留下来，再多留最近 `K` 轮原文缓冲，基本就能治好。
 
-### Q4: 什么任务最适合派生 Sub-Agent 做上下文隔离（Isolate）？
-那些**探索噪音极大但最终结论极小**的子任务——例如跨仓库搜索调用链、阅读数十页 API 文档寻找某参数语义、或运行多轮试错测试。主窗口只接收校验后的紧凑摘要与文件坐标，既省钱又大幅降低主规划器漂移概率。
+### Q4: 什么活最适合甩给 Sub-Agent 单独开窗口干？
+**过程特别啰嗦、但结论就几句话的活**——比如跨几十个文件找调用链、翻几十页文档查一个参数、或者试错调一条正则。主窗口只拿干净结论，又省钱又不容易跑偏。

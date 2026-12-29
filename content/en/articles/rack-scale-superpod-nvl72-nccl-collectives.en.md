@@ -24,11 +24,11 @@ extraTags:
   - All-to-All
 ---
 
-> [!NOTE] Executive Summary (TL;DR)
-> - **End of the 8-GPU Island & The Bandwidth Cliff**: Traditional 8-GPU HGX servers hit a brutal physical wall at the chassis boundary—dropping from **Scale-Up NVLink 5 (900 GB/s unidirectional / 1.8 TB/s bidirectional byte-addressable load/store)** down to **Scale-Out 400G NDR / 800G XDR RDMA (50–100 GB/s unidirectional packetized Queue Pairs)**, a **9x–18x unidirectional bandwidth cliff** (18x–36x bidirectional-to-unidirectional) paired with microsecond latency jumps that cripple trillion-parameter MoE and Wide-EP decoding.
-> - **Passive Copper Rack vs. All-Optical Multi-Rack SuperPoDs**: Dissects **NVIDIA GB200/GB300 NVL72** (18 compute trays × 9 NVLink switch trays wired via 5,184 passive twinax copper cables into a single-hop **130 TB/s** bidirectional fabric, saving >20 kW of optical transceiver power and pooling 13.8 TB to 20.7 TB of HBM3e) alongside **Huawei CloudMatrix 384 & Atlas 950 SuperPoDs** (leveraging 6,912× 400G LPO linear-drive optical transceivers and UnifiedBus to span 16+ racks across 384 to 8,192 Ascend NPUs).
-> - **NCCL Collective Math & NVLS In-Switch Reduction**: Derives exact `algbw` vs. `busbw` normalization formulas from first principles, exposes the $2(N-1)=142$ sequential hop latency catastrophe of Ring AllReduce at 72 GPUs, and proves how **NVLS (NVLink SHARP)** `multimem.ld_reduce` and `multimem.st` PTX instructions slash per-GPU NVLink/HBM traffic nearly in half from $2\frac{N-1}{N}S$ to $\frac{N+1}{N}S$.
-> - **MoE All-to-All Kernels & Production MNNVL Operations**: Unpacks **DeepEP**'s two-stage NVLink deduplicated forwarding, **IBGDA (InfiniBand GPUDirect Async)** zero-CPU doorbell posting (~163 $\mu\text{s}$ decode latency), and zero-SM hook overlap, followed by a bare-metal playbook for `nvidia-imex` cliques, 72-GPU `nccl-tests` validation, and NVLink lane degradation troubleshooting.
+> [!NOTE] TL;DR
+> - **8-GPU boxes hit a wall**: Inside a chassis, NVLink 5 hits `900 GB/s` one-way (`1.8 TB/s` bidirectional). Step outside to `400G NDR / 800G XDR` RDMA and bandwidth drops to `50–100 GB/s` one-way—a **9x–18x cliff** forcing giant MoE models onto rack-scale supernodes.
+> - **Copper racks vs optical fabrics**: **NVIDIA GB200/GB300 NVL72** wires 18 compute trays × 9 switch trays with 5,184 passive twinax cables for **`130 TB/s`** single-hop bidirectional fabric (saving >20 kW of optics and pooling `13.8–20.7 TB` HBM3e). **Huawei CloudMatrix 384 & Atlas 950** use 6,912× 400G LPO optics and UnifiedBus across 16+ racks (`384–8,192` Ascend NPUs).
+> - **NVLS cuts NVLink traffic nearly in half**: Ring AllReduce across 72 GPUs needs $2(N-1)=142$ sequential hops. **NVLS** uses `multimem.ld_reduce` and `multimem.st` to reduce inside the switch, dropping per-GPU traffic from $2\frac{N-1}{N}S$ to $\frac{N+1}{N}S$.
+> - **DeepEP & MNNVL ops**: Covers two-stage NVLink forwarding, zero-CPU **IBGDA** doorbells (~163 $\mu\text{s}$ decode latency), `nvidia-imex` setup, 72-GPU `nccl-tests`, and degraded-lane debugging.
 
 ---
 

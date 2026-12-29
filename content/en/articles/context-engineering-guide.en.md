@@ -1,5 +1,5 @@
 ---
-title: "Context Engineering Guide: Managing Context Window like RAM"
+title: "Context Engineering: A 1M Window Is Not a Log Dumpster"
 slug: context-engineering-guide
 date: 2026-06-15
 tag: Context Engineering
@@ -7,7 +7,7 @@ tagClass: tag-purple
 category: AI Agent
 series: ai-agent
 seriesOrder: 5
-description: "Treat the context window as agent virtual RAM: master Write/Select/Compress/Isolate primitives, byte-stable prefix caching rules, artifact pointer offloading, trajectory compaction schemas, and sub-agent isolation."
+description: "Even with 1M-token windows, dumping raw logs slows models down, breaks rules in the middle, and ruins cache hits. Treat context like RAM: protect 98% cache discounts, spill logs to disk, compact cleanly, and isolate noisy searches."
 extraTags:
   - Context Engineering
   - Memory Management
@@ -15,55 +15,56 @@ extraTags:
 updated: 2026-12-29
 ---
 
-## 1. Treating the Context Window Like Agent Virtual RAM
+## A 1M Window Is Not a Trash Can
 
-Even though December 2026 flagships (`Claude Opus 5.6` / `Sonnet 5.6`, `GPT-6.3 Astra`, `Gemini 4 Carbon / Helium`, `Kimi K3.2 Flash`, `Qwen4-35B-A3B`) routinely ship **1M-token windows**, dumping an entire repository and raw logs into every turn remains an anti-pattern:
+Every late-2026 flagship (`Claude Opus 5.6` / `Sonnet 5.6`, `GPT-6.3 Astra`, `Gemini 4 Carbon / Helium`, `Kimi K3.2 Flash`, `Qwen4-35B-A3B`) gives you roughly **1 million tokens** of context.
 
-1. **Attention entropy & Lost-in-the-Middle**: as sequence length $N$ grows, softmax attention dilutes signal across irrelevant tool dumps, lowering recall on critical rules tucked in the middle.
-2. **Tiered billing & TTFT spikes**: long prefixes still lengthen prefill latency and trigger pricing cliffs (for example, `GPT-6.3 Astra` doubles to `$16.00 / $60.00` above `272K` input tokens).
-3. **Context poisoning**: stale stack traces, disproven assumptions, and hallucinated intermediate thoughts remain anchored in the prompt, steering every downstream step off track.
+Dump your entire repo, 5,000 lines of `pytest` output, and last week's debugging notes into it and three things break right away:
+1. **Middle rules get ignored.** The crucial *"never touch prod tables"* line buried in the middle vanishes under noise (*Lost-in-the-Middle*).
+2. **Slow and pricey.** Long prompts drag TTFT up and trigger billing cliffs (`GPT-6.3 Astra` doubles to `$16.00 / $60.00` over `272K` input tokens).
+3. **Stale errors steer new turns.** One bad guess from step 2 stays visible and keeps nudging every future call down the wrong path.
 
-The sharpest mental model is systems architecture: **the LLM is the CPU, databases/filesystems are disk, and the context window is scarce, volatile, high-cost RAM**. Context engineering applies **Write / Select / Compress / Isolate (W-S-C-I)** like an operating system manages virtual memory.
+Think like an OS engineer: **the LLM is the CPU, disk/DB is durable storage, and the context window is scarce, expensive RAM.** Context engineering boils down to four moves: **Write, Select, Compress, and Isolate.**
 
 ```mermaid
 flowchart TB
-    subgraph DISK["Durable External Memory (Low Cost / Large)"]
-        D1["Artifact Store (Logs / Builds / Diffs)"]
+    subgraph DISK["External Storage (Cheap / Huge)"]
+        D1["Artifact Dir (Big Logs / Builds / Diffs)"]
         D2["Hybrid Index (BM25 + Vectors)"]
-        D3["Structured Scratchpad (SQLite / JSON)"]
+        D3["State Store (SQLite / JSON)"]
     end
-    subgraph RAM["Context Window (Agent Virtual RAM)"]
-        R0["Frozen Prefix (System + Sorted Tools, Byte-Stable)"]
-        R1["Active Working Set (Selected Chunks + Turn)"]
-        R2["Compacted Trajectory Schema"]
+    subgraph RAM["Context Window (Pricey RAM)"]
+        R0["Frozen Prefix (System + Sorted Tools)"]
+        R1["Working Set (Selected Slices + Current Turn)"]
+        R2["Structured Compaction JSON"]
     end
-    subgraph SUB["Isolated Sub-Agent Context"]
-        S1["Fresh Window Runs Noisy Exploration"]
-        S2["Returns Compact Evidence Pointers"]
+    subgraph SUB["Sub-Agent Fresh Window"]
+        S1["Noisy Search Runs in Isolation"]
+        S2["Returns Short Summary + File Paths"]
     end
-    DISK -->|"Select (Page-In)"| R1
-    RAM -->|"Write (Artifact Pointer Offload)"| D1
-    R1 -->|"Compress (Loss-Aware Folding)"| R2
-    R1 -->|"Isolate (Context Fork)"| S1
+    DISK -->|"Select (Page In)"| R1
+    RAM -->|"Write (Spill & Pointer)"| D1
+    R1 -->|"Compress (Fold History)"| R2
+    R1 -->|"Isolate (Fork Context)"| S1
     S1 --> S2 --> R1
 ```
 
-## 2. Byte-Stable Prefix Caching Rules (Protect 90%–98% Discounts)
+---
 
-Under December 2026 API pricing, **prefix cache hit rate dominates unit economics** (`Kimi K3.2 Flash` cache reads `$0.006/1M`, `Qwen4-35B-A3B` `$0.003/1M`, `Claude Opus 5.6` / `Sonnet 5.6` `$0.20` / `$0.10`).
+## 1. Four Boring Rules That Save 90%–98% on Cache Reads
 
-Enforce four frozen-prefix rules:
-1. **Strict immutability ordering (Static → Slow → Fast)**:
-   `System policy` → `Tool schemas (sorted deterministically)` → `Repo conventions` → `Compacted milestones` → `Dynamic timestamp / current turn / latest tool output`.
-2. **Never put dynamic fields at the top**: inserting `"Current time: 2026-12-29 16:40:12"` on line 1 invalidates the entire 20K–100K prefix every second. Place timestamps, random IDs, and trace IDs at the tail of the latest user message.
-3. **Avoid mutating `tools=[]` mid-episode**: adding or removing tool schemas rewrites the cached prefix. Enforce per-step permissions in the tool runtime rather than reshaping the schema array.
-4. **Canonical serialization**: always serialize JSON schemas and payloads with `sort_keys=True` so key-order jitter never busts cache hashes.
+In December 2026 pricing, cache hits make or break unit cost: `Kimi K3.2 Flash` reads cached tokens at `$0.006/1M`, `Qwen4-35B-A3B` at `$0.003/1M`, and `Claude Opus 5.6` / `Sonnet 5.6` at `$0.20` / `$0.10`.
 
-## 3. Write: Artifact Pointer Offloading
+1. **Static first, volatile last.** Always order: `system rules` → `tool schemas (sorted)` → `repo conventions` → `compacted milestones` → `timestamp / user turn / latest tool result`.
+2. **Never put timestamps on line 1.** `"Now: 2026-12-29 17:30:12"` at the top busts the entire 50K prefix every single second. Move dates, UUIDs, and trace IDs to the tail of the latest user message.
+3. **Don't mutate `tools=[]` mid-run.** Adding or removing a tool rewrites the prefix hash. Block unauthorized calls inside your executor instead.
+4. **Sort JSON keys.** Use `sort_keys=True` so dict ordering never silently breaks cache reuse.
 
-The fastest way to blow out agent RAM is returning a 5,000-line `pytest` log, an entire lockfile, or raw SQL rows directly into message history.
+---
 
-Use **Artifact Pointer Offloading**: spill outputs above a byte threshold (e.g., `1,600` chars) to durable storage and return only a compact handle plus head/tail preview, allowing the model to page in slices explicitly:
+## 2. Write: Spill Big Outputs to Disk, Return a Pointer
+
+Never shove 5,000 lines of test output back into chat history. Once an output passes `1,600` chars, write it to `.agent_artifacts/` and hand the model a head/tail preview plus a handle for `read_artifact_slice`:
 
 ```python
 import hashlib
@@ -97,15 +98,19 @@ def offload_tool_output(name: str, raw_text: str, max_inline_chars: int = 1600) 
     }
 ```
 
-## 4. Select: Precision Paging & Position-Bias Control
+---
 
-- **Hybrid retrieval + RRF**: pure dense vectors struggle with exact function identifiers, error codes, and file paths; pair **BM25/ripgrep lexical search + vector retrieval + Reciprocal Rank Fusion**.
-- **Dual-end constraint anchoring**: mitigate the U-shaped Lost-in-the-Middle curve by placing hard invariants concisely at both the top system block and immediately ahead of the current action.
-- **Stable meta-tool discovery**: beyond ~50 tools, expose a fixed `search_tools` meta-tool instead of dumping all schemas inline, keeping prefix hashes frozen; see [Tool Runtime & Function Calling](/en/articles/advanced-agent-tool-use-and-function-calling/).
+## 3. Select: Page In Only What Earns Its Tokens
 
-## 5. Compress: Typed Trajectory Compaction Schema
+- **Lexical + vector beats vector alone.** Pure embeddings miss exact function names, error codes, and paths. Combine **BM25 / `ripgrep` + embeddings + RRF reranking**.
+- **Repeat your sharpest rules at both ends.** Models recall the start and end best—state hard bans briefly at the top and remind again right before acting.
+- **Keep tool schemas tight.** Past ~50 tools, expose one stable `search_tools` meta-tool instead of dumping everything into the prefix ([Tool Runtime & Function Calling](/en/articles/advanced-agent-tool-use-and-function-calling/)).
 
-Naive *"summarize the conversation so far"* prompts silently drop exact filenames, line numbers, and why prior fixes failed—causing agents to repeat dead ends. Trigger compaction at a watermark (e.g., `65%` of budget), keep the frozen prefix plus the last `K` raw turns, and fold older turns into a strict schema:
+---
+
+## 4. Compress: Use a Fixed Progress JSON, Not Free-Form Summaries
+
+Asking a model to *"summarize everything above"* quietly deletes filenames, line numbers, and **which fixes already failed**—causing amnesia loops right after compaction. At ~`65%` window usage, keep the frozen prefix plus the last `K` raw turns, and fold the middle into a strict schema:
 
 ```json
 {
@@ -125,11 +130,13 @@ Naive *"summarize the conversation so far"* prompts silently drop exact filename
 }
 ```
 
-Explicitly preserving **`failed_attempts_do_not_repeat`** prevents post-compaction amnesia loops.
+`failed_attempts_do_not_repeat` is the line that stops agents from repeating dead ends after compaction.
 
-## 6. Isolate: Sub-Agent Context Forking
+---
 
-When the main planner needs to inspect 40 files or run iterative regex debugging, dumping noisy exploration directly into the primary window corrupts future reasoning. Fork a fresh sub-agent context, discard its intermediate trace on exit, and merge only a typed summary back:
+## 5. Isolate: Run Noisy Searches in a Fresh Sub-Agent Window
+
+When the planner needs to trace 40 files or iterate on a tricky regex, run it inside a fresh sub-agent context. Throw away the noisy scratchpad when it finishes and return only the short summary and file paths:
 
 ```python
 from dataclasses import dataclass
@@ -146,13 +153,13 @@ def run_isolated_subagent(
     worker_llm: Callable[[list[dict]], SubtaskReport],
     shared_constraints: str,
 ) -> dict:
-    """Execute noisy research inside a fresh window so main-agent RAM stays clean."""
+    """Run noisy exploration in a clean window; return only compact conclusions."""
     isolated_messages = [
         {"role": "system", "content": f"You are a focused research subagent.\n{shared_constraints}"},
         {"role": "user", "content": sub_goal},
     ]
     report = worker_llm(isolated_messages)
-    # Dozens of intermediate tool outputs disappear when this frame returns
+    # Intermediate tool dumps disappear with this frame
     return {
         "sub_goal": sub_goal,
         "summary": report.summary,
@@ -161,20 +168,20 @@ def run_isolated_subagent(
     }
 ```
 
-Pair parallel sub-agent spawning with backpressure and token buckets as covered in [Multi-Agent Collaboration & Concurrency](/en/articles/multi-agent-collaboration-and-concurrency/) and [CLI Coding Agent Architecture](/en/articles/cli-coding-agent-governed-agent-os-architecture/).
+Add backpressure and token buckets whenever spawning sub-agents in parallel ([Multi-Agent Concurrency](/en/articles/multi-agent-collaboration-and-concurrency/), [CLI Coding Agent Architecture](/en/articles/cli-coding-agent-governed-agent-os-architecture/)).
 
 ---
 
 ## Frequently Asked Questions (FAQ)
 
-### Q1: Why bother with context engineering when frontier models have 1M-token windows?
-A 1M window answers *"can it fit?"*, not *"will attention recall the critical constraint accurately, fast, and cheaply?"* Oversized contexts spike TTFT, trigger higher pricing tiers, dilute signal via Lost-in-the-Middle, and carry stale errors that poison downstream reasoning.
+### Q1: Why bother with context engineering when models have 1M windows?
+A 1M window tells you what *fits*, not what stays fast, accurate, or cheap. Huge prompts slow TTFT, hit billing cliffs, dilute middle rules, and carry stale errors that steer later turns wrong.
 
-### Q2: How do teams accidentally destroy Prompt Prefix Caching?
-Placing dynamic timestamps, user IDs, or randomized tool orders at the top of system prompts—or reshaping `tools=[]` mid-session—mutates prefix bytes and forces 100% cache misses. Always order static → slow → fast and serialize JSON with `sort_keys=True`.
+### Q2: What breaks prompt caching by accident most often?
+Putting timestamps, user IDs, or UUIDs at the top of the system prompt, or mutating `tools=[]` mid-session. Order static → dynamic and serialize JSON with `sort_keys=True`.
 
-### Q3: Why do agents repeat already-failed fixes right after history compaction?
-Free-form summaries routinely compress away *which attempts failed and why*. Enforce a structured compaction schema containing `failed_attempts_do_not_repeat`, `verified_facts`, and artifact handles while keeping the last `K` raw turns intact.
+### Q3: Why do agents retry dead ends right after summarizing history?
+Free-form summaries drop *what failed and why*. Use a typed JSON progress block keeping `failed_attempts_do_not_repeat` alongside artifact handles, and keep the last `K` raw turns intact.
 
-### Q4: Which tasks benefit most from sub-agent context isolation?
-Tasks with **high exploration noise and compact conclusions**—tracing cross-repo call graphs, scanning dozens of docs, or running iterative test probes. The parent planner receives only verified summaries and file pointers, preserving high signal-to-noise ratio.
+### Q4: Which tasks should always run in an isolated sub-agent?
+Anything with **huge exploration noise and a tiny conclusion**: tracing call graphs across 40 files, skimming long docs for one flag, or debugging a regex.

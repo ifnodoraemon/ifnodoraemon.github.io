@@ -1,5 +1,5 @@
 ---
-title: "SGLang vs vLLM: Prefix Caching, Structured Outputs, and Reproducible Evaluation"
+title: "SGLang vs vLLM: Prefix Caching, JSON Jump-Forward & Honest Benchmarking"
 slug: sglang-vs-vllm-architecture
 date: 2026-09-18
 tag: Engine Architecture
@@ -7,7 +7,7 @@ tagClass: tag-cyan
 category: Inference Systems
 series: llm-inference
 seriesOrder: 18
-description: "Deep technical comparison of vLLM V1 (EngineCore, unified token budget, Piecewise CUDA Graph) and SGLang (RadixCache, zero-overhead overlap scheduler, Jump-Forward) with an open-loop Poisson benchmark script."
+description: "Before arguing which engine is 2x faster, check whether the benchmark ran a closed loop. Plain comparison of vLLM V1 vs SGLang internals plus a runnable open-loop Poisson script."
 featured: true
 featuredStats:
   - label: Engines
@@ -19,67 +19,80 @@ featuredStats:
 updated: 2026-12-29
 ---
 
-## 1. Core Architectural Paths
+## Check the Benchmark Script Before Starting a Flame War
 
-Both **vLLM (V1 architecture)** and **SGLang** support continuous batching, chunked prefill, prefix caching, speculative decoding, and constrained outputs, yet they optimize around subtly different scheduling philosophies:
+Every two weeks someone posts *"SGLang crushes vLLM by 2x."* Open the script and it is usually a fixed-concurrency loop (`concurrency=64`) waiting for each reply before sending the next.
 
-- **vLLM V1**: prioritizes **broad ecosystem portability and clean execution isolation**. It decouples API servers from `EngineCore`, replaces separate prefill/decode queues with a **unified flat token-budget scheduler**, indexes KV blocks via **chained-hash APC (Automatic Prefix Caching)**, and compiles **Piecewise CUDA Graphs** around dynamic attention kernels.
-- **SGLang**: prioritizes **heavy prefix reuse and minimal CPU dispatch overhead**. It pairs **RadixAttention (compressed radix tree KV reuse)** with cache-aware `sglang-router`, a **Zero-Overhead Overlap Scheduler** (overlapping CPU batching with GPU execution), and **Jump-Forward decoding** inside constrained generation.
+That hides the exact failure that kills production: **when a server slows down, a closed-loop client politely slows down too**, masking runaway queues and exploding `TTFT P99`.
+
+Here is how vLLM V1 and SGLang actually differ under the hood, followed by a clean open-loop Poisson script you can run on your own GPUs.
+
+---
+
+## 1. Two Engines, Two Different Bets
+
+Both **vLLM V1** and **SGLang** ship continuous batching, chunked prefill, prefix caching, speculative decoding, and constrained outputs. They differ in what they optimize first:
+
+- **vLLM V1**: built for **broad hardware/model coverage and clean isolation**. It moves HTTP and tokenization out of `EngineCore`, merges prefill and decode under one flat token budget, tracks prefix hits via chained-hash block tables (APC), and records Piecewise CUDA Graphs around dynamic attention.
+- **SGLang**: built for **heavy prefix sharing and low CPU dispatch overhead**. It pairs a compressed radix trie (`RadixCache`) with cache-aware `sglang-router`, hides Python prep inside an overlap scheduler, and fast-forwards predictable JSON boilerplate with **Jump-Forward**.
 
 ```mermaid
 flowchart TB
-    subgraph VLLM["vLLM V1 Architecture"]
-        VA["API Server (Tokenizer / Detokenizer)"] --> VB["EngineCore (Isolated Process / ZMQ)"]
-        VB --> VC["Unified Token-Budget Scheduler"]
+    subgraph VLLM["vLLM V1"]
+        VA["API Process (Tokenize / SSE)"] --> VB["EngineCore (Isolated / ZMQ)"]
+        VB --> VC["Flat Token-Budget Scheduler"]
         VC --> VD["Chained-Hash Block Table (APC)"]
-        VD --> VE["Piecewise CUDA Graph Execution"]
+        VD --> VE["Piecewise CUDA Graph"]
     end
-    subgraph SGLANG["SGLang Architecture"]
-        SA["sglang-router (Cache-Aware Tree Router)"] --> SB["Overlap Scheduler (CPU Lookahead)"]
-        SB --> SC["RadixCache (LRU Prefix Trie)"]
-        SC --> SD["XGrammar / Jump-Forward Decoding"]
+    subgraph SGLANG["SGLang"]
+        SA["sglang-router (Prefix-Aware)"] --> SB["Overlap Scheduler (CPU Lookahead)"]
+        SB --> SC["RadixCache (Prefix Trie)"]
+        SC --> SD["XGrammar + Jump-Forward"]
         SD --> SE["CudaGraphRunner + FlashInfer"]
     end
 ```
 
-## 2. Prefix Reuse Internals: Chained-Hash APC vs RadixCache
+---
 
-Both engines manage non-contiguous physical **paged KV blocks**, yet diverge in index topology and eviction behavior:
+## 2. Prefix Reuse: Hash Table vs Radix Trie
 
-| Dimension | vLLM V1 APC (Chained-Hash Table) | SGLang RadixCache (Compressed Trie) |
-|-----------|----------------------------------|-------------------------------------|
-| **Index structure** | Fixed-size block (`e.g., 16 tokens`) hash chain: `hash(parent_hash, block_tokens)` | Compressed radix trie with variable-length edges split/merged dynamically on shared prefixes |
-| **Match granularity** | Block-aligned boundaries; partial trailing blocks are not shared | Arbitrary token-prefix matching (backed by paged KV slots); agile for short branching prompts |
-| **Eviction policy** | Reference-counted LRU queue of free blocks | LRU eviction starting from **zero-ref leaves**, naturally preserving high-fanout root prefixes |
-| **Multi-replica routing** | Relies on upstream gateway (e.g., prefix-aware router) | Ships native `sglang-router` with approximate trie affinity and load fallback |
-| **Lookup profile** | $O(L / B)$ hash lookups, trivially parallelized | Depth scales with branch points; requires careful locking under extreme fork churn |
+Both store non-contiguous paged KV blocks ([PagedAttention Internals](/en/articles/pagedattention-memory-virtualization/)). They differ in lookup and eviction:
 
-> **Operational reminder**: Regardless of engine choice, placing dynamic timestamps, random `request_id` values, or reshuffled tool schemas at the top of a system prompt drops prefix hit rates from `80%+` straight to `0%`. See [vLLM Production Serving Guide](/en/articles/vllm-serving-guide/) and [PagedAttention Internals](/en/articles/pagedattention-memory-virtualization/).
+| Area | vLLM V1 APC (Chained Hash) | SGLang RadixCache (Trie) |
+|------|----------------------------|--------------------------|
+| **Index** | Fixed blocks (e.g. `16` tokens): `hash(prev_hash, tokens)` | Compressed trie split/merged on shared prefixes |
+| **Granularity** | Block-aligned; partial tail stays unshared | Arbitrary prefix matches (paged underneath) |
+| **Eviction** | Ref-counted LRU queue of free blocks | Evicts **zero-ref leaves** first, keeping hot roots alive |
+| **Multi-replica routing** | Needs upstream prefix-aware gateway | Ships `sglang-router` out of the box |
+| **Lookup cost** | Simple $O(L/B)$ hash lookups | Scales with branch depth; watch lock contention |
 
-## 3. Scheduler Overhead: `EngineCore` Isolation vs Overlap Scheduling
+> Put a timestamp or random `request_id` on line 1 of your system prompt and *both* engines drop to `0%` hit rate ([vLLM Serving Guide](/en/articles/vllm-serving-guide/)).
 
-At high concurrency with short generations, **Python-side scheduling, metadata packing, and sampling prep easily outlast the GPU decode kernel**, creating utilization bubbles.
+---
 
-1. **vLLM V1 approach**:
-   - **Process isolation**: keeps HTTP parsing, tokenization, and SSE streaming out of `EngineCore` to avoid GIL contention inside the hot loop.
-   - **Flat token budget**: schedules prefill and decode tokens together under `max_num_batched_tokens`, preventing long incoming prompts from spiking decode TPOT across existing users.
-   - **Piecewise CUDA Graphs**: captures norms, projections, RoPE, and MLP/MoE blocks while leaving variable-length attention eager—retaining dynamic batching without sacrificing graph launch savings.
-2. **SGLang approach**:
-   - **Zero-Overhead Overlap Scheduler**: prepares batch metadata, radix lookups, and host-to-device copies for step $t+1$ on the CPU while the GPU executes step $t$.
-   - **Cache-aware ordering**: prioritizes waiting requests with the longest matched prefix (LPM heuristic) to cut redundant prefill compute during traffic bursts—paired with anti-starvation guards for cold requests.
+## 3. At High Short-Request QPS, Python Becomes the Bottleneck
 
-## 4. Structured Outputs & Jump-Forward Acceleration
+When one GPU serves 100+ short requests per second, Python batch prep easily takes longer than the decode kernel itself—leaving GPU bubbles.
 
-Both engines integrate **XGrammar** (compiled pushdown/FSM bitmasks masking illegal tokens to $-\infty$ before sampling; see [Structured Output & Constrained Decoding with XGrammar](/en/articles/structured-output-constrained-decoding-xgrammar-fsm/)).
+- **vLLM V1** isolates `EngineCore` away from HTTP GIL contention, chunks new prefills inside `max_num_batched_tokens` so they stop stalling active decoders, and uses Piecewise CUDA Graphs to cut launch overhead.
+- **SGLang** overlaps CPU batch building for step `t+1` while the GPU executes step `t`, and orders waiting queues by longest prefix match first (with starvation guards for cold prompts).
 
-SGLang additionally emphasizes **Jump-Forward decoding**: when a JSON schema dictates deterministic boilerplate spans such as `{"status": "` or `", "score": `, the engine skips single-token autoregressive steps and injects the deterministic segment in one prefill step. Always verify tokenizer boundary alignment when benchmarking verbose schemas.
+---
 
-## 5. Minimal Serving Baselines
+## 4. Structured Outputs & Jump-Forward
 
-Always verify CLI flags against the exact release tag in production rather than copying older minor-version scripts:
+Both plug in **XGrammar** to mask illegal tokens to $-\infty$ before sampling ([XGrammar Constrained Decoding](/en/articles/structured-output-constrained-decoding-xgrammar-fsm/)).
+
+SGLang adds **Jump-Forward**: predictable boilerplate like `{"status": "` or `", "score": ` skips single-token decode steps and runs through one prefill pass instead. Double-check tokenizer boundaries on verbose schemas.
+
+---
+
+## 5. Minimal Starting Commands
+
+Check `--help` against your installed release tag before pinning prod flags:
 
 ```bash
-# vLLM (V1 baseline)
+# vLLM V1
 python3 -m vllm.entrypoints.openai.api_server \
   --model Qwen/Qwen4-35B-A3B \
   --enable-prefix-caching \
@@ -87,25 +100,20 @@ python3 -m vllm.entrypoints.openai.api_server \
   --max-num-batched-tokens 8192 \
   --port 8000
 
-# SGLang (RadixAttention + FlashInfer baseline)
+# SGLang
 python3 -m sglang.launch_server \
   --model-path Qwen/Qwen4-35B-A3B \
   --attention-backend flashinfer \
   --port 30000
 ```
 
-For multi-replica routing across nodes, pair either engine with a KV-aware gateway as detailed in [K8s AI Inference Gateway, LWS & KV-Cache Routing](/en/articles/k8s-ai-inference-gateway-lws-kv-cache-routing/).
+In multi-replica setups, front either with a KV-aware gateway ([K8s AI Inference Gateway & LWS](/en/articles/k8s-ai-inference-gateway-lws-kv-cache-routing/)).
 
-## 6. Reproducible Benchmarking: Why Closed-Loop Loops Lie
+---
 
-Running fixed concurrency (`concurrency=64`) in a tight loop creates a **closed-loop illusion**: whenever the server slows down, client request rate slows down automatically, masking real queuing collapse and `TTFT P99` spikes.
+## 6. Runnable Open-Loop Poisson Benchmark
 
-Production selection requires an **open-loop Poisson arrival generator** at fixed arrival rate $\lambda$ (req/s) across three isolated scenarios:
-1. **Cold cache**: unique prompt prefixes measuring raw prefill compute and memory bandwidth;
-2. **Warm shared prefix**: realistic multi-turn agent traffic (`8K` shared system prompt + growing suffix);
-3. **Structured JSON load**: realistic grammar constraints capturing both compilation overhead and steady-state `TPOT`.
-
-Here is a self-contained `aiohttp` open-loop harness reporting `TTFT`, `TPOT`, and **SLO Goodput**:
+Real users never slow down politely because your queue grew. Run three separate open-loop passes: **cold cache**, **warm shared prefix**, and **JSON schema output**. This script needs only `aiohttp`:
 
 ```python
 import asyncio
@@ -166,7 +174,7 @@ async def run_open_loop(url, model, rps=4.0, total_reqs=80, warm_prefix=True, ma
             prefix = shared if warm_prefix else f"UNIQUE-{seed}-{i}: " + ("nonce " * 200)
             prompt = f"{prefix}\nSummarize ticket #{i} in JSON with fields id, priority, action."
             tasks.append(asyncio.create_task(send_one(session, url, model, prompt, max_tokens, timeout)))
-            # Exponential inter-arrival gaps model Poisson open-loop traffic
+            # Exponential gaps model open-loop Poisson arrivals
             t_next += rng.expovariate(rps)
             sleep_s = t_next - time.perf_counter()
             if sleep_s > 0:
@@ -182,24 +190,24 @@ async def run_open_loop(url, model, rps=4.0, total_reqs=80, warm_prefix=True, ma
           f"Goodput(<=1s,<=40ms)={len(good)/total_reqs*100:.1f}%")
 
 if __name__ == "__main__":
-    # Point at vLLM (:8000) vs SGLang (:30000) on identical hardware, weights, and seed
+    # Point at :8000 (vLLM) vs :30000 (SGLang) with identical GPUs, weights, and seed
     asyncio.run(run_open_loop("http://127.0.0.1:8000/v1/chat/completions", "Qwen/Qwen4-35B-A3B"))
 ```
 
-To translate measured Goodput curves into GPU fleet sizing and SLO headroom, read our companion chapter [LLM Inference SLO, Goodput & Capacity Planning](/en/articles/llm-inference-slo-goodput-capacity-planning/).
+Convert that Goodput curve into exact GPU counts with [LLM Inference SLO & Capacity Planning](/en/articles/llm-inference-slo-goodput-capacity-planning/).
 
 ---
 
 ## Frequently Asked Questions (FAQ)
 
 ### Q1: Is SGLang always faster than vLLM?
-No. Heavy shared prefixes, branching multi-turn agent trees, and verbose JSON schemas often favor SGLang's RadixCache and Jump-Forward decoding. Conversely, heterogeneous model coverage, broad hardware support, and mature platform integrations frequently favor vLLM V1. Always benchmark both on identical GPUs, quantization, and open-loop traces.
+No. Heavy shared prefixes, branching agents, and verbose JSON schemas favor SGLang; broad hardware support and platform integrations often favor vLLM V1. Measure both on identical hardware with open-loop traces.
 
 ### Q2: Why report cold cache, warm cache, and `TTFT P99` together?
-Reporting only average throughput or best-case warm cache hides queuing collapse. Cold runs expose pure prefill limits, warm runs quantify prefix reuse, and `TTFT P99` / Goodput reflect whether live users hit unacceptable latency tails.
+Best-case averages hide queueing pain. Cold runs expose raw prefill capacity, warm runs quantify reuse, and `TTFT P99` shows whether peak-hour users actually stall.
 
-### Q3: Why do closed-loop fixed-concurrency benchmarks overestimate capacity?
-Because clients wait for completions before issuing new requests, slowing servers silently throttle incoming load. Real traffic arrives independently (open-loop); once arrival rate exceeds service capacity $\mu$, queues grow unboundedly and shatter SLOs.
+### Q3: Why do fixed-concurrency loops overstate serving capacity?
+Slowing servers automatically slow down closed-loop clients. Real arrivals keep coming until queues blow past your latency SLO.
 
-### Q4: Why can prefix caching stay near 0% hit rate even after enabling the flag?
-Common culprits include dynamic timestamps, UUIDs, or randomized tool ordering placed at the top of system prompts, or stateless round-robin load balancers scattering consecutive turns across different replicas with separate local KV caches.
+### Q4: Why can prefix caching stay near 0% even when enabled?
+Check for timestamps, user IDs, or shuffled tools at the top of system prompts—or round-robin load balancers splitting one conversation across different GPUs.

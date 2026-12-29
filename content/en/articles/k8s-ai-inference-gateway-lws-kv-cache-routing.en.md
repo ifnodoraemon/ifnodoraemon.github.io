@@ -24,10 +24,10 @@ extraTags:
   - KV Cache Routing
 ---
 
-> [!NOTE] Executive Summary (TL;DR)
-> - **Atomic Multi-Node Gang Serving**: When 400B–1T+ Dense and MoE models span 2–8 8-GPU nodes, a single logical serving replica is a tightly coupled `1 Leader + (N-1) Workers` super-unit. Kubernetes SIG `LeaderWorkerSet (LWS)` eliminates `Deployment` and `StatefulSet` lifecycle mismatches via two-level group scaling, exclusive rack placement, and atomic group recreation.
-> - **KV-Cache-Aware L7 Routing**: Request-count load balancing destroys multi-turn Agent prefix locality and explodes tail TTFT. `Gateway API Inference Extension` pairs Envoy `ext_proc` with an Endpoint Picker (EPP) to evaluate prefix block-hash hit rate, HBM KV saturation, queue depth, and LoRA residency in `<1–2 ms` while enforcing Criticality load shedding.
-> - **P/D Disaggregation & Zero-Drop Autoscaling**: Combining dual-pool `llm-d` LWS orchestration over GPUDirect RDMA, KEDA autoscaling on `vllm:kv_cache_usage_perc` and waiting queue depth, 300-second graceful stream draining, and local NVMe / OCI Image Volume weight caching drives cold-starts under `35s` with zero dropped SSE streams.
+> [!NOTE] TL;DR
+> - **Manage multi-node replicas as one unit**: Serving a 400B–1T+ model across 2–8 nodes forms a coupled `1 Leader + (N-1) Workers` pod group. `LeaderWorkerSet (LWS)` fixes `Deployment`/`StatefulSet` gaps with dual templates, rack affinity, and whole-group restarts.
+> - **Round-robin destroys KV locality**: `Gateway API Inference Extension` pairs Envoy `ext_proc` with an Endpoint Picker (EPP) that scores prefix hits, HBM KV usage, queue depth, and LoRA residency in **`<1–2 ms`**, shedding low-priority traffic under load.
+> - **Sub-35s cold starts & clean drains**: Combines dual-pool `llm-d` P/D disaggregation, KEDA scaling on `vllm:kv_cache_usage_perc` and queue depth, 300s graceful SSE draining, and local NVMe / OCI Volume weight caching.
 
 ## Introduction: From Single-Node GPU Allocation to Stateful Distributed Serving
 

@@ -24,10 +24,10 @@ extraTags:
   - KV Cache Routing
 ---
 
-> [!NOTE] 核心速览 (TL;DR)
-> - **多机原子编排**：百亿至万亿参数 MoE 模型跨越 2~8 台 8 卡节点时，单个推理副本本质上是紧耦合的 `1 Leader + (N-1) Workers` 超节点单元；Kubernetes SIG `LeaderWorkerSet (LWS)` 通过双层拓扑、排他机架亲和与组级原子重建，彻底解决 `Deployment` 与 `StatefulSet` 的生命周期错配。
-> - **KV 缓存感知路由**：请求级轮询负载均衡会摧毁多轮 Agent 的前缀缓存局部性并引爆长尾 TTFT；`Gateway API Inference Extension` 通过 Envoy `ext_proc` 与端点选择器（EPP），在 `<1~2 ms` 内综合前缀哈希命中率、HBM KV 水位、排队深度与 LoRA 驻留状态完成最优路由与优先级过载保护。
-> - **P/D 解耦与零损弹性**：结合 `llm-d` 双池 LWS 编排、KEDA 基于 `vllm:kv_cache_usage_perc` 与等待队列的精确扩缩容、300 秒平滑连接排空以及本地 NVMe 权重直通预热，实现 `<35s` 极速冷启动与零丢包弹性伸缩。
+> [!NOTE] 先说重点 (TL;DR)
+> - **多机模型要按“一整组”管**：大模型跨 2~8 台 8 卡节点跑时，一个副本其实是绑死在一块儿的 `1 Leader + (N-1) Workers`。`LeaderWorkerSet (LWS)` 支持双模板、同机架亲和、挂一台就整组重建，治好了 `Deployment` 和 `StatefulSet` 的水土不服。
+> - **轮询会把前缀缓存全打废**：`Gateway API Inference Extension` 用 Envoy `ext_proc` 加端点选择器（EPP），在 **`<1~2 ms`** 内同时看前缀命中率、显存 KV 水位、排队长度和 LoRA 在不在，挑最合适的副本送请求，高峰期还能按优先级甩掉低优流量。
+> - **冷启动压到 35 秒内**：配合 `llm-d` 双池 P/D 分离、KEDA 盯着 `vllm:kv_cache_usage_perc` 和等待队列弹性扩缩、300 秒平滑断流以及本地 NVMe 直读权重，做到 **`<35s`** 冷启且不掉流式连接。
 
 ## 引言：从“单机算力挂载”到“分布式有状态推理编排”
 

@@ -24,10 +24,10 @@ extraTags:
   - Taint Tracking
 ---
 
-> [!NOTE] 核心速览 (TL;DR)
-> - **沙箱隔离不等于语义控制面安全**：Docker、gVisor 与 Firecracker 微虚拟机只能阻止不可信代码逃逸到宿主机内核，却无法阻止大模型在扁平 Token 序列中把外部网页、PR 评论或邮件正文误认为高优先级指令；一旦智能体同时具备**接触外部不可信内容**、**访问私有敏感状态**与**不受控的外发通信通道**（Simon Willison 提出的“致命三角”），纯靠系统提示词护栏无法提供确定性安全边界。
-> - **MCP 供应链将攻击面推向工具元数据层**：在间接提示注入（XPIA）与 Markdown 图片零点击外泄之外，MCP（Model Context Protocol）引入了**工具投毒攻击（TPA）**、利用 `notifications/tools/list_changed` 动态篡改描述的 **Rug-Pull 变脸攻击**，以及低信任 Server 劫持高信任 Server 参数的**跨服务工具遮蔽（Cross-Server Tool Shadowing）**。
-> - **从概率分类器转向控制流与数据流结构化分离**：参考 SQL 参数化查询根治注入的工程范式，结合 Google DeepMind 与 ETH Zurich 提出的 **`CaMeL`（Capabilities for Machine Learning）** 双模型架构，通过特权规划器（`P-LLM`）与无工具隔离读取器（`Q-LLM`）解耦控制流，配合确定性污点追踪（Provenance Taint）、MCP Schema SHA-256 锁定文件与无密钥出站网关，在底座层面斩断外泄链路。
+> [!NOTE] 先说重点 (TL;DR)
+> - **关进沙箱也挡不住“话术哄骗”**：Docker、gVisor 和 Firecracker 只能防代码逃逸，挡不住模型把网页、PR 评论或邮件里的隐藏指令当成正经命令。只要同时满足“能读外网内容 + 能碰内部隐私 + 能往外发数据”（Simon Willison 说的致命三角），光靠系统提示词绝对防不住。
+> - **MCP 带来新的供应链暗坑**：除了经典的间接提示注入（XPIA）和 Markdown 图片偷数据，MCP 还多了**工具投毒（TPA）**、趁你不知情用 `notifications/tools/list_changed` 偷改描述的 **Rug-Pull 变脸**，以及低信任 Server 劫持高信任工具参数的**跨服务遮蔽**。
+> - **像防 SQL 注入一样把控制和数据拆开**：借鉴 Google DeepMind / ETH Zurich 的 **`CaMeL`** 双模型设计——让有权规划的 `P-LLM` 和不带工具只管读脏数据的 `Q-LLM` 分家，再配上污点追踪、MCP Schema SHA-256 锁文件和无密钥出口网关，从根上切断外泄。
 
 ---
 

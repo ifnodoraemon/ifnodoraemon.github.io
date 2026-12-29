@@ -24,10 +24,10 @@ extraTags:
   - FP8
 ---
 
-> [!NOTE] Executive Summary (TL;DR)
-> - **Crushing the Elementwise HBM Wall**: Executing Residual Add, RMSNorm, and dynamic FP8 quantization as separate PyTorch eager ops generates **15–27 Bytes/elem** of HBM round-trip traffic; fusing them into a single register-resident kernel slashes traffic to **7 Bytes/elem** (**2.1x–3.9x** compression) while eliminating repeated kernel launch overheads.
-> - **Microarchitectural Execution Mastery**: Saturate memory channels via **128-bit vectorized loads (`uint4` moving 512 Bytes/Warp per instruction)**, eliminate 32-way SRAM stalls through **Shared Memory padding and XOR swizzling**, and replace shared-memory barrier trees with **zero-SRAM `__shfl_down_sync` warp register shuffles**.
-> - **End-to-End Production Stack**: Progress from a low-level vectorized CUDA C++ fused RMSNorm kernel to the exact **OpenAI Triton fused Residual + RMSNorm + Dynamic Per-Token FP8 (`e4m3fn`) kernel** powering [vLLM](/en/articles/vllm-serving-guide/) and SGLang, complete with `torch.library.custom_op` CUDA Graph capture and Nsight Compute (`ncu`) diagnosis.
+> [!NOTE] TL;DR
+> - **Stop bouncing tensors to HBM**: Running residual add, RMSNorm, and dynamic FP8 quant as separate PyTorch ops moves **`15–27 Bytes/elem`**. Fuse them in registers to drop traffic to **`7 Bytes/elem`** (**`2.1x–3.9x` less memory traffic**) with one launch.
+> - **Three hardware tricks that matter**: **`uint4` 128-bit vectorized loads** (512 Bytes/warp), **Shared Memory Padding + XOR Swizzling** to avoid 32-way bank conflicts, and **`__shfl_down_sync` warp shuffles** for fast reductions.
+> - **Ship it into real engines**: Walks from CUDA C++ kernels to the fused **Triton Residual + RMSNorm + Per-Token FP8 (`e4m3fn`)** path used in [vLLM](/en/articles/vllm-serving-guide/) / SGLang, wired through `torch.library.custom_op`, CUDA Graphs, and `ncu` profiling.
 
 ## Introduction: The Hidden Latency Black Hole Between GEMMs
 

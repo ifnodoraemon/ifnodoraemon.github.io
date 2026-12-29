@@ -1,5 +1,5 @@
 ---
-title: "多 LoRA 并发推理架构：S-LoRA、Punica BGMV 与 SGMV 内核实战"
+title: "多 LoRA 并发推理：一台机器怎么同时服务 500 个客户而不炸显存"
 slug: multi-lora-serving-slora-punica-bgmv-sgmv
 date: 2026-12-29
 tag: 多租户推理
@@ -7,74 +7,79 @@ tagClass: tag-cyan
 category: 推理系统
 series: llm-inference
 seriesOrder: 19
-description: "深入拆解单基座多租户 LoRA 并发推理引擎：S-LoRA 统一分页显存池、适配器显存计算、Punica BGMV/SGMV 分组矩阵乘核设计、LRU 换入换出与防抖动路由策略。"
+description: "500 个客户各微调一套 32B LoRA，全合并部署得 32TB 显存，拆开算其实每家只多不到 300MB。聊聊 S-LoRA 统一分页池、Punica 的 BGMV/SGMV 内核和防 PCIe 抖动路由。"
 updated: 2026-12-29
 ---
 
-## 一、为什么多租户 SaaS 不能为每个客户部署一个完整副本？
+## 500 个客户，非得买 32TB 显存吗？
 
-假设平台服务 `500` 个企业客户，每个客户基于 `32B`（BF16 权重约 `64 GB`）开源基座微调了一套私有风格或域知识 LoRA（秩 $r = 16$）。如果傻瓜式地把每个 LoRA 合并进基座独立部署，需要 $500 \times 64\text{ GB} = 32\text{ TB}$ 显存——商业上完全不可行。
+假设你做了个企业 SaaS，500 家客户都在 `32B` 模型（BF16 约 `64 GB` 权重）上微调了一套专属客服 LoRA。
 
-**多 LoRA 并发服务（Multi-LoRA Serving）**把共享基座权重常驻显存，仅在运行时为不同请求动态挂载各自的低秩旁路矩阵：
+要是傻乎乎把每个 LoRA 合并进基座、一人起一个独立服务，光是装权重就要 $500 \times 64\text{ GB} = 32\text{ TB}$ 显存——公司还没赚钱，卡钱先烧破产了。
+
+好在 LoRA 的数学结构天生适合拼车：**大家共用一份 `64 GB` 的基座 $W_0$，每家只带俩小薄片 $A_i, B_i$**。同一批请求进来，基座算一遍，各家再把自己的小旁路加上去：
 
 $$y = x W_0 + \frac{\alpha}{r} (x A_i) B_i$$
 
-其中 $W_0 \in \mathbb{R}^{d_{\text{in}} \times d_{\text{out}}}$ 由全部请求共享，而 $A_i \in \mathbb{R}^{d_{\text{in}} \times r}$、$B_i \in \mathbb{R}^{r \times d_{\text{out}}}$ 属于第 $i$ 个请求指定的适配器。
-
 ```mermaid
 flowchart TB
-    subgraph REQ["混合异构 Batch (同一前向步)"]
-        R1["Req 1 (LoRA-A)"]
-        R2["Req 2 (LoRA-B)"]
-        R3["Req 3 (LoRA-A)"]
-        R4["Req 4 (Base Only)"]
+    subgraph REQ["同一批混进来的请求"]
+        R1["请求 1 (客户 A 的 LoRA)"]
+        R2["请求 2 (客户 B 的 LoRA)"]
+        R3["请求 3 (客户 A 的 LoRA)"]
+        R4["请求 4 (纯基座无 LoRA)"]
     end
-    subgraph BASE["共享基座算子"]
-        W0["x @ W_0 (标准稠密 GEMM, Tensor Core 高效)"]
+    subgraph BASE["共享主干"]
+        W0["x @ W_0 (算一遍大家全用)"]
     end
-    subgraph LORA["Punica / S-LoRA 旁路算子"]
-        SEG["按 Adapter ID 排序 / 索引映射"]
-        SGMV["SGMV (Prefill: 连续变长矩阵乘)"]
-        BGMV["BGMV (Decode: 逐 Token 聚合访存)"]
+    subgraph LORA["Punica / S-LoRA 旁路"]
+        SEG["按 LoRA ID 分类索引"]
+        SGMV["SGMV (Prefill: 同客户的凑一块算)"]
+        BGMV["BGMV (Decode: 一次核函数全收集)"]
     end
     REQ --> W0
     REQ --> SEG
     SEG --> SGMV
     SEG --> BGMV
-    W0 --> SUM["元素级残差相加: y = y_base + scale * y_lora"]
+    W0 --> SUM["相加输出结果: y = y_base + scale * y_lora"]
     SGMV --> SUM
     BGMV --> SUM
 ```
 
-## 二、显存账本：一个 Rank-16 LoRA 到底占多少字节？
+---
 
-严格核算显存（以标准 LLaMA/Qwen 风格 `32B`、`64` 层、隐藏维度 `d = 5120`、FFN `17408`、`7` 个线性投影全挂 `q/k/v/o/gate/up/down` 的近似估算为例；实际按具体模型 `config.json` 的 `num_attention_heads` / `num_key_value_heads` 计算）：
+## 一、先算账：一个 rank-16 LoRA 到底占多大？
 
-单层仅以简化对称维度 $d_{\text{in}} \approx d_{\text{out}} = 5120$ 举例，一个投影的 $A + B$ 参数量为 $r(d_{\text{in}} + d_{\text{out}}) = 16 \times 10240 = 163{,}840$；乘以 BF16（`2 Bytes`）约为 `320 KB`。以典型 Qwen2.5-32B 级 GQA 架构为例，全 7 投影、64 层、`r = 16`、BF16 完整 LoRA 权重通常在 **`~250–300 MB`** 量级。
+拿常见 `32B`（64 层、隐藏维度 `d = 5120`、GQA 架构）粗算一下：简化到对称维度 $d_{\text{in}} \approx d_{\text{out}} = 5120$、秩 `r = 16`、BF16（`2 Bytes`），一个线性层的 $A + B$ 只有 $16 \times 10240 = 163{,}840$ 个参数，差不多 **`320 KB`**。全部 7 个投影（`q/k/v/o/gate/up/down`）× 64 层算下来，一套完整 LoRA 通常也就 **`250–300 MB`**（精确字节数按具体模型 `config.json` 算）。
 
-> **关键发现**：即便 `1,000` 个独立 LoRA 全部放在主机内存（Host DRAM），也仅需 **`~250–300 GB` DDR5**；GPU HBM 里留出 `8–16 GB` 活跃适配器槽位，即可同时高频服务数十个并发热适配器！
+这账一算出来，世界都亮了：
+- `1,000` 个客户的 LoRA 全塞在主机内存 DDR5 里，只要 **`250–300 GB`**；
+- 显卡 HBM 里匀出 `8–16 GB` 当热缓存，就能同时接住几十个活跃客户！
 
-## 三、S-LoRA 统一分页显存池（Unified Paging）
+---
 
-在没有统一分页前，系统必须同时给 **KV Cache** 和 **LoRA 权重** 划出两块死板静态池：一旦某时段请求全是超长文档但只有 `2` 个适配器，LoRA 池闲置浪费；反之高租户并发短文本时，KV 池又白白空转。
+## 二、S-LoRA 统一分页：别让显存分成两块互相干瞪眼
 
-**S-LoRA** 借鉴了 [PagedAttention](/articles/pagedattention-memory-virtualization/) 的思想，把 KV Cache 槽位与不同秩（$r=8, 16, 32, 64$）的 LoRA 矩阵切片统一交由**同构分页内存池（Unified Memory Pool）**按需分配：
-- **页宽对齐**：将固定内存页大小匹配模型隐藏维度，按秩的倍数分配连续页段；
-- **消除外部碎片**：适配器逐出后释放的页立刻可以被 KV Cache 复用（反之亦然）；
-- **异步 PCIe 预取**：趁 GPU 执行第 $t$ 层计算时，通过独立 CUDA Stream 异步 DMA 拉取下一批需要激活的 LoRA 权重，掩盖主机到显卡的传输延迟（前提是启用了 Pinned Memory）。
+早期的笨办法是把显存硬切成两半：一半专存 KV Cache，一半专存 LoRA。结果白天长文档一多、只来了 2 个客户，LoRA 池闲到长草，KV 池却先 OOM 了；晚上几十个小客户涌进来，情况又倒过来。
 
-## 四、Punica 核心内核：BGMV 与 SGMV 到底差在哪里？
+**S-LoRA** 直接把 [PagedAttention](/articles/pagedattention-memory-virtualization/) 的分页池扩成一家人——**KV Cache 和不同秩（`r = 8, 16, 32, 64`）的 LoRA 切片住同一个页池**：
+- 踢掉一个冷 LoRA 腾出来的页，下一毫秒就能拿去存 KV Cache；
+- 顺便开一条异步 CUDA Stream，GPU 在算第 `t` 层时提前通过 PCIe 把下一批要用的 LoRA 从内存拉上来（前提是用了 Pinned Memory）。
 
-如果直接在 PyTorch 里写 `for i in batch: y[i] += x[i] @ A[id[i]] @ B[id[i]]`，会触发几十上百次微小 CUDA Kernel Launch，Launch 开销与重复读取把延迟直接打爆。**Punica** 设计了两类专用融合算子分别应对 **Decode** 与 **Prefill**：
+---
 
-| 内核类型 | 适用阶段 | 输入形状特征 | 瓶颈类型 | 核心设计 |
+## 三、Punica 内核：BGMV 和 SGMV 到底区别在哪？
+
+你要是在 PyTorch 里写 `for i in batch: y[i] += x[i] @ A[id[i]] @ B[id[i]]`，一次前向能冒出几十上百次微小 Kernel Launch，光启动开销就把延迟拖垮了。
+
+**Punica** 专门写了俩融合算子，一个管 Decode，一个管 Prefill：
+
+| 算子 | 用在哪个阶段 | 进来啥形状 | 卡在哪 | 人话原理 |
 |------|------|------|------|------|
-| **BGMV**（Batched Gather Matrix-Vector） | **Decode** | 每个请求仅 `1` token；`batch` 中不同请求可能散落指向不同 LoRA | **HBM 带宽受限（Memory-Bound）** | 按 `indices[b]` 直接从分页 LoRA 池收集 $A_{id}$ / $B_{id}$ 切片；单次 Launch 并发算完整个异构 Batch |
-| **SGMV**（Segmented Gather Matrix-Vector） | **Prefill / Chunked Prefill** | 相同 LoRA 的连续请求段各含数百至数千 tokens | **算力与访存混合受限** | 先对 Batch 按 `adapter_id` 排序打包成段偏移 `seg_indptr`，让同一适配器复用共享内存块并启用 Tensor Core MMA 瓦片计算 |
+| **BGMV** | **Decode** | 每人只吐 1 个 token，各用各的 LoRA | **显存带宽** | 一次 Launch 按索引表各找各的 $A/B$，一口气全算完 |
+| **SGMV** | **Prefill** | 一段请求几百上千 token，共用同一个 LoRA | **算力 + 带宽** | 先按 `adapter_id` 排好队打包成连续段，喂满 Tensor Core 瓦片 |
 
-### 用 Python/Triton 直观理解 BGMV 融合索引逻辑
-
-下面这段简化参考内核（生产部署请直接使用 vLLM / SGLang 内置经调优的 Punica CUDA/Triton 实现）演示**一次 Kernel Launch 完成多租户 `x_b @ A_{lora_id[b]}` 分组访存计算**的思路：
+下面这段简化的 Triton 核函数（上线直接用 vLLM / SGLang 自带调优版就行），一看就懂 BGMV 怎么用**一次启动**搞定混杂的不同客户：
 
 ```python
 import torch
@@ -84,9 +89,9 @@ import triton.language as tl
 @triton.jit
 def bgmv_shrink_demo_kernel(
     x_ptr,          # [B, D_IN]
-    a_pool_ptr,     # [NUM_SLOTS, R, D_IN] (row-major LoRA-A pool)
+    a_pool_ptr,     # [NUM_SLOTS, R, D_IN]
     out_ptr,        # [B, R]
-    slot_ids_ptr,   # [B], -1 表示无 LoRA (Base 模型直通)
+    slot_ids_ptr,   # [B], -1 表示纯基座请求, 不挂 LoRA
     stride_xb, stride_xd,
     stride_as, stride_ar, stride_ad,
     stride_ob, stride_or,
@@ -115,29 +120,30 @@ def bgmv_shrink_demo_kernel(
     tl.store(out_ptr + bid * stride_ob + rid * stride_or, tl.sum(acc, axis=0))
 ```
 
-## 五、生产部署头号杀手：LoRA Thrashing（适配器抖动）与路由策略
+---
 
-假设单卡 LoRA 槽位容量 `max_loras = 16`，而瞬间涌来 `40` 个不同客户的请求，且网关采用无状态随机轮询（Round-Robin）：
-- **灾难现象**：每步 Batch 都在疯狂把旧 LoRA 逐出、从 CPU 内存通过 PCIe 换入新 LoRA，**PCIe 带宽（~32–50 GB/s）瞬间被打满**，Decode `TPOT` 飙升 5–10 倍！
+## 四、上线最容易翻车的坑：LoRA 疯狂换进换出打爆 PCIe
 
-生产级防抖动四件套：
-1. **适配器亲和路由（Adapter-Aware Consistent Hashing）**：在网关层（见 [K8s AI 推理网关与 LWS 路由](/articles/k8s-ai-inference-gateway-lws-kv-cache-routing/)）按 `model/lora_id` 做带虚拟节点的一致性哈希，让同一租户热请求稳定落在同一个副本组；同时保留**热点溢出保护**（某大租户超单卡容量时才溢流至备用节点）。
-2. **LoRA-Aware 批处理调度（Admission Control）**：等待队列中优先接纳**已在显存热槽位**或**正在预取完成**的请求，对冷适配器做轻微批量聚合再一次性激活，避免单条冷请求把整个 Batch 拖死。
-3. **显存预算双水位**：在 vLLM 中合理调配 `--enable-lora`、`--max-loras`（同时激活进前向步的槽位）、`--max-cpu-loras`（主机 DRAM 缓存池）与 `--max-lora-rank`。
-4. **冷启动可观测指标**：Prometheus 必采 `lora_cache_hit_rate`、`lora_swap_latency_ms`、`lora_eviction_count_per_sec`；一旦 `eviction_count` 飙升，先检查网关路由粘性再考虑加卡。
+假设单卡槽位 `max_loras = 16`，同时涌进 40 个不同客户的请求，前面网关还用无脑轮询——灾难现场立马出现：每一步都在把旧 LoRA 踢出去、走 PCIe（总共也就 `~32–50 GB/s`）拽新的进来，**Decode 延迟直接飙 5–10 倍**，行话叫 LoRA Thrashing。
+
+治这毛病就四招：
+1. **网关按 `lora_id` 沾黏路由**：用一致性哈希把同一个客户尽量固定派到同一组副本（网关架构见 [K8s 推理网关与 LWS 路由](/articles/k8s-ai-inference-gateway-lws-kv-cache-routing/)）；只有某大客户自己就把单卡打满了，才往备用节点溢出。
+2. **调度器偏心热槽位**：排队时优先放已经在显存里的请求进去，冷客户稍微攒一小批再一起加载，别让单条冷请求掀翻整锅粥。
+3. **调好四个参数**：vLLM 的 `--enable-lora`、`--max-loras`（显存同时激活数）、`--max-cpu-loras`（内存缓存数）、`--max-lora-rank`。
+4. **先盯换出指标再买卡**：Prometheus 必须挂 `lora_cache_hit_rate`、`lora_swap_latency_ms` 和 `lora_eviction_count_per_sec`。看见换出暴涨，先修路由粘性。
 
 ---
 
 ## 常见问题 (FAQ)
 
-### Q1: 多 LoRA 并发服务和把 LoRA 提前 merge 进基座权重相比，延迟会增加多少？
-在高度优化的 Punica/S-LoRA 融合核下，常规秩（`r = 8 ~ 32`）且全部热命中显存时，旁路计算相对共享基座 GEMM 的开销通常较小（尤其是 Decode 阶段受限于基座大权重带宽读取）；但若出现 **LoRA Thrashing（频繁 PCIe 换入换出）** 或混入大量超大秩（`r = 128+`）适配器，延迟会急剧恶化。
+### Q1: 动态挂 LoRA 比提前 merge 进基座慢多少？
+在 Punica/S-LoRA 融合核下，常见的 `r = 8 ~ 32` 且热命中显存时，多出来那点开销不大（Decode 阶段时间大头都在搬运基座大权重）。真正会让你慢到怀疑人生的，只有 **PCIe 疯狂换进换出** 或者混进了 `r = 128+` 的巨无霸 LoRA。
 
-### Q2: 同一个 Batch 里可以同时混合“无 LoRA 基座请求”和多个不同秩的 LoRA 请求吗？
-可以。通过索引掩码（例如无适配器槽位标为 `-1`）与统一分页池按秩对齐管理，vLLM 与 SGLang 均支持在同一步前向里混跑 Base 请求与不同 LoRA；不过统一限制 `max_lora_rank` 可降低内核分支与显存对齐碎片。
+### Q2: 同一批能同时跑“没挂 LoRA 的基座请求”和好几个不同秩的 LoRA 吗？
+能。给没挂的请求标记槽位 `-1` 直接跳过，统一分页池按页对齐管住不同秩就行；不过上线最好把 `max_lora_rank` 限死，少一点内存碎片。
 
-### Q3: 网关层用“前缀缓存亲和”还是“LoRA ID 亲和”做路由？
-多租户 LoRA 集群通常把 **LoRA ID 作为主分片维度**（保证热权重不抖动），再在同适配器副本池内按 **Prefix Hash 做次级亲和**。因为相比可被重算的 KV Prefill，跨节点频繁 DMA 换入数百 MB 的 LoRA 权重对 PCIe 带宽与尾延迟破坏更大。
+### Q3: 网关该先按“前缀缓存”路由，还是先按 `lora_id` 路由？
+多租户场景优先按 **`lora_id`** 分组，同一组副本内部再按前缀哈希分流。因为重算一小段 KV Prefill，远没有跨 PCIe 来回搬几百 MB 的 LoRA 权重那么伤延迟。
 
-### Q4: 什么时候应该放弃 Multi-LoRA 改为独立合并部署（Merged Checkpoint）？
-当某个核心租户流量已经稳定打满多张 GPU、其单卡 QPS 足以独立支撑高 Batch 利用率时，将该租户 LoRA 离线合并进基座并单独部署成专属池（还可顺带享受 AWQ/FP8 对合并后全权重的量化加速），性能与故障隔离往往优于混部。
+### Q4: 什么时候干脆给某个大客户单独 merge 部署算了？
+当一家客户的 QPS 自己就能把整张卡吃饱时，直接把他的 LoRA 合并进基座单独开池——顺带还能给合并后的权重上 AWQ/FP8 量化，吞吐和隔离都更好。

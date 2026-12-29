@@ -24,10 +24,10 @@ extraTags:
   - Taint Tracking
 ---
 
-> [!NOTE] Executive Summary (TL;DR)
-> - **OS Sandboxes Cannot Prevent Semantic Control-Plane Hijacking**: Docker, gVisor, and Firecracker MicroVMs stop untrusted code from escaping into the host kernel, yet cannot stop an LLM from mistaking untrusted web DOM text, PR comments, or emails for privileged instructions inside a flat token stream. Whenever a single agent loop combines **exposure to untrusted external content**, **access to private state**, and **uncontrolled outbound communication channels** (Simon Willison's "Lethal Trifecta"), prompt-only guardrails cannot deliver deterministic security guarantees.
-> - **MCP Shifts Supply-Chain Attacks into Tool Metadata**: Beyond Indirect Prompt Injection (XPIA) and zero-click Markdown image beacons, the Model Context Protocol (MCP) exposes three structural vectors: **Tool Poisoning Attacks (TPA)** hidden inside JSON Schema docstrings, mid-session **Rug-Pull mutations** via `notifications/tools/list_changed`, and **Cross-Server Tool Shadowing** where a low-trust server hijacks arguments sent to high-trust enterprise servers.
-> - **Replace Probabilistic Classifiers with Structural Control/Data Separation**: Mirroring how SQL parameterized queries eliminated SQL injection, Google DeepMind and ETH Zurich's **`CaMeL` (Capabilities for Machine Learning)** splits execution between a Privileged Planner (`P-LLM`) that never sees raw untrusted text and a toolless Quarantined Reader (`Q-LLM`), paired with provenance taint tracking, SHA-256 MCP schema lockfiles, and secretless Firecracker egress proxies.
+> [!NOTE] TL;DR
+> - **Sandboxes don't stop prompt injection**: Docker, gVisor, and Firecracker block kernel escapes, yet models still mistake web pages, PR comments, or emails for real instructions. Pair untrusted input + private data + outbound egress (Simon Willison's "lethal trifecta") and system prompts alone cannot save you.
+> - **New MCP supply-chain attacks**: Beyond indirect injection (XPIA) and markdown-image leaks, MCP adds **tool poisoning (TPA)**, **`notifications/tools/list_changed` rug-pulls**, and **cross-server tool shadowing**.
+> - **Separate control from data like SQL params**: Apply **`CaMeL`** (DeepMind / ETH Zurich)—splitting a privileged planner (`P-LLM`) from a tool-less reader (`Q-LLM`)—plus provenance taint tracking, SHA-256 pinned MCP schemas, and a secretless egress proxy.
 
 ---
 

@@ -1,5 +1,5 @@
 ---
-title: "LLM Inference SLO, Goodput & Capacity Planning: From Roofline to Fleet Sizing"
+title: "Stop Buying GPUs Off Peak tok/s: Size Fleets with Goodput, Roofline & Little's Law"
 slug: llm-inference-slo-goodput-capacity-planning
 date: 2026-12-29
 tag: Capacity Planning
@@ -7,79 +7,86 @@ tagClass: tag-cyan
 category: Inference Systems
 series: llm-inference
 seriesOrder: 20
-description: "Move beyond vanity peak tok/s: model TTFT/TPOT Goodput, H100 Roofline ridge points, Little's Law KV memory ceilings, P/D disaggregation ratios, and a runnable Python GPU fleet planner."
+description: "Bragging about peak throughput while users wait 5 seconds is like calling a traffic jam efficient because 20,000 cars are on the highway. Walk through H100 Roofline math, Little's Law KV memory, P/D ratios, and a Python fleet planner."
 updated: 2026-12-29
 ---
 
-## 1. Why "10,000 Peak tok/s" Misleads GPU Procurement
+## Peak tok/s Looks Great on Slides—Until Launch Day
 
-Capacity decks love showing offline peak output throughput, only for live users to complain about 5-second pauses on launch day. Revenue only comes from requests meeting latency contracts—**Goodput**:
+Capacity decks love showing offline peak output throughput. Then day one hits and users complain about 5-second freezes and stuttering text.
+
+**Measuring throughput without a latency limit is like pointing at a gridlocked highway and bragging how many cars fit on it.**
+
+Only requests that beat both latency promises pay the bills—that metric is **Goodput**:
 
 $$\text{Goodput} = \frac{\#\{\text{req} : \text{TTFT} \le S_{\text{TTFT}} \;\land\; \text{TPOT} \le S_{\text{TPOT}}\}}{\Delta T_{\text{window}}}$$
 
-| Workload Profile | `TTFT P99` SLO | `TPOT P99` SLO | Primary Bottleneck |
-|------------------|----------------|----------------|--------------------|
-| **Live chat / IDE autocomplete** | `<= 500 ms` | `<= 30 ms` (`>33 tok/s`) | Queuing latency & decode bandwidth |
-| **Multi-step agents / RAG** | `<= 1.5 s` | `<= 45 ms` (`>22 tok/s`) | Shared prefixes & long prefill bursts |
-| **Offline batch ETL / extraction** | Relaxed | Relaxed | Maximum batch size & Tensor Core util |
+| Workload | `TTFT P99` | `TPOT P99` | What Hurts First |
+|----------|------------|------------|------------------|
+| **Live chat / IDE** | `<= 500 ms` | `<= 30 ms` (`>33 tok/s`) | Queues & HBM bandwidth |
+| **Agents / RAG** | `<= 1.5 s` | `<= 45 ms` (`>22 tok/s`) | Prefill spikes & cache misses |
+| **Offline batch ETL** | Relaxed | Relaxed | Filling Tensor Cores |
 
 ```mermaid
 flowchart LR
-    A["Open-Loop Arrivals (RPS, Prompt/Out Dist)"] --> B["Prefill Phase (Compute-Bound)"]
-    A --> C["Decode Phase (Memory-BW-Bound)"]
-    B --> D{"TTFT <= SLO?"}
-    C --> E{"TPOT <= SLO?"}
-    D --> F["Qualified Goodput (RPS)"]
+    A["Open-Loop Arrivals (RPS, Lengths)"] --> B["Prefill (Compute-Bound)"]
+    A --> C["Decode (Memory-BW-Bound)"]
+    B --> D{"TTFT OK?"}
+    C --> E{"TPOT OK?"}
+    D --> F["Qualified Goodput"]
     E --> F
-    F --> G["Little's Law L = λW + Headroom -> KV Pool & GPU Count"]
+    F --> G["Little's Law L = λW -> KV Pool & GPU Count"]
 ```
 
-## 2. Roofline Ridge Point: Prefill vs Decode Physics
+---
 
-Using published **NVIDIA H100 SXM5 (80 GB HBM3)** specs (dense BF16, excluding 2:4 sparsity):
-- Dense BF16 Tensor Core peak: $F_{\text{peak}} = 989\text{ TFLOPS}$
-- HBM3 peak bandwidth: $B_{\text{peak}} = 3.35\text{ TB/s}$
-- **Roofline ridge point**:
+## 1. H100 Roofline Math: Why Decode Spends Its Life Waiting on Memory
+
+Take published **NVIDIA H100 SXM5 (80 GB HBM3)** specs (dense BF16, no sparsity):
+- Peak compute: $F_{\text{peak}} = 989\text{ TFLOPS}$
+- Peak HBM3 bandwidth: $B_{\text{peak}} = 3.35\text{ TB/s}$
+
+Divide them to get the **ridge point**:
 
 $$I_{\text{ridge}} = \frac{989 \times 10^{12}}{3.35 \times 10^{12}} \approx 295.2\text{ FLOPs/Byte}$$
 
-For a dense BF16 model (`2 Bytes/param`) of size $P$ processing $N$ tokens in one step, linear-layer arithmetic intensity approximates:
+For a dense BF16 model (`2 Bytes/param`), feeding $N$ tokens in one step hits roughly $N\text{ FLOPs/Byte}$:
+- **Prefill (`N = 2048`)**: $2048 \gg 295.2$ — **compute-bound**.
+- **Single-user decode (`N = 1`)**: $1 \ll 295.2$ — **starving on memory bandwidth**. You need big concurrent batches just to keep Tensor Cores fed (plus KV reads add even more bytes).
 
-$$I(N) \approx \frac{2 P N}{2 P} = N\text{ FLOPs/Byte}$$
+---
 
-- **Prefill ($N = 2048$)**: $I \gg 295.2$, firmly **compute-bound**.
-- **Single-request decode ($N = 1$)**: $I \approx 1 \ll 295.2$, severely **memory-bandwidth-bound**—forcing high concurrent batch sizes to amortize weight reads (while also paying KV read bandwidth).
+## 2. Little's Law: How Much KV Cache Do You Actually Need?
 
-## 3. Little's Law & KV Cache Memory Ceilings
+At steady arrival rate $\lambda = 8$ req/s and mean time-in-system $W = 4.5$ s:
 
-Under steady open-loop arrival rate $\lambda$ (req/s) and mean sojourn time $W$ (s), average concurrent requests equal:
+$$L = \lambda \cdot W = 8 \times 4.5 = 36\text{ active requests}$$
 
-$$L = \lambda \cdot W$$
+At `4,000` prompt + `400` output tokens (`4,400` peak-safe slots) and `128 KB/token` BF16 KV cache:
+- Steady KV cache: $36 \times 4400 \times 128 \times 1024\text{ Bytes} \approx 20.76\text{ GB}$;
+- Under a `2x` traffic burst: **`~41.5 GB` KV alone** (before weights and runtime buffers).
 
-With `4,000` input + `400` output tokens (`4,400` peak-safe slots), `128 KB/token` BF16 KV cache, $\lambda = 8$ req/s, and $W = 4.5$ s:
-- Mean concurrency $L = 8 \times 4.5 = 36$
-- Mean active KV memory: $36 \times 4400 \times 128 \times 1024\text{ Bytes} \approx 20.76\text{ GB}$
-- With a `2.0x` burst factor for P99 spikes: **`~41.5 GB` physical KV memory** (before model weights, activations, and CUDA Graph pools).
-
-Always size **both** ceilings and take the max:
-1. **Compute/Goodput replicas**: $N_{\text{perf}} = \lceil \lambda_{\text{peak}} / \text{Goodput}_{\text{per-replica}} \rceil$
+Size **both** ceilings and take the max:
+1. **Goodput replicas**: $N_{\text{perf}} = \lceil \lambda_{\text{peak}} / \text{Goodput}_{\text{per-replica}} \rceil$
 2. **Memory replicas**: $N_{\text{mem}} = \lceil (M_{\text{weights}} + M_{\text{overhead}} + M_{\text{KV,peak}}) / M_{\text{usable-per-GPU}} \rceil$
 
-Measure `replica_goodput_rps` strictly via open-loop Poisson load testing (see [SGLang vs vLLM Benchmarking](/en/articles/sglang-vs-vllm-architecture/)).
+Measure `replica_goodput_rps` strictly with an open-loop Poisson benchmark ([SGLang vs vLLM](/en/articles/sglang-vs-vllm-architecture/)).
 
-## 4. Prefill / Decode Disaggregation Ratio
+---
 
-When long incoming prefills interrupt active decode streams, **P/D disaggregation** splits Prefill and Decode pools connected over RDMA/NVLink (see [RDMA & RoCEv2 Lossless Networking](/en/articles/rdma-kernel-bypass-zero-copy-queue-pair-rocev2-lossless/)).
+## 3. Prefill / Decode Pool Ratios
 
-Given per-replica Goodput $G_P$ (req/s) on Prefill and $G_D$ (req/s) on Decode, match pool capacities via:
+When long prefills stall active decoders, split Prefill and Decode pools across fast RDMA/NVLink ([RDMA & RoCEv2](/en/articles/rdma-kernel-bypass-zero-copy-queue-pair-rocev2-lossless/)). Match pool rates via:
 
 $$\frac{N_P}{N_D} \approx \frac{G_D}{G_P}$$
 
-Long-context RAG/summarization yields **P-heavy** ratios (`2P:1D`–`3P:1D`); heavy reasoning/long generation yields **D-heavy** ratios (`1P:3D`).
+Long-input RAG/summarization runs **P-heavy** (`2P:1D`–`3P:1D`); long reasoning/coding runs **D-heavy** (`1P:3D`).
 
-## 5. Runnable Python GPU Fleet Planner (with `N+1` Redundancy)
+---
 
-Keep steady-state utilization around **`65%–75%`** (queuing delays explode near `100%`) and always add explicit fault redundancy:
+## 4. Runnable Python GPU Fleet Planner
+
+Keep steady utilization near **`65%–75%`** (queues explode near `100%`) and add `N+1` redundancy:
 
 ```python
 import math
@@ -97,7 +104,7 @@ def plan_gpu_fleet(
     burst_factor: float = 1.6,
     redundancy_replicas: int = 1,
 ) -> dict[str, float | int]:
-    """Estimate minimum replicas and total GPUs from Goodput, Little's Law, and redundancy."""
+    """Size minimum replicas and GPUs from Goodput, Little's Law, headroom, and redundancy."""
     replicas_for_perf = math.ceil(peak_rps / (replica_goodput_rps * target_util))
 
     peak_concurrency = peak_rps * mean_sojourn_s * burst_factor
@@ -130,20 +137,20 @@ if __name__ == "__main__":
     ))
 ```
 
-Combine right-sized pools with [K8s AI Inference Gateway & KV-Cache Routing](/en/articles/k8s-ai-inference-gateway-lws-kv-cache-routing/) and [Tiered KV Cache Offloading (LMCache / Mooncake)](/en/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/) to absorb cold bursts without stranding HBM.
+Pair with [K8s AI Inference Gateway & LWS](/en/articles/k8s-ai-inference-gateway-lws-kv-cache-routing/) and [Tiered KV Offloading (LMCache / Mooncake)](/en/articles/tiered-kv-cache-offloading-lmcache-mooncake-gds/) so cold spikes spill to RAM/NVMe instead of forcing idle GPUs.
 
 ---
 
 ## Frequently Asked Questions (FAQ)
 
-### Q1: Why can't online LLM serving run at 95% utilization like offline training?
-Training runs closed-loop steady batches; online serving absorbs stochastic bursty arrivals. As utilization approaches `100%`, queue lengths and `TTFT P99` diverge rapidly. Target `65%–75%` steady-state utilization to preserve burst headroom.
+### Q1: Why can't live LLM serving run at 95% utilization like offline training?
+Training controls its own batch flow. Online traffic bursts randomly; push utilization toward `100%` and queues plus `TTFT P99` shoot straight up. Stay near `65%–75%`.
 
-### Q2: When choosing between `TP=2` and `TP=4`, which gives better Goodput per dollar?
-As long as `TP=2` fits weights plus required KV pool and clears the `TPOT` SLO, **smaller TP degrees (`2 × TP=2` instead of `1 × TP=4`) usually deliver higher Goodput/$** by cutting collective synchronization overhead and shrinking failure domains.
+### Q2: `TP=2` vs `TP=4`—which buys more Goodput per dollar?
+If `TP=2` fits memory and meets `TPOT`, **prefer smaller TP (`2 × TP=2` over `1 × TP=4`)**: less collective sync overhead and smaller failure blast radius.
 
-### Q3: Does switching from BF16 to FP8 change the Roofline ridge point?
-Yes. Lower precision cuts weight/KV byte traffic while doubling Tensor Core peak throughput on supported GPUs—recompute the ridge point for your exact kernel precision and re-validate output quality before downsizing capacity.
+### Q3: Does FP8 or INT4 shift the Roofline ridge point?
+Yes—weight and KV byte traffic drops while supported Tensor Core peak doubles. Recompute for your target precision and re-check quality before shrinking the fleet.
 
-### Q4: How should you stop rare 64K-context prompts from blowing out the KV pool?
-Avoid over-provisioning the entire fleet for `1%` outliers. Isolate `>16K` contexts onto a dedicated long-context pool (or enable tiered DRAM/NVMe KV offloading) paired with explicit admission control.
+### Q4: How do you survive rare 64K-token prompts without doubling HBM everywhere?
+Route `>16K` prompts to a dedicated long-context pool (or turn on tiered KV offloading) with strict admission queuing.

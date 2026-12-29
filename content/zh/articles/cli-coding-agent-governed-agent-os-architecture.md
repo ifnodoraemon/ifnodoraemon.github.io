@@ -24,10 +24,10 @@ extraTags:
   - Git Worktree
 ---
 
-> [!NOTE] 核心速览 (TL;DR)
-> - **本地受治理 Agent OS 的定位与工程边界**：云端多租户场景依赖 [Firecracker MicroVM 硬件虚拟化沙箱](/articles/agent-sandbox-firecracker-microvm-snapshot-isolation/)阻断共享内核逃逸，但本地工作站需要 `< 5 ms` 零守护进程启动、零 `/dev/kvm` 依赖且能零拷贝复用本机 Git/LSP/编译缓存的底座。以 **Claude Code**、**Doraemon Code** 与 **Navi** 为代表的本地 CLI 编程智能体与个人 Agent OS，依托声明式 `Capability Manifest`、持久化 `Goal/Run` 状态机、Linux **Bubblewrap (`bwrap`)** 零特权沙箱与 **`git worktree`** 并发隔离构筑最小权限边界。
-> - **控制流解耦与 KV 前缀缓存经济学**：无约束单循环 ReAct 在 50 步跨模块重构中极易触发“未读全依赖即改文件”的修改抖动；在**工具调度器（Tool Dispatcher）**物理强约束只读 `PLAN` 模式，产出含 `Re-plan Triggers` 的结构化计划后再切入 `EXECUTE` 与有界失败回退，可彻底根治盲目试错。在成本侧，40 轮从 `8K` 增至 `160K`（累计 `3.36M` 输入）的会话在 `90%` 缓存读取折扣下，守住 Byte-0 前缀不变可将输入账单压降 **`~6.9×`**；而**双水位离散压缩（`85% -> 30%`）**替代滑动窗口后，长窗口 KV 复用率可稳居 **`> 90%`**。
-> - **四阶确定性原子编辑引擎**：LLM 手写带行号的 Unified Diff（`@@ -142,7 +142,9 @@`）在大文件上普遍面临 `10%–25%` 补丁拒收率。生产级 `edit_file` 通过四道硬闸门消除写入风险：**先读后写 + SHA-256 乐观并发锁**、**精确/缩进归一化唯一匹配（`occurrences == 1`）**、**内存态 `ast.parse`/Tree-Sitter 语法门禁**以及**同目录临时文件 + `os.fsync()` + `os.replace()` 的 POSIX 原子提交**。
+> [!NOTE] 先说重点 (TL;DR)
+> - **本地电脑用不起 Firecracker，换 Bubblewrap**：云端多租户靠 [Firecracker 微虚拟机](/articles/agent-sandbox-firecracker-microvm-snapshot-isolation/)硬隔离，笔记本上却要 `< 5 ms` 启动、不依赖 `/dev/kvm` 且能直接复用本机 Git/LSP/编译缓存。**Claude Code**、**Doraemon Code** 和 **Navi** 这类本地 CLI Agent 靠声明式权限清单、持久化 `Goal/Run` 状态机、Linux **Bubblewrap (`bwrap`)** 和 **`git worktree`** 划清边界。
+> - **先规划再改文件 + 守住前缀缓存**：50 步大重构别让裸 ReAct 一边读一边乱改；在工具调度层硬卡住只读 `PLAN` 阶段，写好含 `Re-plan Triggers` 的计划再进 `EXECUTE`。费用上，40 轮从 `8K` 涨到 `160K`（累计 `3.36M` 输入）时，守住开头字节不动（`90%` 缓存折扣）能省下 **`~6.9×`** 输入费；改成**双水位离散压缩（`85% -> 30%`）**代替滑动窗口，KV 复用率还能稳在 **`> 90%`**。
+> - **别再让大模型手写行号 Diff 了**：LLM 自己数 `@@ -142,7 +142,9 @@` 在大文件上动不动就 **`10%–25%`** 匹配失败。靠谱的 `edit_file` 靠四道关：先读后写加 SHA-256 防并发覆盖、唯一匹配（`occurrences == 1`）、内存里先跑 `ast.parse`/Tree-Sitter 语法检查，最后走同目录临时文件 + `os.fsync()` + `os.replace()` 原子替换。
 
 ## 一、本地 CLI 编程智能体与受治理 Agent OS：为什么云端 Firecracker 不能直接搬进笔记本？
 

@@ -24,10 +24,10 @@ extraTags:
   - Heterogeneous Serving
 ---
 
-> [!NOTE] Executive Summary (TL;DR)
-> - **Microarchitectural Paradigm Shift**: Migrating from NVIDIA GPUs (SIMT warps + unified L1/Shared cache) to Huawei Ascend (**DaVinci AI Cores with decoupled Cube, Vector, and Scalar engines**) or Alibaba T-Head's **Zhenwu PPU 810E** (`96 GB HBM2e`, `700 GB/s` inter-chip fabric) hinges on eliminating Cube-to-Vector HBM round-trips, suppressing dynamic-shape JIT recompilation storms, and capturing static **`ACLGraph`** execution schedules.
-> - **FP8-to-W8A8 Quantization & Scientific Parity Gates**: Because Ascend 910B delivers `~640 TOPS` on native **INT8** Cube engines (2× its `~310–320 TFLOPS` BF16/FP16 rate) without native Hopper FP8 instructions, production workflows dequantize FP8 checkpoints and apply **`msModelSlim`** (`AntiOutlier` channel smoothing + dynamic per-token `W8A8`), validating parity via **teacher-forced Top-1 logit cosine similarity ($\ge 0.999$) and KL divergence ($< 10^{-3}$)** rather than brittle greedy string matching.
-> - **HCCL Collectives & Multi-Silicon MaaS Routing**: Tuning `HCCL_OP_EXPANSION_MODE="AIV"`, sizing `HCCL_BUFFSIZE`, verifying per-NPU onboard RoCE links via `hccn_tool`, and orchestrating NVIDIA, Ascend, and Zhenwu PPU pools behind **Kubernetes + GPUStack** turns heterogeneous hardware diversity into an SLO-aligned cost advantage.
+> [!NOTE] TL;DR
+> - **Don't copy CUDA habits onto NPUs**: Huawei Ascend splits **Cube, Vector, and Scalar** engines; Alibaba T-Head **Zhenwu PPU 810E** ships `96 GB HBM2e` and `700 GB/s` inter-chip fabric. Winning performance means cutting Cube↔Vector round-trips, stopping dynamic-shape recompiles, and capturing **`ACLGraph`** static schedules.
+> - **Convert FP8 checkpoints to W8A8**: Ascend 910B hits `~640 TOPS` on native **INT8** (2× its `~310–320 TFLOPS` BF16/FP16) without native Hopper FP8. Run **`msModelSlim`** (`AntiOutlier` + dynamic `W8A8`) and verify parity with **teacher-forced Top-1 logit cosine (`>= 0.999`) and KL divergence (`< 1e-3`)**, not fragile greedy diffs.
+> - **Clean HCCL & mixed-silicon routing**: Tune `HCCL_OP_EXPANSION_MODE="AIV"` and `HCCL_BUFFSIZE`, validate onboard RoCE links with `hccn_tool`, and route NVIDIA, Ascend, and Zhenwu pools behind **Kubernetes + GPUStack**.
 
 ## Introduction: Why Copy-Pasting CUDA Intuition Fails on Heterogeneous NPUs
 

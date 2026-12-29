@@ -24,10 +24,10 @@ extraTags:
   - Xid Troubleshooting
 ---
 
-> [!NOTE] Executive Summary (TL;DR)
-> - **Reliability Physics & Young-Daly Math**: At an effective per-GPU operational $\text{MTBF}_{\text{gpu}} = 50,000\text{ h}$, a 16,384-GPU synchronous run collapses to $\text{MTBF}_{\text{cluster}} = \mathbf{3.05\text{ h}}$ (matching Meta's empirical Llama 3 cadence of roughly one interruption every 3 hours). From $\tau^* \approx \sqrt{2CM}$, cutting synchronous snapshot stall $C$ from a `180 s` Lustre flush to a **`1.5 s`** two-stage async D2H copy slashes checkpoint plus rollback waste from **`18.26%`** to **`1.67%`**, reclaiming **> `16.5%` of cluster GPU-hours**.
-> - **PyTorch `DCP` Two-Stage Async Snapshots & Peer-RAM Replication**: Under `FSDP2 / ZeRO-3`, a `72B` model across `64` GPUs holds **`18 GB/rank`** (`0.36 s` D2H DMA over `50 GB/s` PCIe Gen5 x16), while a `671B` MoE across `512` GPUs holds **`~21 GB/rank`** (`0.42 s`). Pairing `dcp.async_save` with a mandatory `future.result()` barrier, a dedicated CPU **`gloo` process group**, and cross-rack RDMA Peer-RAM ring replication enables `< 10 s` diskless warm recovery.
-> - **NCCL Flight Recorder & Xid / SDC Three-Layer Defense**: Enabling lock-free `TORCH_NCCL_TRACE_BUFFER_SIZE=2000` with timeout dumping deterministically separates **Pre-Enqueue Hangs**, **All-Started Transport Stalls**, and **Collective Desynchronization**. At the bare-metal layer, automated `Xid 48/63/64/74/79/119/120` remediation plus deterministic `~100 ms` FP8/BF16 GEMM SHA-256 canaries, pre-`AllReduce` gradient $L_2$ norm isolation, and Kubernetes `NPD`/DCGM hot-spare auto-restart close the zero-log **Silent Data Corruption (`SDC`)** gap.
+> [!NOTE] TL;DR
+> - **At 16K GPUs, failure happens every ~3 hours**: With $\text{MTBF}_{\text{gpu}} = 50,000\text{ h}$, a 16,384-GPU cluster averages **`3.05 h`** between interrupts (matching Llama 3). From $\tau^* \approx \sqrt{2CM}$, cutting checkpoint stall $C$ from `180 s` (sync Lustre) to **`1.5 s`** (async D2H) slashes waste from **`18.26%`** to **`1.67%`**—reclaiming **`>16.5%` GPU-hours**.
+> - **Fast `DCP` async saves & peer-RAM rings**: Under `FSDP2/ZeRO-3`, `72B` across `64` GPUs is **`18 GB/rank`** (`0.36 s` over PCIe Gen5); `671B` MoE across `512` GPUs is **`~21 GB/rank`** (`0.42 s`). Pair `dcp.async_save` (`gloo` group + `future.result()` fence) with RDMA peer-RAM rings for **`< 10 s`** restarts.
+> - **NCCL black box, Xids & silent corruption (SDC)**: Set `TORCH_NCCL_TRACE_BUFFER_SIZE=2000` to pinpoint hang root causes in seconds. Automate `Xid 48/63/64/74/79/119/120` triage and catch silent math errors with fixed-seed GEMM SHA-256 canaries, pre-AllReduce $L_2$ norm checks, and `NPD`/DCGM swaps.
 
 ## Introduction: Failure as a Normal Operating Mode at 10,000-GPU Scale
 

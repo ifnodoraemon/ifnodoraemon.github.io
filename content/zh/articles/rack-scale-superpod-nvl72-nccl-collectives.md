@@ -24,11 +24,11 @@ extraTags:
   - All-to-All
 ---
 
-> [!NOTE] 核心速览 (TL;DR)
-> - **8 卡孤岛终结与带宽断崖消除**：传统 8 卡 HGX 服务器在机箱边界处面临 **Scale-Up（NVLink 5 单向 900 GB/s、双向 1.8 TB/s 字节级 Load/Store）** 与 **Scale-Out（400G NDR / 800G XDR RDMA 单向 50~100 GB/s 报文级队列传输）** 之间 **9~18 倍单向带宽断崖** 与微秒级延迟跳变，迫使万亿参数 MoE 与大专家并行（Wide-EP）全面转向机柜级超节点（Rack-Scale SuperPoD）。
-> - **铜进光退 vs 全光超节点工程路线**：精准拆解 **NVIDIA GB200/GB300 NVL72**（18 计算托盘 × 9 NVLink 交换托盘、5,184 根盲插同轴铜缆实现 **130 TB/s** 双向无阻塞单跳互联，单柜省电逾 20 kW，池化 13.8 TB 至 20.7 TB HBM3e）与 **华为 CloudMatrix 384 / Atlas 950 超节点**（依托 6,912 只 400G LPO 线性直驱光模块与 UnifiedBus 协议跨越 16 机柜距离墙，将统一寻址 Scale-Up 域扩展至 384~8,192 颗昇腾 NPU）。
-> - **NCCL 带宽数学与 NVLS 硬件多播规约**：从第一性原理推导 `algbw` 与 `busbw` 归一化公式，揭示 Ring 算法在 72 卡规模下 $2(N-1)=142$ 步串行跳数的延迟灾难，并剖析 **NVLS（NVLink SHARP）** 如何通过 `multimem.ld_reduce` 与 `multimem.st` 指令将单卡 NVLink/HBM 流量从 $2\frac{N-1}{N}S$ 削减近半至 $\frac{N+1}{N}S$。
-> - **MoE All-to-All 内核与 MNNVL 生产排障**：解剖 **DeepEP** 如何结合域内 NVLink 去重转发、跨柜 **IBGDA（GPU 直驱异步 RDMA Doorbell，零 CPU 介入）** 与 `num_sms` 精确配额将 Decode 分发合并压至 ~163 $\mu\text{s}$；提供覆盖 `nvidia-imex` 跨节点显存域、`nccl-tests` 72 卡压测与 NVLink 降速定位的完整运维手册。
+> [!NOTE] 先说重点 (TL;DR)
+> - **8 卡机箱撞上带宽墙**：单机内 NVLink 5 双向带宽有 `1.8 TB/s`（单向 `900 GB/s`），一跨出机箱走到 `400G NDR / 800G XDR` RDMA 就掉到单向 `50~100 GB/s`。中间差了 **9~18 倍**，跑万亿 MoE 和大专家并行只能把整个机柜做成一台大超节点。
+> - **铜缆机柜 vs 全光跨柜**：**NVIDIA GB200/GB300 NVL72** 用 5,184 根同轴铜缆连起 18 个计算托盘和 9 个交换托盘，单跳双向 **`130 TB/s`**，单柜省掉逾 20 kW 光模块功耗，池化 `13.8 TB` 至 `20.7 TB` HBM3e；**华为 CloudMatrix 384 / Atlas 950** 则用 6,912 只 400G LPO 光模块和 UnifiedBus 跨过 16 机柜，把统一域拉到 `384~8,192` 颗昇腾 NPU。
+> - **72 卡 Ring 太慢，靠 NVLS 省一半流量**：把 `algbw` / `busbw` 算清楚就会发现，72 卡跑 Ring AllReduce 要串行传 $2(N-1)=142$ 步。**NVLS（NVLink SHARP）**靠 `multimem.ld_reduce` / `multimem.st` 在交换芯片里顺手把规约做了，单卡流量从 $2\frac{N-1}{N}S$ 砍近一半到 $\frac{N+1}{N}S$。
+> - **MoE 通信与运维排查**：拆解 **DeepEP** 怎么靠 NVLink 去重转发、跨柜 **IBGDA**（GPU 自己敲网卡门铃，不绕 CPU）和 `num_sms` 配额把 Decode 压到 ~163 $\mu\text{s}$；文末附上 `nvidia-imex`、72 卡 `nccl-tests` 和降速排查步骤。
 
 ---
 

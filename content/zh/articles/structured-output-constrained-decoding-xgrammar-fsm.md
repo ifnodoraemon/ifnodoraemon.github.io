@@ -24,10 +24,10 @@ extraTags:
   - Speculative Decoding
 ---
 
-> [!NOTE] 核心速览 (TL;DR)
-> - **打破词表与语法的阻抗失配**：Llama-3（$\lvert V \rvert = 128,256$）与 Qwen2.5（$\lvert V \rvert = 152,064$）的 BPE 子词常跨越多个语法终结符或截断 UTF-8 码点；若每步对全词表执行朴素语法扫描，单请求 CPU 耗时高达 **15–50 ms**，直接淹没 **5–15 ms** 的 GPU 解码前向。
-> - **从 Outlines DFA 到 XGrammar PDA**：正则 DFA 无法原生表达递归 CFG（如嵌套 JSON `$ref`）且在多工具 Schema 上极易状态爆炸；XGrammar 借助 **字节级 PDA + 词表字符前缀树**，将 **大于 99%** 的上下文无关 Token 预编译进 **自适应掩码缓存（Adaptive Token Mask Cache）**，运行期仅动态校验 **不足 1%** 的弹栈 Token，把单步掩码耗时压至 **`< 40 μs`**。
-> - **系统级零开销闭环与投机协同**：采用紧凑 `int32` 位图（128K 词表仅 **`15.66 KiB / Req`**，比 FP32 掩码压缩 32 倍）、GPU Warp 合并访存就地内核、SGLang / vLLM V1 异步 CPU-GPU 重叠调度，并打通 [EAGLE-3 / MTP 投机采样](/articles/speculative-decoding-eagle-guide/) 的 `GrammarMatcher.rollback()` 回退与确定性跳步（Jump-Forward）。
+> [!NOTE] 先说重点 (TL;DR)
+> - **为什么每步检查全词表太慢**：Llama-3（`128,256`）和 Qwen2.5（`152,064`）的 BPE 子词经常跨好几个语法符号甚至切碎 UTF-8 汉字。要是每吐一个字都拿普通解析器扫一遍全词表，CPU 得耗 **`15–50 ms`**——比 GPU 算一步前向（**`5–15 ms`**）还慢三倍！
+> - **XGrammar 怎么把耗时压到 `< 40 μs`**：老一代 Outlines DFA 写不了嵌套 JSON `$ref` 等递归结构，工具一多状态还会爆炸。XGrammar 用**字节级 PDA + 词表前缀树**，提前把 **99% 以上**跟上下文无关的合法 token 算好存进缓存，运行期只需要动态查 **不到 1%** 的弹栈 token，每步掩码压到 **`< 40 μs`**。
+> - **省 32 倍内存 + 兼容投机解码**：用紧凑 `int32` 位图（128K 词表每请求才 **`15.66 KiB`**，比 FP32 小 32 倍）、GPU Warp 合并写回、异步重叠调度，再配上 `GrammarMatcher.rollback()` 打通 [EAGLE-3 / MTP 投机解码](/articles/speculative-decoding-eagle-guide/) 与 Jump-Forward 跳跃。
 
 ## 一、 词元化与形式语法的阻抗失配：为什么结构化输出是内核级难题？
 

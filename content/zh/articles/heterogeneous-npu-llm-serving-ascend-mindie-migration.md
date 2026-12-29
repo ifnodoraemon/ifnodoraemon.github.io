@@ -24,10 +24,10 @@ extraTags:
   - Heterogeneous Serving
 ---
 
-> [!NOTE] 核心速览 (TL;DR)
-> - **微架构本质差异**：从 NVIDIA GPU（SIMT 线程束 + 统一片上缓存）迁移至华为昇腾（**DaVinci AI Core：解耦的 Cube 矩阵单元、Vector 向量单元与 Scalar 标量单元**）或阿里平头哥**真武 PPU 810E**（`96 GB HBM2e`、`700 GB/s` 片间互联），核心瓶颈不再是单纯算力标称值，而是**消除 Cube↔Vector 跨存储搬运流水气泡、规避动态 Shape 在线重编译风暴，以及打通 `ACLGraph` 静态图下沉**。
-> - **FP8 到 W8A8 量化迁移与科学对标**：针对 Ascend 910B 原生具备 `~640 TOPS` INT8 Cube 算力（为 FP16/BF16 的 2 倍）但不原生执行 Hopper FP8 指令的硬件特征，工程上需借助 **`msModelSlim`** 完成 `AntiOutlier` 离群值平滑与敏感层回退校准，并以**固定前缀 Teacher-Forcing 下的 Top-1 Logits 余弦相似度（$\ge 0.999$）与 KL 散度（$< 10^{-3}$）**替代脆弱的长文本贪婪解码逐字比对。
-> - **HCCL 通信与多芯 MaaS 统一编排**：生产集群通过 `HCCL_OP_EXPANSION_MODE="AIV"`（将集合通信规约卸载至 AI Vector 核）、`HCCL_BUFFSIZE` 扩容与 `hccn_tool` 机内 RoCE/HCCS 巡检扫除通信毛刺，并在上层通过 **Kubernetes + GPUStack** 按“低延迟流式 / 超长上下文大显存 / 高吞吐批处理”实现英伟达、昇腾与平头哥 PPU 的异构算力池化路由。
+> [!NOTE] 先说重点 (TL;DR)
+> - **硬件干活方式不同，照搬 CUDA 必吃瘪**：华为昇腾 DaVinci 核把 **Cube（矩阵）、Vector（向量）、Scalar（标量）** 拆成三个独立单元，阿里平头哥**真武 PPU 810E** 配了 `96 GB HBM2e` 和 `700 GB/s` 片间互联。迁移的核心就三件：少让数据在 Cube 和 Vector 之间绕远路、别动不动触发动态 Shape 重编译、把 **`ACLGraph`** 静态图跑通。
+> - **昇腾没原生 FP8，得转 W8A8**：Ascend 910B 的 **INT8** Cube 算力约 `~640 TOPS`（是 FP16/BF16 的两倍），但不直接认 Hopper FP8 指令。上线需先用 **`msModelSlim`** 做离群值平滑转成 `W8A8`，验收时用**固定前缀下的 Top-1 Logits 余弦相似度（$\ge 0.999$）和 KL 散度（$< 10^{-3}$）**，别傻看长文本贪婪生成一字不差。
+> - **调通信和多芯混排**：生产配置设好 `HCCL_OP_EXPANSION_MODE="AIV"` 和 `HCCL_BUFFSIZE`，用 `hccn_tool` 查干净机内 RoCE/HCCS 链路，再靠 **Kubernetes + GPUStack** 把英伟达、昇腾和平头哥按业务特点分池调度。
 
 ## 引言：为什么照搬 CUDA 经验会在国产算力集群上“水土不服”？
 

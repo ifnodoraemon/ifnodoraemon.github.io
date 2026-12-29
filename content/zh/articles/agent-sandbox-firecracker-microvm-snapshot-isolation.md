@@ -24,11 +24,11 @@ extraTags:
   - Snapshot
 ---
 
-> [!NOTE] 核心速览 (TL;DR)
-> - **共享内核容器守不住 Agent 底线**：自主 Coding Agent、Computer-Use 智能体与强化学习（RL）Rollout 本质上是“高并发任意不可信代码执行器”。传统 `runc` Docker 容器与宿主机共享超过 350 个 Linux 系统调用，一旦遭遇内核提权（如 Dirty Pipe `CVE-2022-0847`）或运行时文件描述符泄漏（如 Leaky Vessels `CVE-2024-21626`），攻击者即可直接击穿宿主机边界。
-> - **硬件虚拟化与原生编译 I/O 兼得**：gVisor (`runsc`) 通过用户态 Sentry 拦截系统调用缩小了宿主机攻击面，但在 `git checkout`、`npm install`、`cargo build` 等元数据密集型工作负载下存在显著的 VFS 路径解析与系统调用拦截损耗；**AWS Firecracker MicroVM** 基于 KVM (`/dev/kvm`) 硬件虚拟化运行独立 Guest 内核，以 `< 5 MiB` VMM 内存开销和约 `125 ms` 冷启动时间实现了完整硬件级隔离与原生内核态 I/O 吞吐。
-> - **百毫秒内状态恢复与多路分叉（State Forking）**：借助 Firecracker 的 `/snapshot/create` 与 `/snapshot/load` 接口，配合 `MAP_PRIVATE` 页级写时复制（CoW）、`userfaultfd`（UFFD）远程按需缺页流式加载以及 `dm-thin` / XFS `reflink` 块级快照，预热后的 Python/Node/浏览器运行时可在 **15 ms 以内**瞬时唤醒，并支持蒙特卡洛树搜索（MCTS）与 RL 采样从同一检查点毫秒级分叉出数十个兄弟沙箱而不成倍消耗物理内存。
-> - **无密钥沙箱（Secretless Sandbox）架构**：严禁将真实 API Key 或 GitHub Token 注入沙箱环境变量；生产架构通过宿主机 `virtio-vsock` 通道下发控制指令，并利用宿主机侧七层 Egress 凭证代填网关在虚拟机边界之外完成“幻影凭证（Phantom Token）”到真实 `Authorization` 头的透明替换，同时彻底封死 RFC1918 内网路由与云厂商元数据地址 `169.254.169.254`。
+> [!NOTE] 先说重点 (TL;DR)
+> - **普通 Docker 容器拦不住跑任意代码的 Agent**：Coding Agent 和 RL 采样说白了就是“高并发替别人跑任意代码”。`runc` 容器和宿主机共用 350 多个 Linux 系统调用，一旦碰上 Dirty Pipe（`CVE-2022-0847`）或 Leaky Vessels（`CVE-2024-21626`），直接就能穿透到宿主机。
+> - **gVisor 编译慢，Firecracker 又稳又快**：gVisor (`runsc`) 靠用户态 Sentry 拦系统调用缩小了风险，但跑 `git checkout`、`npm install`、`cargo build` 这种碎文件活会慢不少。**AWS Firecracker MicroVM** 走 KVM (`/dev/kvm`) 硬件虚拟化，自带精简内核，VMM 内存只占 **`< 5 MiB`**、冷启约 `125 ms`，I/O 速度接近原生。
+> - **15ms 内唤醒还能一分多**：靠 `/snapshot/create`、`/snapshot/load`、`MAP_PRIVATE` 写时复制、`userfaultfd` 按需拉页以及 `dm-thin` / XFS `reflink`，预热好的运行时 **`15 ms` 内**就能恢复，跑 MCTS 和 RL 时顺手分叉出几十个副本也不用翻倍吃内存。
+> - **沙箱里绝不放真钥匙**：API Key 和 GitHub Token 一律不进环境变量。宿主机走 `virtio-vsock` 发命令，用七层出口网关在虚拟机外面把“假凭证”换成真 `Authorization` 头，顺便封死 RFC1918 内网和 `169.254.169.254` 云元数据地址。
 
 ## 引言：当自主 Agent 拿到 `bash` 与 `python` 执行权，传统 Docker 容器为什么守不住底线？
 

@@ -24,11 +24,11 @@ extraTags:
   - Snapshot
 ---
 
-> [!NOTE] Executive Summary (TL;DR)
-> - **Shared-Kernel Containers Cannot Hold the Line for Autonomous Agents**: Coding Agents, Computer-Use agents, and reinforcement learning (RL) rollout workers act as high-concurrency arbitrary untrusted code executors. Traditional `runc` Docker containers share over 350 Linux system calls with the host kernel—meaning a single kernel privilege escalation flaw (such as Dirty Pipe `CVE-2022-0847`) or runtime file-descriptor leak (such as Leaky Vessels `CVE-2024-21626`) compromises the entire physical node.
-> - **Hardware Virtualization Without Sacrificing Native Build I/O**: While gVisor (`runsc`) shrinks the host attack surface via its user-space Sentry kernel, metadata-intensive workloads like `git checkout`, `npm install`, and `cargo build` pay a substantial syscall-interception and virtual filesystem tax (`15%–50%+` slower). **AWS Firecracker MicroVMs** enforce hardware-backed KVM (`/dev/kvm`) isolation with an independent guest Linux kernel, `< 5 MiB` VMM memory overhead, `~125 ms` cold boot, and near-native kernel-space VFS throughput.
-> - **Sub-15ms Snapshot Restore & Parallel State Forking**: Combining Firecracker's `/snapshot/create` and `/snapshot/load` APIs with `MAP_PRIVATE` copy-on-write (CoW) page mapping, Linux `userfaultfd` (`Uffd`) lazy remote page streaming, and `dm-thin` / XFS `reflink` block snapshots wakes pre-warmed Python/Node/browser runtimes in **under 15 ms**—allowing Monte Carlo Tree Search (MCTS) agents and RL rollouts to fork dozens of sibling MicroVMs from a single checkpoint without multiplying physical RAM.
-> - **Secretless Zero-Trust Networking**: Real credentials (`GITHUB_TOKEN`, `OPENAI_API_KEY`, cloud IAM keys) must never enter guest environment variables or guest RAM. Production sandboxes separate control and data planes via host-to-guest **`virtio-vsock`** channels and a host-side L7 Egress Proxy that swaps opaque **Phantom Tokens** for real `Authorization` headers outside the VM boundary while dropping RFC1918 private traffic and cloud metadata (`169.254.169.254`).
+> [!NOTE] TL;DR
+> - **Plain Docker can't safely run arbitrary agent code**: `runc` shares 350+ Linux syscalls with the host—one kernel bug like Dirty Pipe (`CVE-2022-0847`) or Leaky Vessels (`CVE-2024-21626`) escapes straight to the host.
+> - **Hardware isolation without sluggish builds**: gVisor (`runsc`) trims syscall exposure, yet slows metadata-heavy `git checkout`, `npm install`, and `cargo build`. **AWS Firecracker MicroVMs** run a tiny guest kernel over KVM (`/dev/kvm`) with **`< 5 MiB`** overhead and `~125 ms` cold starts at near-native I/O.
+> - **Sub-15ms wakeups & branching**: Using `/snapshot/create`, `/snapshot/load`, `MAP_PRIVATE` CoW, `userfaultfd` lazy paging, and `dm-thin`/XFS `reflink`, warm runtimes resume in **`< 15 ms`** and fork dozens of sibling sandboxes for MCTS/RL cheaply.
+> - **Keep real keys outside the VM**: Never pass API keys via env vars. Talk over `virtio-vsock`, swap phantom tokens for real `Authorization` headers in a host egress proxy, and block RFC1918 plus `169.254.169.254`.
 
 ## Introduction: When Autonomous Agents Gain `bash` and `python`, Why Standard Docker Containers Fail
 

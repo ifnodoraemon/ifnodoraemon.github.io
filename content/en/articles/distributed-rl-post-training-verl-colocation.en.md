@@ -24,11 +24,11 @@ extraTags:
   - Post-Training
 ---
 
-> [!NOTE] Executive Summary (TL;DR)
-> - **Heterogeneous Compute Mismatch Is the Real RL Bottleneck**: Each RL post-training step alternates between memory-bandwidth-bound autoregressive generation (Rollout), compute-bound Reference/Reward forward passes, and compute-plus-VRAM-bound Actor backpropagation; across multi-node clusters, rollout generation consumes $70\%\text{--}85\%$ of wall-clock step time.
-> - **Colocation Crushes Static Disaggregated Pools**: For Qwen2.5-72B on $64 \times \text{H100-80GB}$, synchronous disaggregated pools suffer from an unavoidable $\sim 44\%$ idle bubble even under calculus-optimal GPU partitioning; `verl`'s colocated architecture time-multiplexes all GPUs across both phases, accelerating end-to-end step throughput by $\sim 1.8\times$.
-> - **Virtual Memory Unmapping & Zero-Redundancy Resharding**: By combining vLLM `Sleep Mode` (staging CUDA `cuMemUnmap` / `cuMemMap` across `"weights"` and `"kv_cache"` tags) with `verl`'s `3D-HybridEngine` (bucketed `DTensor` `All-Gather` and micro data-parallel group `dp_g` resharding), 100GB+ weights transition in $1.5\text{--}3.5\text{ s}$ with zero disk I/O and zero overlap OOM spikes.
-> - **Partial Rollouts & DAPO Eliminate Long-Tail Stragglers**: Against $32\text{k}\text{--}64\text{k}$ reasoning chains and multi-turn sandbox tool calls, combining chunked Partial Rollout replay buffers, staleness-bounded Dual-Clip importance sampling (`clip_ratio_c=3.0`), DAPO dynamic sampling, and decoupled async coroutine pools sustains $>90\%$ effective cluster utilization.
+> [!NOTE] TL;DR
+> - **Sampling dominates step time**: One RL step flips between memory-bound rollout, compute-bound ref/reward forward, and comm-heavy actor updates. Generation alone eats **`70%–85%`** of wall time at scale.
+> - **Colocation crushes static splits**: For Qwen2.5-72B on `64 × H100-80GB`, separate rollout and training pools leave **`~44%`** idle bubbles even at the optimal split. `verl` time-shares every GPU across both phases, cutting step time nearly **`1.8×`**.
+> - **Fast memory-only handoffs**: vLLM `Sleep Mode` (`cuMemUnmap`) and `verl`'s `3D-HybridEngine` (`DTensor` streaming `All-Gather`) switch 100GB+ models in **`1.5–3.5 s`** with no disk round-trips or OOM spikes.
+> - **Tame long-CoT stragglers**: Pairing **Partial Rollout**, dual-clip importance sampling (`clip_ratio_c=3.0`), DAPO dynamic filtering, and async sandbox pools keeps utilization above **`90%`**.
 
 ## Introduction: Why Distributed Heterogeneous Scheduling—Not Policy Math—Bottlenecks RL Post-Training
 

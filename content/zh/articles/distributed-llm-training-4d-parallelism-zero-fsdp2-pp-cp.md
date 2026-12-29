@@ -24,10 +24,10 @@ extraTags:
   - Context Parallelism
 ---
 
-> [!NOTE] 核心速览 (TL;DR)
-> - **混合精度显存与激活第一性原理**：在标准 BF16 计算 + FP32 AdamW 主状态范式下，参数量为 $\Psi$ 的模型仅静态状态便占满 **$16\Psi\text{ Bytes}$**（开启 FP32 梯度累加时达 $18\Psi\text{ Bytes}$），即 70B 稠密模型在分配任何激活张量前就需消耗 $1,120\text{ GB}$（约 $1,043\text{ GiB}$）HBM；而现代 **GQA + FlashAttention** 虽抹平了 $O(a s^2)$ 平方级注意力矩阵，但在 $128\text{K}\text{--}1\text{M}$ 长上下文下线性激活项 $O(s b h)$ 依然会击穿单卡显存墙。
-> - **状态分片与层内切分的正交演进**：从 DDP、ZeRO-1/2（通信量恒为 $2\Psi$ 元素）到 ZeRO-3 / **PyTorch `FSDP2`**（通信量 $3\Psi$ 元素），`fully_shard` 通过基于 `DeviceMesh` 的逐参数 `DTensor` 表达与无 `recordStream` 确定性显存回收，彻底淘汰了 `FSDP1` 扁平参数拼接；在节点内 NVLink 域叠加 **张量并行（TP）+ 序列并行（SP）**，可在零额外通信体积（等价于单次 `AllReduce`）下将非 TP 区激活显存同步削减为 $1/t$。
-> - **零气泡流水线与超长上下文负载均衡**：流水线并行从峰值驻留 $p$ 个微批次的 **`1F1B`**（气泡率 $\frac{p-1}{m}$）演进至解耦反向算子 $B_x / B_w$ 的 **Zero-Bubble PP**，再到 DeepSeek-V3 完全隐藏跨机 MoE `All-to-All` 的双向 **`DualPipe`**；针对百万上下文，**ZigZag Ring Attention** 通过对称分块配对 $(i, 2c-1-i)$ 攻克了因果掩码下朴素环状注意力近 $50\%$ 的算力空转陷阱，并突破了 DeepSpeed-Ulysses 受限于 $n_{kv}$ 头数的扩展天花板。
+> [!NOTE] 先说重点 (TL;DR)
+> - **静态显存先占多少**：标准 BF16 计算 + FP32 AdamW 下，参数量 $\Psi$ 光静态状态就吃掉 **`16Ψ Bytes`**（FP32 梯度累加时 `18Ψ Bytes`）。70B 模型还没塞激活值就先吞掉 `1,120 GB`（约 `1,043 GiB`）HBM。GQA + FlashAttention 消掉了 $O(a s^2)$ 矩阵，但到了 `128K–1M` 长文本，线性激活项 $O(s b h)$ 照样炸显存。
+> - **从 ZeRO 到 PyTorch `FSDP2`**：DDP 和 ZeRO-1/2 通信量都是 `2Ψ`，ZeRO-3 / **`FSDP2`** 是 `3Ψ`。`fully_shard` 用逐参数 `DTensor` 和无 `recordStream` 确定性回收取代了难调试的 `FSDP1` 扁平拼接；机内再叠 **TP + SP**，几乎不加额外通信就把非 TP 区激活再砍到 $1/t$。
+> - **压掉流水线气泡和长文本空等**：流水线从 **`1F1B`**（气泡率 $\frac{p-1}{m}$）一路演进到拆开 $B_x/B_w$ 的 **Zero-Bubble PP**，再到 DeepSeek-V3 盖住跨机 MoE `All-to-All` 的双向 **`DualPipe`**。长文本这边，**ZigZag Ring Attention** 配对首尾块 $(i, 2c-1-i)$，治好了因果掩码下近 `50%` 的空转，也绕开了 Ulysses 受限于 $n_{kv}$ 头数的天花板。
 
 ## 引言：为什么大模型训练是一场跨越显存容量墙与通信带宽断崖的四维博弈？
 

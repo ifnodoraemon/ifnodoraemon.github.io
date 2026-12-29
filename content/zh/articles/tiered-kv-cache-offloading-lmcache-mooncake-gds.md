@@ -24,10 +24,10 @@ extraTags:
   - vLLM KVConnector
 ---
 
-> [!NOTE] 核心速览 (TL;DR)
-> - **单机 HBM 容量悬崖**：在 128K–1M 超长上下文的多轮 Agent 与 RAG 场景中，`8 × H800 80GB` 节点的可用 KV 显存（约 `300–440 GB`）在 `10–20 秒` 内即会被新请求全量冲刷，仅靠卡内前缀缓存无法留存跨轮次上下文。
-> - **重算与传输交叉点**：70B Dense GQA 模型在 100K 上下文下的 Prefill 重算需 **`~12.46 s`**（`4 × H800` BF16 @ 55% MFU），而经 `50 GB/s` PCIe Gen5 或 `45 GB/s` 400Gb/s RDMA 重载分片 KV 仅需 **`~164–182 ms`**（提速 **`~68×–76×`**）；DeepSeek-V3 MLA 的 FP8 潜向量重载更低至 **`~70–78 ms`**。
-> - **四级池化技术栈**：生产方案以 **vLLM V1 `KVConnectorBase_V1`** 实现逐层 CUDA Stream 异步流水线，以 **LMCache** `256-token` 滚动 SHA-256 分块哈希聚合 I/O，以 **Mooncake Store** 无锁租约元数据 + 多轨 RDMA 构建集群内存池，并以 **`cuFile` GPUDirect Storage** 实现 NVMe 到 HBM 的零拷贝 PCIe P2P DMA。
+> [!NOTE] 先说重点 (TL;DR)
+> - **单机显存根本存不住 1M 上下文**：多轮 Agent 和长文档 RAG 场景下，`8 × H800 80GB` 扣完权重和缓冲只剩 **`300–440 GB`** 可用 KV，高峰期 **`10–20 秒`**就被新请求冲空了。
+> - **拉回来比重新算快几十倍**：70B Dense GQA 遇到 100K 上下文，重新算一遍 Prefill 要 **`~12.46 s`**（`4 × H800` BF16 @ 55% MFU）；从 `50 GB/s` PCIe Gen5 或 `45 GB/s` 400Gb/s RDMA 拖回分片 KV 只要 **`~164–182 ms`**（快 **`~68×–76×`**）。DeepSeek-V3 MLA FP8 更是只要 **`~70–78 ms`**。
+> - **四层缓存接力**：用 vLLM V1 **`KVConnectorBase_V1`** 做逐层异步流水线，**LMCache** 按 `256-token` 滚动哈希切块合并 IO，**Mooncake Store** 用内存池 + 多轨 RDMA 跨机共享，再靠 **`cuFile` GPUDirect Storage** 从 NVMe 零拷贝直灌显存。
 
 ---
 

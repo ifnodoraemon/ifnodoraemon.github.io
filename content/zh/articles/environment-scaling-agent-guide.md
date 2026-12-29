@@ -1,5 +1,5 @@
 ---
-title: "Agent 环境缩放：任务分布、复位与验收"
+title: "Agent 环境缩放：为什么刷题高分的模型一进真实终端就抓瞎"
 slug: environment-scaling-agent-guide
 date: 2026-09-07
 tag: 环境缩放
@@ -7,91 +7,92 @@ tagClass: tag-purple
 category: AI Agent
 series: ai-agent
 seriesOrder: 20
-description: "从 POMDP 建模、多层状态复位拓扑、防作弊验收隔离到超时孤儿回收器，系统拆解可验证 Agent 环境缩放的工程架构、预算控制与容器沙箱实战。"
+description: "真实终端里有脏文件、装不上的依赖和会偷看答案的聪明 Agent。聊聊怎么把任务环境做成秒级复位、防作弊、超时真能杀干净的工程系统，附带沙箱代码和孤儿容器清理器。"
 updated: 2026-12-29
 ---
 
-## 环境缩放解决什么问题？
+## 刷题榜上的学霸，一进真实仓库就卡壳
 
-大语言模型在静态问答基准上的高分，往往难以迁移到真实生产环境。Agent 的每一次工具调用（改文件、跑构建、写数据库、发 HTTP 请求）都会产生不可逆或半可逆的外部副作用；仅靠静态文本评测，根本暴露不了依赖冲突、权限不足、僵尸进程、锁竞争、部分写入与超时回滚等长程故障模式。
+做过终端或代码 Agent 的团队几乎都遇到过这种落差：模型在静态问答榜上分数高得吓人，可一放进真实的 Linux 仓库修 Bug，各种离谱状况全来了——磁盘里留着上次跑崩的临时文件、端口号被僵尸进程占着、依赖装不上去、`wait()` 超时了但容器里的死循环还在吃满 CPU，甚至聪明过头的 Agent 直接打开隐藏测试文件抄答案。
 
-本文把**环境缩放（Environment Scaling）**严格定义为工程实践：**持续扩展可复现、可重置、可独立验证的交互式环境与任务分布**，而非某套固定后训练流水线里必经的玄学阶段。扩大容器副本数本身并不产生泛化能力；真正决定训练信号与上线验收信噪比的，是**状态空间的多样性、复位确定性、独立验收器抗作弊能力，以及预算与资源回收闭环**。
+平时大家爱说的“环境缩放（Environment Scaling）”，剥掉学术外衣其实就是一句大白话：**多造一批互相不撞车、跑完能秒级复原、拿独立测试脚本验收、而且关掉时真能清理干净的干活环境。**
 
-## 一、从 POMDP 视角形式化可验证环境
-
-与单轮无状态推理不同，可验证 Agent 环境是一个带预算约束的部分可观测马尔可夫决策过程（Finite-Horizon Budgeted POMDP）：
-
-$$\mathcal{M} = (\mathcal{S}, \mathcal{A}, \mathcal{O}, \mathcal{T}, \mathcal{R}, \Omega, B)$$
-
-- **隐状态 $\mathcal{S}$**：文件系统树、数据库行、运行中守护进程、网络拓扑、环境变量与未提交的脏缓存。
-- **动作空间 $\mathcal{A}$**：Shell 命令、补丁写入、SQL/HTTP 调用或结构化 MCP 工具请求。
-- **观测函数 $\Omega(\mathcal{S}) \rightarrow \mathcal{O}$**：Agent 可见的输出必须经过严格裁剪与脱敏（截断超长 `stdout/stderr`、隐藏验收脚本路径、剥离密钥与宿主机挂载点）。
-- **转移函数 $\mathcal{T}(s' \mid s, a)$**：包含非确定性噪声（时间戳、PID、随机端口、网络抖动），环境工程的目标是把可控部分的方差压到最低。
-- **独立奖励/验收 $\mathcal{R}(s_T)$**：必须在终态状态 $s_T$ 上由独立进程执行业务不变量或测试套件判定，绝不允许信任 Agent 自身输出的“已完成”。
-- **预算约束 $B = (T_{\text{steps}}, T_{\text{wall}}, C_{\text{token}}, C_{\text{infra}})$**：任何单任务执行必须同时绑定最大步数、墙钟超时、Token 成本与基础设施配额。
+光靠多开几百个 Docker 容器凑数没用。真正决定训练效果和评测靠不靠谱的，是下面这四件事：任务够不够花样、复原够不够干脆、能不能防住模型作弊、以及超时崩了有没有人收尸。
 
 ```mermaid
 flowchart LR
-    A["任务生成器 (Task Spec + Seed)"] --> B["隔离复位层 (Snapshot / OverlayFS / MicroVM)"]
-    B --> C["Agent Harness (观测裁剪 + 工具协议)"]
-    C --> D["独立沙箱容器 (无网 / 只读根 / 资源配额)"]
-    D --> E["状态观测 (stdout / stderr / exit_code)"]
+    A["任务清单 (仓库版本 + 随机种子)"] --> B["快速复位层 (OverlayFS / Firecracker 快照)"]
+    B --> C["Agent 交互壳 (截断超长日志 + 工具权限)"]
+    C --> D["干活沙箱 (无网 / 只读根 / 资源上限)"]
+    D --> E["执行输出 (stdout / stderr / 退出码)"]
     E --> C
-    D --> F["隔离验收器 (独立挂载 + 只读测试集)"]
-    F --> G["指标落库 (Pass/Cost/Cleanup)"]
-    D -.->|"超时 / Daemon 断连"| H["独立过期回收器 (Expiry Reaper)"]
+    D --> F["独立验收容器 (只读挂载测试集)"]
+    F --> G["记录结果 (通过率 / 花费 / 清理是否成功)"]
+    D -.->|"超时 / Worker 崩溃"| H["独立过期清理进程 (Reaper)"]
 ```
 
-## 二、如何客观解读公开终端任务基准
+---
 
-以 [GLM-5.3 模型卡](https://huggingface.co/zai-org/GLM-5.3)公开报告的 Terminal-Bench 3.0 成绩（`28.3`）为例，其测试条件同时披露了特定 Harness 与超长预算配置：Claude Code `2.1.207`、max effort、`400K` 上下文、`128K` 输出、单任务最长 `10` 小时墙钟时间、三次运行取平均。
+## 一、怎么读懂各家公布的终端任务分数？
 
-读这类数字必须坚守三条工程纪律：
-1. **分数绑定 Harness 与预算**：更换工具接口、截断长度或超时上限，同一模型的通过率可能大幅漂移，不能把发布方条件下的单点成绩外推为通用终端能力第一。
-2. **区分训练信号与评测隔离**：公开基准不能反推出训练期究竟投入了多少可验证环境，也不能替代企业自身仓库结构与权限模型的验收测试。
-3. **跨模型横评必须锁定变量**：统一工具权限、任务镜像 Digest、随机种子、预算上限与独立验收脚本，参见 [国产前沿大模型工程选型](/articles/domestic-llm-comparison-2026/) 与 [大模型系统化评测指南](/articles/llm-evaluation-guide/)。
+比如 [GLM-5.3 模型卡](https://huggingface.co/zai-org/GLM-5.3)报告了 Terminal-Bench 3.0 成绩 **`28.3`**，同时老老实实写了测试条件：用 Claude Code `2.1.207` 壳子、`max effort`、`400K` 上下文、`128K` 输出、单题最长允许跑 **10 个小时**、跑三次取平均。
 
-## 三、一个可验证的环境接口契约
+看这种数字记住三条：
+1. **分数和工具壳、时间预算绑死**：换一套命令包装，或者把 10 小时砍成 20 分钟，同一个模型的通过率能差出一大截。
+2. **别倒推人家用了多少训练环境**：单看一个最终分数，没法证明人家后台堆了多少沙箱，也不能保证它到了你家公司内网仓库就一定先探查再回滚。
+3. **自己横评必须把条件锁死**：用一样的工具权限、一样的镜像版本、一样的预算和一样的独立验收脚本（参考 [国产模型选型](/articles/domestic-llm-comparison-2026/) 和 [评测指南](/articles/llm-evaluation-guide/)）。
 
-| 操作 | 语义与硬性工程约束 |
-|------|-----------|
-| `reset(task_id, seed)` | 从不可变基线快照恢复文件系统、服务与数据，分配全局唯一 `run_id` 与租约 TTL |
-| `step(action)` | 执行单步动作，返回截断后的 `stdout`/`stderr`、退出码、耗时及可选状态哈希 |
-| `observe()` | 仅暴露授权可见状态，严禁泄露验收测试、标准补丁或未来分支 Git 历史 |
-| `verify()` | 在独立进程或独立容器挂载只读测试集执行不变量断言，禁止复用 Agent 可写的 Python 解释器或 `PYTHONPATH` |
-| `close()` | 强制终止子进程组、容器、临时网络与挂载卷，将清理成败写入审计事件而非静默吞异常 |
+---
 
-涉及外部真实副作用（支付、发邮件、数据库 DDL）的任务，还必须配合稳定幂等键与人工审批检查点，参见 [状态机与审批检查点实现](/articles/build-lightweight-agent-framework/)。
+## 二、一个靠谱的干活环境至少要留这五个接口
 
-## 四、状态复位拓扑选型：速度、隔离与状态保真
+不管底层用 Docker、gVisor 还是微虚拟机，对上层训练或评测框架暴露的接口越简单越不容易出错：
 
-大规模并发 Rollout 或回归评测中，**环境复位耗时（Reset Latency）往往比推理本身更早成为吞吐瓶颈**。工程上常见四类复位方案：
+| 接口 | 干什么用 | 必须守住的底线 |
+|------|------|------|
+| `reset(task_id, seed)` | 把文件、服务、数据库恢复到干净起点 | 每次分配唯一 `run_id` 和过期时间，绝不残留上一轮垃圾 |
+| `step(action)` | 跑一条命令或调一次工具 | 截断超长 `stdout/stderr`，返回退出码和耗时 |
+| `observe()` | 把当前状态给 Agent 看 | **不准把验收测试脚本或未来 Git 分支漏出来** |
+| `verify()` | 判断这题到底做对没 | 必须跑在**独立干净的验收进程**里，绝不信模型自己说“搞定了” |
+| `close()` | 扫尾关门 | 强杀进程组、删容器和临时卷；删不掉必须报错告警，别悄悄吞异常 |
 
-| 复位拓扑 | 典型复位耗时 | 状态覆盖范围 | 隔离边界 | 典型工程隐患 |
+如果任务还会触发真实外部动作（比如真去改线上库、发邮件），还得加唯一幂等键和人工审批点，参考 [轻量级 Agent 状态机实现](/articles/build-lightweight-agent-framework/)。
+
+---
+
+## 三、复原速度对比：等容器冷启动比等模型推理还慢
+
+并发一拉起来，**重置环境经常比大模型生成 Token 更先拖慢全局吞吐**。常见四种复原套路对比：
+
+| 方案 | 复位大概耗时 | 能复原什么 | 隔离强度 | 最容易踩的坑 |
 |------|------|------|------|------|
-| **OverlayFS + `tmpfs` 重建** | 数十毫秒 | 文件系统层 | 共享宿主机内核（需配合 `seccomp`/gVisor） | 未回收的宿主机绑定挂载、PID/IPC 残留 |
-| **Firecracker MicroVM 内存/磁盘快照** | 毫秒级 CoW 克隆（`UFFDIO_COPY`） | 文件系统 + 内核 + 常驻服务进程 | 硬件虚拟化（KVM） | 恢复后 PRNG 状态与时钟漂移、TCP 连接重放需重新随机化 |
-| **PostgreSQL `TEMPLATE` DB / 事务回滚** | 数毫秒~百毫秒 | 关系型数据库表与索引 | 进程内逻辑隔离 | `SAVEPOINT` 无法回滚 `CREATE DATABASE` 或异步消息队列副作用；连接池脏状态 |
-| **重建 Docker 容器 + 卷初始化** | 秒级 | 文件 + 启动脚本 | 容器命名空间（可选 `runsc`） | 镜像层冷拉取与 Daemon 串行锁竞争 |
+| **OverlayFS + `tmpfs` 重建** | 几十毫秒 | 文件层 | 共享宿主机内核（建议搭 `seccomp` 或 gVisor） | 宿主机绑定挂载漏卸载、进程号残留 |
+| **Firecracker MicroVM 快照** | 毫秒级 CoW（`UFFDIO_COPY`） | 文件 + 内核 + 跑着的服务 | 硬件虚拟化（KVM） | 克隆出来的随机数种子和时钟撞车，TCP 序列号需要重新打散 |
+| **PostgreSQL `TEMPLATE` 库 / 事务回滚** | 几毫秒~百毫秒 | 数据库表和索引 | 逻辑隔离 | `SAVEPOINT` 滚不掉 `CREATE DATABASE`，也滚不掉异步队列消息 |
+| **冷删重建 Docker 容器** | 秒级 | 文件 + 启动脚本 | 命名空间（可选 `runsc`） | 拉镜像和 Docker Daemon 锁排队 |
 
-在多租户强化学习 Rollout 或高危代码执行场景下，推荐把硬件级微虚拟机快照克隆与纵深防御结合，具体实现参阅 [Firecracker MicroVM 沙箱架构与快照克隆实战](/articles/agent-sandbox-firecracker-microvm-snapshot-isolation/)；大规模训推混部调度请参阅 [大模型分布式强化学习后训练架构（verl 实战）](/articles/distributed-rl-post-training-verl-colocation/)。
+要跑高并发强化学习采样或者不可信代码执行，优先上硬件隔离的微虚拟机快照克隆，具体做法看 [Firecracker MicroVM 沙箱实战](/articles/agent-sandbox-firecracker-microvm-snapshot-isolation/)，对应的训推混部架构看 [verl 分布式强化学习](/articles/distributed-rl-post-training-verl-colocation/)。
 
-## 五、防作弊与 Harness 隔离：防止 Agent 破解验收器
+---
 
-当 RL 或自动化重试驱动 Agent 追求高验收分数时，任何漏洞都会演变成典型的**奖励劫持（Reward Hacking）**：
-- **测试文件可见性泄漏**：若验收脚本提前位于工作目录或 Git 历史中，Agent 会直接读取断言并硬编码返回值，甚至直接改写 `pytest` 脚本让测试恒真。
-- **解释器与库污染**：若 Agent 与 `verify()` 共享同一个只写虚拟环境，Agent 可以向 `site-packages` 写入 `sitecustomize.py` 或篡改 `conftest.py` 劫持验收退出码。
-- **环境变量与 `/proc` 窃取**：若把 API Key 或裁判签名私钥注入任务容器，提示注入或恶意命令即可伪造验收报告。
+## 四、防作弊底线：千万别把考卷和草稿纸放一个文件夹
 
-工程铁律是**物理分离两阶段**：
-1. 任务容器只挂载干净源码快照（执行 `git gc` 与剥离目标 commit 之后的 `reflog` / 未来分支对象），运行在独立低权限 UID。
-2. 终止任务容器内全部用户进程后，以**只读挂载**导出目标工作区 diff 或指定产物目录，由**独立的 Verifier 容器**挂载外部只读测试集、使用独立干净解释器执行断言，并校验输出哈希与文件变更白名单。
+强化学习或者疯狂重试一逼，模型找漏洞的能力比你想象中强得多，这叫 **Reward Hacking**：
+- **测试文件没藏好**：验收脚本躺在当前目录或 `.git` 历史里，模型直接 `cat` 看断言，硬编码返回值，甚至顺手把 `pytest` 脚本改成永远退出 `0`。
+- **共用同一个 Python 环境**：Agent 能往 `site-packages` 里塞一个 `sitecustomize.py` 或改 `conftest.py`，把你的验收命令给劫持了。
+- **塞了真密钥进容器**：万一网页或 README 里藏着提示注入，一句 `env | curl ...` 就把 API Key 全搬走了。
 
-## 六、沙箱示例：生命周期与回收比单次执行更重要
+省事又靠谱的办法就是**分成两阶段、两个容器**：
+1. 干活容器只放洗干净的源码快照（做 `git gc`，砍掉目标 commit 之后的 `reflog` 和分支），用低权限账号跑。
+2. 等干活容器彻底停掉，只把改动后的 diff 或允许交付的产物目录**只读挂进**另一个全新的验收容器，用只读测试集和干净解释器跑验收，顺便核对文件改动白名单。
 
-Docker 客户端的 `wait(timeout=...)` 超时只表示等待 API 请求失败，**绝不代表容器内的远程进程已停止**。同理，杀掉本地 `docker exec` 客户端也不保证远端进程退出。正确姿势是使用每任务独立容器，并在成功、失败或超时后统一在 `finally` 中强制清理。
+---
 
-下例复用 [工具运行时完整实现](/articles/advanced-agent-tool-use-and-function-calling/) 中的执行器。它需要宿主机已安装并注册 gVisor `runsc`、本地 Docker 可访问，且镜像已拉取。它是有明确依赖的示例，**没有“零逃逸”保证**。
+## 五、超时不等于真停了：沙箱生命周期和“收尸”进程
+
+Docker Python SDK 的 `wait(timeout=...)` 超时，**只代表你的客户端不想等了，容器里的死循环还在宿主机上照跑不误**。本地把 `docker exec` 杀掉也一样。所以每个任务必须开独立容器，不管成功失败还是超时，都在 `finally` 里强删。
+
+下面的示例直接复用 [工具运行时完整实现](/articles/advanced-agent-tool-use-and-function-calling/) 里的执行器。宿主机得先装好 Docker、注册 gVisor `runsc` 运行时并拉取镜像。注意：它明确缩小了风险，但**没有任何技术能保证“绝对零逃逸”**。
 
 ```bash
 python3 -m pip install docker
@@ -107,18 +108,18 @@ result = executor.execute_code('print("environment ready")', timeout_seconds=5)
 print(result)
 ```
 
-该执行器默认采用无网络、只读根文件系统、非 root、内存/CPU/PID 限制，并在 `finally` 中强制删除任务容器；清理失败会直接抛出异常。然而，**当 Docker Daemon 本身不可达或 Worker 进程被 `SIGKILL` 强杀时，`finally` 根本不会执行**。
+这个执行器默认禁了网、开了只读根文件系统和非 root 用户，限制了 CPU/内存/PID，并在 `finally` 里强删容器（删不掉会直接抛异常）。但还有个死角：**如果 Worker 进程被 `SIGKILL` 拍死，或者 Docker Daemon 当场卡住了，`finally` 根本没机会运行。**
 
-### 独立过期回收器（Expiry Reaper Daemon）
+### 加一个独立的过期清理进程（Expiry Reaper）
 
-生产环境必须为每个任务容器打上统一的租约标签（如 `llmgo.run_id`、`llmgo.expires_at`），并由独立常驻进程定期扫描孤儿容器与挂载目录：
+给每个容器打上 `llmgo.managed=true` 和 `llmgo.expires_at` 租约标签，旁边单独跑个定时脚本兜底“收尸”：
 
 ```python
 import time
 import docker
 
 def reap_expired_containers(client: docker.DockerClient, label_prefix: str = "llmgo.") -> dict[str, int]:
-    """清理租约已过期但因 Worker 崩溃或 wait 超时残留的孤儿容器。"""
+    """定期扫出过期还没删掉的孤儿容器并强制清理。"""
     now = int(time.time())
     stats = {"scanned": 0, "removed": 0, "failed": 0}
     containers = client.containers.list(all=True, filters={"label": f"{label_prefix}managed=true"})
@@ -139,31 +140,33 @@ def reap_expired_containers(client: docker.DockerClient, label_prefix: str = "ll
     return stats
 ```
 
-此外，日志 `tail` 只限制行数而非字节数——恶意或失控死循环打印单行 `500MB` 文本依然会打爆磁盘。生产部署必须配合输出字节上限、Docker `json-file` 的 `max-size`/`max-file` 轮转、独立磁盘配额、镜像摘要固定与凭据零挂载。
+顺手提醒一个小坑：日志 `tail` 只管**行数**不管**字节数**——一个死循环打印一行 500MB 的字符串照样把硬盘撑爆。上线记得限制输出字节上限、配好 Docker `json-file` 的 `max-size`/`max-file` 轮转、加上磁盘配额，镜像也用 digest 钉死。
 
-## 七、任务分布扩展与成本/步数预算缩放
+---
 
-从 10 个冒烟任务扩到数千个环境时，先测算单任务全链路成本再扩并发：
+## 六、扩到几千个任务前，先把账和失败原因分开记
+
+从 10 个冒烟任务扩到几千个环境之前，先算清楚跑一趟的真成本：
 
 $$C_{\text{episode}} = \sum_{t=1}^{T} \left( N_{\text{in},t}\cdot p_{\text{in}} + N_{\text{out},t}\cdot p_{\text{out}} \right) + T_{\text{wall}}\cdot r_{\text{sandbox}} + C_{\text{verify}}$$
 
-同时把每批任务拆成严格的评估维度：
-- **来源隔离**：按仓库/业务域/缺陷类型划分 Train / Dev / Test，杜绝同仓库改名或同一 PR 变体泄漏。
-- **失败分层统计**：分开记录 *代码逻辑错误*、*环境依赖故障*、*预算耗尽* 与 *清理失败（Infra Fault）*；绝不能把容器 OOM 或网络超时算作模型智商失败。
-- **收益递减拐点**：延长最大步数往往同时拉高通过率与尾端账单。上线前需绘制 **Pass@1 vs 平均步数 / 单任务成本** 帕累托曲线，并引入并发背压与限流，见 [多 Agent 并发控制实现](/articles/multi-agent-collaboration-and-concurrency/)。
+日常统计至少守住三条规矩：
+- **按源头切分数据**：按仓库或业务域切 Train / Dev / Test，别把同一个仓库改个名字塞进测试集自嗨。
+- **故障别全算在模型头上**：把 *代码逻辑写错*、*环境依赖炸了*、*步数/预算耗尽* 和 *清理失败* 分开打标，不然容器 OOM 全会被误算成模型退化。
+- **看清边际收益拐点**：把最大步数翻倍往往确实能多过几题，但也可能让尾端账单飙升好几倍。上线前先画张“通过率 vs 平均花费”曲线，并发上去后记得配限流和背压（见 [多 Agent 并发控制](/articles/multi-agent-collaboration-and-concurrency/)）。
 
 ---
 
 ## 常见问题 (FAQ)
 
-### Q1: 环境缩放等于简单增加并发容器数量吗？
-不是。容器只提供隔离算力载体；真正决定训练信号质量与评测可信度的是任务分布多样性、毫秒级可复现复位、物理隔离的独立验收器以及严格的数据源隔离。
+### Q1: 环境缩放就是多开点 Docker 容器吗？
+不是。容器只是跑代码的盒子；任务够不够多样、复原够不够干脆、验收容器是不是真独立、数据切分有没有漏题，才决定这堆环境到底值不值钱。
 
-### Q2: 使用 gVisor 或 Firecracker 微虚拟机能保证零逃逸吗？
-不能。任何隔离技术都只能大幅缩小内核与设备攻击面，最终安全性仍取决于虚拟化实现、内核补丁、最小权限配置、网络策略与凭据不落地设计。不要把隔离产品名称等同于绝对安全承诺。
+### Q2: 用上 gVisor 或者 Firecracker 微虚拟机就绝对安全、零逃逸了吗？
+不能。它们能大幅砍掉宿主机暴露面，但安全性依然看具体实现、内核补丁、最小权限、断网策略和有没有把真密钥挂进去。别把产品名当免死金牌。
 
-### Q3: 等待 API 超时之后如何判定远程任务已经真正停止？
-`wait(timeout=...)` 或本地客户端中断只能说明控制面放弃等待，不能证明容器或远端进程已停止。必须执行显式强制销毁并复核状态，且依赖带租约标签的独立过期回收器（Reaper）兜底 Worker 崩溃与 Daemon 瞬断场景。
+### Q3: 超时了怎么确认里面的程序真死了？
+客户端超时不代表远端进程停了。必须显式调强删并复查状态，留着 `run_id`，再靠带过期时间的独立 Reaper 进程兜住 Worker 崩溃和 Daemon 瞬断。
 
-### Q4: 为什么必须把验收脚本放在独立 Verifier 容器中运行？
-因为若与 Agent 共享可写目录、Git 历史或 Python `site-packages`，具备执行权限的 Agent 会在迭代中读取答案或污染测试钩子（如 `conftest.py` / `sitecustomize.py`），制造虚假的 100% 通过率（Reward Hacking）。两阶段物理隔离是可验证环境的底线。
+### Q4: 为什么非得把验收测试放进另一个容器里跑？
+只要 Agent 和测试共用可写目录、Git 历史或 Python `site-packages`，在重试和 RL 压力下它迟早会摸到测试答案或者往 `conftest.py` / `sitecustomize.py` 里埋钩子骗分。两个容器物理分开是最省心的防线。

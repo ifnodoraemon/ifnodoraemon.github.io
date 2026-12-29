@@ -24,10 +24,10 @@ extraTags:
   - vLLM KVConnector
 ---
 
-> [!NOTE] Executive Summary (TL;DR)
-> - **The Single-Node HBM Capacity Cliff**: In 128K–1M multi-turn agent loops and long-document RAG, the usable KV budget on an `8 × H800 80GB` server (`~300–440 GB` after weights and runtime pools) turns over within `10–20 seconds`, evicting active prefixes before the next turn arrives.
-> - **Recompute vs. Reload Crossover Math**: Recomputing 100K tokens on a 70B Dense GQA model (`4 × H800` BF16 at 55% MFU) takes **`~12.46 s`**, whereas reloading sharded KV over `50 GB/s` PCIe Gen5 or `45 GB/s` 400Gb/s RDMA takes **`~164–182 ms`** (**`~68×–76×` faster**). DeepSeek-V3 MLA FP8 reloads drop to **`~70–78 ms`**.
-> - **Four-Tier Production Stack**: Modern platforms combine **vLLM V1 `KVConnectorBase_V1`** for layer-wise CUDA stream pipelining, **LMCache** `256-token` rolling SHA-256 chunks for I/O coalescing, **Mooncake Store** lease-pinned metadata + multi-rail RDMA for cluster DRAM pooling, and **`cuFile` GPUDirect Storage** for zero-copy NVMe-to-HBM PCIe P2P DMA.
+> [!NOTE] TL;DR
+> - **Single-node HBM turns over in seconds**: On an `8 × H800 80GB` box, the `~300–440 GB` left for KV cache cycles out in **`10–20 seconds`** under 128K–1M agent or RAG traffic.
+> - **Reloading beats recomputing by ~70x**: Re-prefilling 100K tokens on 70B GQA (`4 × H800` BF16 at 55% MFU) takes **`~12.46 s`**, while reloading sharded KV over PCIe Gen5 (`50 GB/s`) or 400G RDMA (`45 GB/s`) takes **`~164–182 ms`** (**`~68×–76×` faster**); DeepSeek-V3 MLA FP8 drops to **`~70–78 ms`**.
+> - **Four-tier stack**: **vLLM V1 `KVConnectorBase_V1`** (async layer pipelining), **LMCache** (`256-token` rolling SHA-256 chunks), **Mooncake Store** (cluster DRAM over multi-rail RDMA), and **`cuFile` GPUDirect Storage** (NVMe-to-HBM zero-copy DMA).
 
 ---
 

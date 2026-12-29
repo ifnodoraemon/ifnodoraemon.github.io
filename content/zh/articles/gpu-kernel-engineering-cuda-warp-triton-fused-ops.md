@@ -24,10 +24,10 @@ extraTags:
   - FP8
 ---
 
-> [!NOTE] 核心速览 (TL;DR)
-> - **打破细碎算子的显存带宽墙**：在现代大模型推理中，残差相加、RMSNorm 与动态 FP8 量化若以原生 PyTorch 逐算子执行，会产生 **15~27 Bytes/elem** 的 HBM 往返流量；将其融合为单次寄存器驻留内核后，流量骤降至 **7 Bytes/elem**，实现 **2.1x~3.9x** 访存压缩并彻底消除多次内核启动开销。
-> - **压榨底层微架构红利**：通过 **128-bit 向量化访存（`uint4` 单指令吞吐 512 Bytes/Warp）** 跑满缓存行带宽，利用 **Shared Memory Padding 与 XOR Swizzling** 消除 32-Way Bank 冲突，并借助 **`__shfl_down_sync` Warp 寄存器洗牌** 将片上同步开销降至冰点。
-> - **CUDA C++ 与 Triton 生产闭环**：掌握从底层 CUDA C++ 向量化规约内核，到 [vLLM](/articles/vllm-serving-guide/) / SGLang 核心热路径中的 **Triton 融合 Residual + RMSNorm + Per-Token FP8 (`e4m3fn`) 算子**，并打通 `torch.library.custom_op` CUDA Graph 捕获与 Nsight Compute (`ncu`) 性能诊断全链路。
+> [!NOTE] 先说重点 (TL;DR)
+> - **别让小算子来回搬显存**：PyTorch 分开跑残差相加、RMSNorm 和动态 FP8 量化，每个元素要在 HBM 里来回折腾 **`15~27 Bytes`**；合进一个寄存器里一次算完，流量压到 **`7 Bytes/elem`**，省掉 **`2.1x~3.9x`** 访存，也免掉了多次启动开销。
+> - **吃满显卡的三个微架构手艺**：用 **`uint4` 128-bit 向量化读写**（单指令 512 Bytes/Warp）打满带宽，用 **Shared Memory Padding + XOR Swizzling** 躲开 32-Way Bank 冲突，用 **`__shfl_down_sync` 寄存器洗牌**做片上规约。
+> - **写完接进真引擎**：从 CUDA C++ 规约一路走到 [vLLM](/articles/vllm-serving-guide/) / SGLang 常用的 **Triton 融合 Residual + RMSNorm + Per-Token FP8 (`e4m3fn`) 算子**，再连上 `torch.library.custom_op`、CUDA Graph 和 Nsight Compute (`ncu`) 实测诊断。
 
 ## 引言：矩阵乘之外的“隐形延迟黑洞”
 

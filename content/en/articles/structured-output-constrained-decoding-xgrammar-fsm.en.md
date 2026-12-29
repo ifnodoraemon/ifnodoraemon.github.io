@@ -24,10 +24,10 @@ extraTags:
   - Speculative Decoding
 ---
 
-> [!NOTE] Executive Summary (TL;DR)
-> - **Tokenization-Grammar Impedance Mismatch**: Modern Byte-Level BPE vocabularies such as Llama-3 ($\lvert V \rvert = 128,256$) and Qwen2.5 ($\lvert V \rvert = 152,064$) emit subwords that cross multiple syntax terminals and split multi-byte UTF-8 codepoints. Naively running a general parser over all 128K tokens per decode step costs **15–50 ms** on CPU—completely eclipsing a **5–15 ms** GPU decode forward pass.
-> - **Outlines DFA vs. XGrammar Pushdown Automaton (PDA)**: First-generation regex DFAs cannot natively express recursive Context-Free Grammars (nested JSON `$ref` or recursive ASTs) and suffer exponential subset-construction blowup on large multi-tool schemas. XGrammar pairs a **byte-level PDA** with a **vocabulary Character Trie**, precomputing **over 99%** of context-independent tokens into an **Adaptive Token Mask Cache** and dynamically verifying **under 1%** of stack-popping tokens in **`< 40 μs` per step**.
-> - **Zero-Overhead System Pipeline & Speculative Synergy**: Packing masks into `int32` bitmasks (`15.66 KiB / Req` for 128K vocab—32× smaller than FP32 masks), masking logits in-place via coalesced GPU kernels, hiding CPU work inside SGLang / vLLM V1 async CPU-GPU overlap, and synchronizing `GrammarMatcher.rollback()` with [EAGLE-3 / MTP speculative decoding](/en/articles/speculative-decoding-eagle-guide/) unlocks 100% syntax validity at near-native throughput.
+> [!NOTE] TL;DR
+> - **Naive vocab scanning stalls GPU decode**: Llama-3 (`128,256`) and Qwen2.5 (`152,064`) BPE tokens cross syntax terminals and split UTF-8 characters. Scanning all 128K tokens per step on CPU takes **`15–50 ms`**—slower than the **`5–15 ms`** GPU forward pass.
+> - **How XGrammar hits `< 40 μs` per step**: Regex DFAs can't express recursive JSON `$ref` cleanly and explode on large tool schemas. XGrammar pairs a **byte-level PDA** with a **character trie**, precomputing **`>99%`** of tokens offline and checking **`<1%`** dynamically.
+> - **Compact bitmasks & speculative decoding**: `int32` bitmasks use **`15.66 KiB / req`** (32× smaller than FP32), apply in-place via coalesced GPU kernels, hide CPU work under async overlap, and hook `GrammarMatcher.rollback()` into [EAGLE-3 / MTP speculative decoding](/en/articles/speculative-decoding-eagle-guide/).
 
 ## 1. The Tokenization-Grammar Impedance Mismatch
 

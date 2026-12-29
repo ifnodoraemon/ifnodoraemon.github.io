@@ -1,5 +1,5 @@
 ---
-title: "Multi-LoRA Serving at Scale: S-LoRA, Punica BGMV & SGMV Kernels"
+title: "Multi-LoRA Serving: 500 Tenants on One GPU Without 32TB of VRAM"
 slug: multi-lora-serving-slora-punica-bgmv-sgmv
 date: 2026-12-29
 tag: Multi-Tenant Serving
@@ -7,69 +7,74 @@ tagClass: tag-cyan
 category: Inference Systems
 series: llm-inference
 seriesOrder: 19
-description: "Architecture guide to serving hundreds of LoRA adapters on one shared LLM backbone: S-LoRA unified paging, adapter VRAM math, Punica BGMV/SGMV kernels, Triton demo, and thrashing-proof routing."
+description: "Merging 500 customer LoRAs onto a 32B model costs 32TB of VRAM. Each adapter is really under 300MB. How S-LoRA unified paging, Punica BGMV/SGMV kernels, and sticky routing make multi-tenancy cheap."
 updated: 2026-12-29
 ---
 
-## 1. Why Multi-Tenant SaaS Cannot Deploy One Full Replica per Customer
+## Do 500 Tenants Really Need 32TB of VRAM?
 
-Suppose a platform serves `500` enterprise tenants, each fine-tuning a private LoRA (`rank r = 16`) on top of a `32B` BF16 base model (`~64 GB` weights). Merging and serving 500 standalone copies would demand $500 \times 64\text{ GB} = 32\text{ TB}$ of VRAM—economically dead on arrival.
+Suppose 500 enterprise customers each fine-tune a private LoRA on top of a `32B` BF16 model (`~64 GB` weights).
 
-**Multi-LoRA serving** keeps the shared base weights $W_0$ pinned in HBM and dynamically applies each request's low-rank bypass at runtime:
+Merge and deploy one full replica per customer and you need $500 \times 64\text{ GB} = 32\text{ TB}$ of HBM—instant bankruptcy.
+
+LoRA was practically built for carpooling: **keep one shared `64 GB` backbone $W_0$ pinned in VRAM, and bolt on each request's tiny $A_i, B_i$ bypass on the fly:**
 
 $$y = x W_0 + \frac{\alpha}{r} (x A_i) B_i$$
 
-where $W_0$ serves the entire batch simultaneously while $A_i \in \mathbb{R}^{d_{\text{in}} \times r}$ and $B_i \in \mathbb{R}^{r \times d_{\text{out}}}$ belong to request $i$'s adapter.
-
 ```mermaid
 flowchart TB
-    subgraph REQ["Heterogeneous Mixed Batch (Single Step)"]
-        R1["Req 1 (LoRA-A)"]
-        R2["Req 2 (LoRA-B)"]
-        R3["Req 3 (LoRA-A)"]
+    subgraph REQ["Mixed Batch (One Forward Step)"]
+        R1["Req 1 (Tenant A LoRA)"]
+        R2["Req 2 (Tenant B LoRA)"]
+        R3["Req 3 (Tenant A LoRA)"]
         R4["Req 4 (Base Only)"]
     end
-    subgraph BASE["Shared Backbone GEMM"]
-        W0["x @ W_0 (Dense Tensor Core GEMM)"]
+    subgraph BASE["Shared Backbone"]
+        W0["x @ W_0 (Computed Once for All)"]
     end
-    subgraph LORA["Punica / S-LoRA Bypass Kernels"]
-        SEG["Sort & Index by Adapter ID"]
-        SGMV["SGMV (Prefill: Variable-Length Segments)"]
-        BGMV["BGMV (Decode: Gather Batched Mat-Vec)"]
+    subgraph LORA["Punica / S-LoRA Bypass"]
+        SEG["Index by Adapter ID"]
+        SGMV["SGMV (Prefill: Group Same Adapter)"]
+        BGMV["BGMV (Decode: Single Gather Launch)"]
     end
     REQ --> W0
     REQ --> SEG
     SEG --> SGMV
     SEG --> BGMV
-    W0 --> SUM["Residual Merge: y = y_base + scale * y_lora"]
+    W0 --> SUM["Add Together: y = y_base + scale * y_lora"]
     SGMV --> SUM
     BGMV --> SUM
 ```
 
-## 2. VRAM Math: How Much Memory Does One Rank-16 LoRA Consume?
+---
 
-Using a simplified symmetric projection example ($d_{\text{in}} \approx d_{\text{out}} = 5120$, $r = 16$, BF16 `2 Bytes`), a single projection's $A + B$ matrices hold $r(d_{\text{in}} + d_{\text{out}}) = 16 \times 10240 = 163{,}840$ parameters (`~320 KB`). Across all 7 projections (`q/k/v/o/gate/up/down`) and 64 layers of a typical Qwen2.5-32B-class GQA model (exact numbers depend on `num_key_value_heads` in `config.json`), a full rank-16 BF16 adapter lands around **`~250–300 MB`**.
+## 1. Memory Math: How Small Is One Rank-16 Adapter?
 
-Holding `1,000` inactive adapters in host DDR5 takes **`~250–300 GB` RAM**, while reserving `8–16 GB` of HBM keeps dozens of hot adapters active concurrently.
+On a typical `32B` GQA model (64 layers, `d = 5120`), simplifying a single projection to $d_{\text{in}} \approx d_{\text{out}} = 5120$ at `r = 16` in BF16 (`2 Bytes`) gives $16 \times 10240 = 163{,}840$ params (`~320 KB`). Across 7 projections × 64 layers, one full adapter lands around **`250–300 MB`** (exact size depends on `config.json`).
 
-## 3. S-LoRA Unified Paging
+- Keep `1,000` inactive adapters in host DDR5: **`~250–300 GB` RAM**.
+- Reserve `8–16 GB` of HBM: serve dozens of hot tenants at once.
 
-Static split pools waste capacity: long-context traffic starves the KV pool while LoRA slots sit idle, and high-tenant short prompts invert the imbalance. **S-LoRA** extends [PagedAttention](/en/articles/pagedattention-memory-virtualization/) into a **unified memory pool** managing both KV cache blocks and variable-rank LoRA slices ($r = 8, 16, 32, 64$):
-- **Eliminates external fragmentation**: evicted adapter pages immediately serve KV blocks and vice versa.
-- **Async PCIe prefetching**: overlaps pinned-memory host→device DMA for upcoming adapters with GPU execution of the current batch.
+---
 
-## 4. Punica Kernels: BGMV vs SGMV
+## 2. S-LoRA Unified Paging
 
-Running a naive Python `for` loop across mixed adapters triggers dozens of tiny CUDA kernel launches. **Punica** replaces them with two fused kernels matched to each phase:
+Static split pools always strand memory: long prompts starve KV while LoRA slots nap, and bursty multi-tenancy flips the waste. **S-LoRA** folds [PagedAttention](/en/articles/pagedattention-memory-virtualization/) into **one shared paged pool** holding both KV blocks and variable-rank LoRA slices (`r = 8, 16, 32, 64`):
+- Evicting a cold adapter frees pages immediately for KV cache (and vice versa).
+- An async CUDA stream prefetches upcoming adapters from pinned host RAM while layer `t` runs.
 
-| Kernel | Phase | Input Geometry | Bottleneck | Key Mechanism |
-|--------|-------|----------------|------------|---------------|
-| **BGMV** (Batched Gather Mat-Vec) | **Decode** | `1` token per request; arbitrary adapter IDs | **Memory-bandwidth bound** | Gathers $A_{id}$ / $B_{id}$ directly from the paged pool inside one kernel launch |
-| **SGMV** (Segmented Gather Mat-Vec) | **Prefill / Chunked Prefill** | Contiguous runs sharing one adapter across hundreds/thousands of tokens | **Compute + memory hybrid** | Packs requests by `adapter_id` using `seg_indptr` offsets to exploit Tensor Core tiling |
+---
 
-### Simplified Triton Intuition for BGMV Shrink
+## 3. Punica Kernels: BGMV vs SGMV
 
-(Production deployments should rely on the tuned CUDA/Triton Punica kernels bundled inside vLLM or SGLang; the snippet below illustrates single-launch indexed gather semantics.)
+A naive PyTorch `for` loop launches dozens of tiny CUDA kernels per step and dies to launch overhead. **Punica** replaces it with two fused kernels:
+
+| Kernel | Phase | Shape | Bottleneck | What It Does |
+|--------|-------|-------|------------|--------------|
+| **BGMV** | **Decode** | 1 token per user, scattered adapters | **Memory BW** | Gathers each request's $A/B$ slice inside one launch |
+| **SGMV** | **Prefill** | Long chunks sharing one adapter | **Compute + BW** | Packs matching `adapter_id` rows into contiguous segments for Tensor Cores |
+
+Here is a simplified Triton demo showing how **one launch** computes mixed tenant projections (use vLLM/SGLang's tuned Punica kernels in prod):
 
 ```python
 import torch
@@ -81,7 +86,7 @@ def bgmv_shrink_demo_kernel(
     x_ptr,          # [B, D_IN]
     a_pool_ptr,     # [NUM_SLOTS, R, D_IN]
     out_ptr,        # [B, R]
-    slot_ids_ptr,   # [B], -1 means base model pass-through
+    slot_ids_ptr,   # [B], -1 = base pass-through
     stride_xb, stride_xd,
     stride_as, stride_ar, stride_ad,
     stride_ob, stride_or,
@@ -110,28 +115,30 @@ def bgmv_shrink_demo_kernel(
     tl.store(out_ptr + bid * stride_ob + rid * stride_or, tl.sum(acc, axis=0))
 ```
 
-## 5. Preventing LoRA Thrashing in Production
+---
 
-If `max_loras = 16` per GPU while stateless round-robin sprays `40` distinct customer adapters evenly across every replica, **PCIe DMA saturates (~32–50 GB/s)** evicting and reloading adapters every step, spiking decode `TPOT` by `5x–10x`.
+## 4. The Real Production Killer: PCIe LoRA Thrashing
 
-Deploy four defenses together:
-1. **Adapter-aware consistent hashing** at the gateway (see [K8s AI Inference Gateway, LWS & KV-Cache Routing](/en/articles/k8s-ai-inference-gateway-lws-kv-cache-routing/)) with bounded spillover when a whale tenant exceeds one replica.
-2. **LoRA-aware admission control**: favor queued requests whose adapters are already resident in HBM and micro-batch cold adapters together.
-3. **Explicit memory caps**: tune `--enable-lora`, `--max-loras`, `--max-cpu-loras`, and `--max-lora-rank` together.
-4. **Thrashing telemetry**: alert on `lora_cache_hit_rate`, `lora_swap_latency_ms`, and `lora_eviction_count_per_sec` *before* buying extra GPUs.
+Set `max_loras = 16`, spray 40 tenants round-robin across replicas, and watch **PCIe (`~32–50 GB/s`) max out** swapping adapters in and out every forward pass—decode latency explodes `5x–10x`.
+
+Four fixes stop it:
+1. **Sticky routing by `lora_id`** via consistent hashing at the gateway ([K8s AI Inference Gateway & LWS](/en/articles/k8s-ai-inference-gateway-lws-kv-cache-routing/)), spilling over only when a huge tenant saturates one replica.
+2. **Favor hot adapters** in admission queues; batch cold requests together before loading.
+3. **Tune all four knobs together**: `--enable-lora`, `--max-loras`, `--max-cpu-loras`, `--max-lora-rank`.
+4. **Watch eviction metrics before buying GPUs**: alert on `lora_cache_hit_rate`, `lora_swap_latency_ms`, and `lora_eviction_count_per_sec`.
 
 ---
 
 ## Frequently Asked Questions (FAQ)
 
-### Q1: How much latency overhead does Multi-LoRA add versus merged weights?
-With tuned Punica/S-LoRA fused kernels and hot HBM cache hits at ranks `8–32`, extra latency is small—especially during memory-bound decode dominated by reading $W_0$. Overhead spikes sharply only during PCIe **LoRA thrashing** or when mixing very high ranks (`r = 128+`).
+### Q1: How much overhead does Multi-LoRA add over merged weights?
+At `r = 8–32` with hot HBM hits and fused Punica kernels, overhead is modest—decode is mostly busy streaming $W_0$. Latency only blows up during **PCIe thrashing** or huge ranks (`r = 128+`).
 
-### Q2: Can one forward batch mix base-model requests and different LoRA ranks?
-Yes. Sentinel slot IDs (`-1` for base pass-through) and unified paged pools handle mixed traffic in one pass, though capping `max_lora_rank` tightly reduces alignment padding and wasted memory.
+### Q2: Can base requests and different LoRA ranks share one batch?
+Yes. Sentinel `-1` skips adapter lookup while unified paging aligns varied ranks; still cap `max_lora_rank` tightly to limit padding waste.
 
-### Q3: Should gateways route primarily by prefix hash or by `lora_id`?
-Route primarily by **`lora_id`** so hot weights stay resident, then apply **prefix-hash affinity** inside the replica group assigned to that adapter. Reloading hundreds of MB across PCIe hurts tail latency far worse than re-prefilling a cold prompt.
+### Q3: Should gateways hash on `lora_id` or prompt prefix first?
+Hash on **`lora_id` first**, then apply prefix affinity inside that adapter's replica group. Re-prefilling a cold prompt hurts far less than thrashing hundreds of MB across PCIe.
 
-### Q4: When should a tenant graduate from Multi-LoRA to a dedicated merged deployment?
-Once a single tenant saturates one or more GPUs on its own, offline-merging the adapter unlocks standalone quantization (AWQ/FP8 over full merged weights), higher batch homogeneity, and stronger fault isolation.
+### Q4: When should a tenant move to a standalone merged deployment?
+Once a single customer keeps a full GPU busy, merge offline and quantize the full weights (AWQ/FP8) for peak throughput and isolation.

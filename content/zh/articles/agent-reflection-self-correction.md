@@ -1,5 +1,5 @@
 ---
-title: "Agent 反思与自我修正：从批评到 MCTS"
+title: "让 Agent 自己改错：别再空喊“请反思”，上外部检查和剪枝搜索"
 slug: agent-reflection-self-correction
 date: 2026-07-16
 tag: 自省演进
@@ -7,71 +7,80 @@ tagClass: tag-purple
 category: AI Agent
 series: ai-agent
 seriesOrder: 4
-description: "拆解纯文本自我反思的确认偏误失效机制，构建基于 AST/Traceback/Rerank 的隔离 grounded Actor-Critic、ORM 与 PRM 过程打分及带 Token 熔断器的 PUCT 剪枝 MCTS 实现。"
+description: "只让大模型空想“检查一下有没有错”，往往会把对的答案吓改错。聊聊真正管用的做法：先跑编译单测给真报错，再让隔离的 Critic 挑刺，卡住时用带 Token 熔断的剪枝 MCTS 换路试。"
 updated: 2026-12-29
 ---
 
-## 一、为什么“纯文本自我反思”经常越改越错？
+## 为什么一句“请检查你的回答”，常把对的改错？
 
-许多早期的 Agent 框架喜欢给模型加一句提示词：“*请检查你的答案是否有错误，并给出更好的版本*”。在没有外部信号接入的真实业务里，这种**盲目内在自省（Intrinsic Self-Correction without External Feedback）**往往不仅无效，反而会让本来正确的答案被改错。
+早期的 Agent 模板很爱往末尾贴一句：“*请仔细检查一遍刚才的答案，找出错误并改进。*”
 
-根本原因在于**相关性幻觉与确认偏误（Correlated Errors）**：
-1. 同一权重分布对相同错误模式具有高先验置信度，Critique 模型用同一视角审查自己生成的代码，大概率重复同样的盲区。
-2. 当没有编译器、单元测试或检索证据作为硬约束时，反思循环会退化成“礼貌地推翻正确答案”——即模型为了响应“请找出问题”的指令而强行编造缺陷。
-3. 多轮盲目自省把 Token 成本放大 $3\sim 5$ 倍，却缺乏单调收敛保证。
+听着挺像回事，但你只要在业务里没接编译器、没跑单测、没查库，光让模型干坐着自省，结果经常适得其反——本来写对的代码，被它自己“反思”两轮反而改挂了。
 
-因此，现代工业界已把自我修正升级为三层硬约束体系：**外部 Grounded 反馈 → 隔离 Actor-Critic → 带预算熔断的树搜索（MCTS）**。
+道理很简单：**这就好比让刚交卷的学生，在没有参考书、也没有老师批改痕迹的情况下干瞪眼问“我哪儿做错了”。**
+
+1. **盲区是同一套**：同一个模型权重看自己刚写出来的东西，怎么看都顺眼，很难揪出自己本来就不会的逻辑坑。
+2. **容易迎合你瞎编问题**：你既然吩咐它“找出错来”，它为了交差，经常硬挑一个本来没问题的点给推翻掉。
+3. **白烧三五倍钱**：转来转去 Token 账单翻了好几倍，质量却没往上走。
+
+真正管用的自我修正，必须把“瞎反思”换成三件实在事：**先拿外部真报错 → 再找没被带偏的 Critic 审查 → 线性死磕不动时用带预算上限的树搜索换条路。**
 
 ```mermaid
 flowchart TD
-    A["Actor 生成候选动作/补丁"] --> B{"外部确定性工具验证"}
-    B -->|"AST / 单测 / Traceback / SQL EXPLAIN"| C["结构化错误信号 (Grounded Signal)"]
-    C --> D["隔离 Critic (仅见原始需求 + Diff + 证据)"]
-    D --> E{"是否通过门限?"}
-    E -->|"通过"| F["提交终态产物"]
-    E -->|"失败且未触及熔断"| G["PR/MCTS 节点打分与分支回溯"]
+    A["Actor 写出候选补丁或动作"] --> B{"先跑便宜又客观的检查"}
+    B -->|"语法解析 / 单测 / 报错栈 / SQL EXPLAIN"| C["真实报错日志"]
+    C --> D["隔离 Critic (只看原需求 + Diff + 真报错)"]
+    D --> E{"过关了吗?"}
+    E -->|"过了"| F["提交结果"]
+    E -->|"没过且预算够"| G["给分支打分, 砍掉死胡同"]
     G --> A
-    E -->|"触及 Token/深度熔断"| H["返回最优候选或转交人工"]
+    E -->|"触及 Token 或深度上限"| H["交回目前最好的一版或喊人"]
 ```
 
-## 二、隔离 Grounded Actor-Critic：用外部证据打破同源盲区
+---
 
-想让 Critic 真正纠错，必须同时满足**信息隔离**与**证据落地（Grounding）**：
+## 一、怎么搭一个真能挑出刺的 Critic？
 
-- **视角隔离**：给 Critic 传入的上下文只能包含**原始任务约束、候选最终 Diff、以及客观工具执行结果**，剔除 Actor 充满诱导性的自我辩护思维链（防止锚定效应）。
-- **异构模型交叉审查**：若延迟预算允许，让不同模型家族分别扮演 Actor 与 Critic（例如 `Claude Sonnet 5.6` 生成代码，由不同权重先验的 `GPT-6.2 Sol` 或 `Gemini Helium` 复核边界条件）。
-- **三级确定性验证漏斗（先廉价后昂贵）**：
-  1. **静态解析层（<10ms）**：Python `ast.parse`、JSON Schema 校验、TypeScript `tsc --noEmit`、SQL `EXPLAIN`。
-  2. **动态沙箱层（数百 ms ~ 数 s）**：单元测试、类型检查、属性测试（Property-based Testing），把完整 `Traceback` 与断言差异压缩后喂给 Critic。
-  3. **检索重排验证层（RAG 场景）**：用交叉编码器（Reranker）核验每句事实声明是否被引用文档片段蕴含，剔除无源幻觉。
+想让审查环节不跟写作环节一起犯傻，守住两条规矩就够了：
 
-> 只有在廉价确定性验证全部通过后，才调用昂贵的 LLM Critic 审查语义边界与架构副作用，避免让大模型当昂贵的语法检查器。
+- **别给它看“辩护词”**：喂给 Critic 的东西只有三样——**原始需求、最终改动 Diff、以及客观工具跑出来的报错**。把 Actor 刚才那段“我觉得这里挺合理的”思考过程删掉，免得把 Critic 也带沟里。
+- **条件允许就换另一家模型审**：比如让 `Claude Sonnet 5.6` 写代码，换不同家训练出来的 `GPT-6.2 Sol` 或 `Gemini Helium` 来挑边界漏洞，俩模型同时犯同一个盲区错的概率会低不少。
 
-## 三、从结果奖励（ORM）到过程奖励（PRM）
+而且千万记住**先便宜、后昂贵**的三道漏斗：
+1. **几毫秒静态检查**：`ast.parse`、JSON Schema、`tsc --noEmit`、SQL `EXPLAIN`。
+2. **几百毫秒到几秒的沙箱实测**：跑单测、类型检查，把报错核心片段摘出来喂回去。
+3. **RAG 场景核对原文**：用重排模型（Reranker）逐句核验回答里的事实能不能在引用片段里找到依据，没出处的直接打回。
 
-在多步代码修改或长链路推导中，反馈稀疏性决定了搜索能否收敛：
+> 语法错误和缺字段这种事，几毫秒脚本就拦下来了，别花几分钱请旗舰模型替你当 `flake8`。
 
-- **结果奖励模型（ORM, Outcome Reward Model）**：只在轨迹终点 $y_T$ 给出单一标量 $r \in \{0, 1\}$。如果一个 8 步计划在第 2 步选错数据结构、第 8 步才测试失败，ORM 很难把负梯度精确归因到第 2 步（**Credit Assignment Problem**）。
-- **过程奖励模型（PRM, Process Reward Model）**：对中间每个推理或动作状态 $s_t$ 估计其最终通往正确解的成功概率 $V(s_t) = P(\text{Pass} \mid s_0, \dots, s_t)$。结合外部确定性信号，整条轨迹的聚合分常用最小木桶值或几何平均：
+---
+
+## 二、为什么只看最终对错（ORM）不如逐步打分（PRM）？
+
+假设一个 8 步修 Bug 任务，模型在第 2 步就选错了数据结构，一路折腾到第 8 步才测试报红。
+
+- **只看终点分（ORM）**：最后只告诉你一个冷冰冰的 `0` 分，根本分不清是第 2 步歪了，还是前 7 步全对、第 8 步手抖漏了个分号。
+- **每一步都打分（PRM）**：每走一步就估计一下“照这个状态继续走，最后做对的把握有多大” $V(s_t)$。整条路径的得分往往取最弱一环：
 
 $$S_{\text{traj}}(s_{1:T}) = \min_{1 \le t \le T} V(s_t) \quad \text{或} \quad S_{\text{traj}} = \prod_{t=1}^{T} V(s_t)^{1/T}$$
 
-最小木桶聚合 $\min_t V(s_t)$ 在工程上尤为实用——**只要某一步出现了致命语法错误、未捕获异常或事实篡改，整个候选分支立刻被剪枝**，不会浪费预算继续展开。关于如何用可验证沙箱训练这类验证信号，请参阅 [推理时扩展 (Test-Time Compute) 与 GRPO 强化学习实战](/articles/test-time-compute-grpo/)。
+实际干活时，“取最小值 $\min$”特别好用——**只要某一步语法炸了或者单测挂了，当场给 `0` 分把这条分支砍掉**，后面几步的钱直接省下来。想看怎么批量造出这类可验证训练信号，参考 [GRPO 与推理时扩展](/articles/test-time-compute-grpo/)。
 
-## 四、带 PUCT 与 Token 熔断器的剪枝 MCTS
+---
 
-当单条线性重试连续撞墙时，可以在关键决策点把“测试时计算（Test-Time Compute）”分配给**受限树搜索（Pruned MCTS）**，避免重复踩同一死胡同。
+## 三、线性重试撞墙时，用带熔断的剪枝 MCTS 换路试
 
-相比经典 UCT，带策略先验的 **PUCT** 能优先探索高概率、高价值的候选动作：
+平时修小 Bug，盯着报错改一两轮就行。可遇到特别绕的并发 Bug 或数学推导，一条路反复重试容易一直钻牛角尖。这时候可以把预算花在**剪枝树搜索（MCTS）**上——一次展开几个不同思路，谁有进展就往谁那边多试几步。
+
+挑下一步先试哪个分支，常用 **PUCT** 公式：
 
 $$a^* = \arg\max_{a \in \mathcal{A}(s)} \left[ Q(s, a) + c_{\text{puct}} \cdot P(s, a) \cdot \frac{\sqrt{\sum_b N(s, b)}}{1 + N(s, a)} \right]$$
 
-其中：
-- $Q(s, a)$：该动作子树的平均过程验证得分（来自沙箱单测 + PRM / Rerank）；
-- $P(s, a)$：模型对该候选补丁或步骤的归一化先验概率（可由 `logprobs` 或 Critic 初筛得出）；
-- $N(s, a)$：该分支被访问展开的次数，确保探索与利用平衡。
+公式看着长，拆开就两项在打架：
+- **$Q(s, a)$（吃老本）**：这条分支目前验证得分高不高；
+- **后面那一串（探新路）**：模型觉得它靠谱（先验概率 $P$ 高）、而且还没试过几次（访问次数 $N$ 少），就多给它点机会。
 
-下面是一段可直接运行的轻量 Python 骨架，演示**状态指纹去重、PUCT 选路、沙箱剪枝与全局 Token 熔断器**：
+下面这段 Python 代码可以直接跑，里面放好了三道保命机制：**状态哈希去重**、**0 分死路立即剪枝**、和**全局 Token 硬熔断**：
 
 ```python
 from __future__ import annotations
@@ -106,8 +115,8 @@ class BudgetedMCTS:
         max_iterations: int = 24,
         max_tokens: int = 60_000,
     ) -> None:
-        self.expand_fn = expand_fn      # 返回 [(next_state, prior, tokens_used)]
-        self.verify_fn = verify_fn      # 返回 (score in [0,1], is_terminal_pass, tokens_used)
+        self.expand_fn = expand_fn      # 返回 [(新状态, 模型先验概率, 花掉的 token)]
+        self.verify_fn = verify_fn      # 返回 (0~1 得分, 是否彻底通过, 花掉的 token)
         self.c_puct = c_puct
         self.max_iterations = max_iterations
         self.max_tokens = max_tokens
@@ -138,9 +147,9 @@ class BudgetedMCTS:
 
         for _ in range(self.max_iterations):
             if self.tokens_used >= self.max_tokens:
-                break  # 硬性 Token 熔断，禁止失控烧钱
+                break  # 到了 Token 上限立刻收手
 
-            # 1. Selection
+            # 1. 挑一条最有希望的活分支
             node = root
             while node.children:
                 next_node = self._select_child(node)
@@ -151,7 +160,7 @@ class BudgetedMCTS:
             if node.pruned:
                 continue
 
-            # 2. Expansion + 状态指纹去重
+            # 2. 展开候选方案，用哈希挡掉重复补丁
             candidates = self.expand_fn(node.state)
             added = []
             for next_state, prior, tok in candidates:
@@ -170,7 +179,7 @@ class BudgetedMCTS:
                 node.pruned = True
                 continue
 
-            # 3. Grounded Evaluation & Pruning
+            # 3. 跑外部验证，0 分直接砍掉
             for child in added:
                 score, passed, tok = self.verify_fn(child.state)
                 self.tokens_used += tok
@@ -178,7 +187,7 @@ class BudgetedMCTS:
                     best_score = score
                     best_node = child
                 if score <= 0.0:
-                    child.pruned = True  # 硬约束失败（如 AST/单测全崩）立即剪枝
+                    child.pruned = True
                 self._backpropagate(child, score)
                 if passed:
                     return child, True
@@ -188,35 +197,34 @@ class BudgetedMCTS:
         return best_node, False
 ```
 
-这段代码的三个生产防线缺一不可：
-1. **SHA-256 状态指纹去重**：防止 Agent 在树中反复微调空格或回退成已经失败的同一补丁；
-2. **零分立即剪枝**：确定性验证失败的节点标记 `pruned = True`，且当全部子节点被剪光时向上级联剪枝；
-3. **全局 `max_tokens` 熔断**：无论树展开多深，一旦消耗触顶立刻返回当前历史最高分候选 `best_node`，配合外层 [循环工程控制面](/articles/loop-engineering/) 执行兜底或人工转交。
+上线时记得把它接在外层 [Loop 控制器](/articles/loop-engineering/) 里面，同时限制 `max_branching=3`、`max_depth=4` 和总耗时。
 
-## 五、何时不该用 MCTS？延迟与成本账本
+---
 
-树搜索不是银弹，按场景严格分层才能守住 ROI：
+## 四、什么时候别用 MCTS？算清楚性价比
 
-| 任务特征 | 推荐策略 | 典型倍率成本 | 适用条件 |
+树搜索很烧钱，别什么活都往里塞：
+
+| 任务类型 | 建议做法 | 大概费用倍率 | 适用场合 |
 |------|------|------|------|
-| 低风险格式化 / 单轮问答 | 单次生成 + Schema 校验重试 | `1.0× ~ 1.2×` | 强延迟 SLA（`<1s`） |
-| 常规代码修补 / 工具调用 | Grounded Actor-Critic（最多 2 轮） | `1.5× ~ 3.0×` | 有明确 Traceback / 测试输出 |
-| 高价值离线 Bug 修复 / 数学证明 | 剪枝 MCTS + PRM / 沙箱打分 | `5× ~ 20×` | 有廉价可复现验证器、允许分钟级异步执行 |
+| 格式转换 / 简单问答 | 跑一次 + Schema 重试 | `1.0× ~ 1.2×` | 要求 1 秒内出结果 |
+| 普通修 Bug / 工具调用 | 外部报错 + 隔离 Critic（最多 2 轮） | `1.5× ~ 3.0×` | 有明确 Traceback 或单测 |
+| 难啃的离线 Bug / 数学证明 | 剪枝 MCTS + 过程打分 | `5× ~ 20×` | 有便宜验证器，能接受异步跑几分钟 |
 
-生产环境中，务必同时把 `max_branching`（如 `3`）、`max_depth`（如 `4`）与 `max_wall_seconds` 纳入配置，并把每棵搜索树记录到分布式 Trace 中，便于后续复盘哪个验证器误杀了好分支，详见 [Agent 可观测性与调试](/articles/agent-observability-debugging/)。
+把每次搜索树展开的节点记录进 Trace（见 [Agent 可观测性与调试](/articles/agent-observability-debugging/)），事后能一眼看出是不是哪个检查脚本误杀了好分支。
 
 ---
 
 ## 常见问题 (FAQ)
 
-### Q1: 为什么不直接让同一个大模型“自我反思三次”，反而要加外部工具？
-在没有编译器、测试结果、数据库 `EXPLAIN` 或检索证据注入的情况下，同一模型的反思与初次生成共享相同的参数偏误，容易在错误方向上反复合理化，甚至把原本正确的答案改错。外部确定性信号是打破相关性幻觉的必要条件。
+### Q1: 为什么不直接让同一个大模型“自我检查三遍”，非要接外部工具？
+没有报错日志、单测输出或检索证据垫底时，模型自己审自己只是把同一套盲区又看了一遍，甚至被“找出错误”的指令逼着把对的改错。外部真信号是打断这种瞎循环的唯一解。
 
-### Q2: Actor 和 Critic 应该使用相同模型还是不同模型？
-如果业务允许跨厂商调用且延迟不敏感，优先让不同模型家族分别担任 Actor 与 Critic，以降低同源盲区重叠；同时**务必对 Critic 隐藏 Actor 的自我辩护思维链**，只提供需求、最终 Diff 与客观工具日志。
+### Q2: Actor 和 Critic 用一个模型还是俩模型？
+延迟和合规允许的话，尽量换两家模型交叉审，降低同时漏看同一类坑的概率。而且不管用几个模型，**都别把 Actor 的解释话术喂给 Critic**，只给需求、Diff 和真实工具输出。
 
-### Q3: MCTS 搜索中 `c_puct` 调大了会有什么现象？
-`c_puct` 越大，算法越偏向探索高先验概率 `P(s, a)` 但访问次数 `N(s, a)` 少的分支，搜索变宽、Token 账单上升且收敛变慢；调得过小则容易过早沉迷于前几个得分尚可的局部最优分支。工程上通常从 `1.0 ~ 1.5` 起步，结合离线回归集上的 **Pass@1 vs Tokens** 曲线调优。
+### Q3: `c_puct` 调太大或太小会怎样？
+调太大，它老爱去开新支线，搜索铺得特别宽、Token 烧得飞快但迟迟不收敛；调太小，它抓着头一个“还凑合”的分支就不撒手了。一般从 `1.0 ~ 1.5` 起步，拿着离线题库画一条“通过率 vs 花费”曲线再微调。
 
-### Q4: 为什么 PRM 过程评分比 ORM 结果评分更适合长链路 Agent 调试？
-ORM 只在终态给出单一二值信号，无法区分“前 7 步都对、最后一步拼写错”和“第 1 步就选错方向”两种失败，导致树搜索无法有效剪枝。PRM 为每一步提供中间成功概率，配合沙箱硬断言可以在错误萌芽阶段立即剪枝省钱。
+### Q4: 为什么 PRM 过程打分比只看终点的 ORM 更省钱？
+ORM 只有跑完全程才给分，第一步走歪了也要陪着白跑到最后；PRM 每走一步就打分，发现哪步崩了当场剪掉，省下后面一整串无效尝试的预算。

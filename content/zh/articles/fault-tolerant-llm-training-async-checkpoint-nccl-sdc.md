@@ -24,10 +24,10 @@ extraTags:
   - Xid Troubleshooting
 ---
 
-> [!NOTE] 核心速览 (TL;DR)
-> - **万卡可靠性物理与 Young-Daly 方程**：在单卡有效 $\text{MTBF}_{\text{gpu}} = 50,000\text{ h}$ 下，16,384 卡同步集群的 $\text{MTBF}_{\text{cluster}}$ 坍缩至 **`3.05 h`**（吻合 Meta Llama 3 万卡训练约每 3 小时中断一次的实测）。由 $\tau^* \approx \sqrt{2CM}$ 可得：将快照阻塞 $C$ 从同步写 Lustre 的 `180 s` 压降至两阶段异步 D2H 拷贝的 **`1.5 s`**，快照与回滚算力损耗从 **`18.26%`** 锐减至 **`1.67%`**，直接夺回 **超过 `16.5%` 的集群 GPU 小时**。
-> - **PyTorch `DCP` 两阶段异步快照与 Peer-RAM 环复制**：`FSDP2 / ZeRO-3` 下，`72B` 跨 `64` 卡每 Rank 仅 **`18 GB`**（PCIe Gen5 `50 GB/s` 理论 D2H 仅 `0.36 s`），`671B` MoE 跨 `512` 卡仅 **`~21 GB/rank`**（`0.42 s`）。利用 `dcp.async_save` 配合专用 CPU **`gloo` 通信组**与强制 `future.result()` 反压栅栏，叠加跨机架 RDMA 对等内存环实现 `< 10 s` 无盘热恢复。
-> - **NCCL Flight Recorder 黑匣子与 Xid / SDC 三层防线**：开启 `TORCH_NCCL_TRACE_BUFFER_SIZE=2000` 与超时自动转储后，离线归因脚本可秒级区分**入队前缺席**、**全员在途传输阻塞**与**集合通信失步**三类死锁；硬件侧建立 `Xid 48/63/64/74/79/119/120` 自动化分级处置，并以「固定种子 FP8/BF16 GEMM SHA-256 金丝雀 + Pre-AllReduce 逐卡梯度 $L_2$ 范数隔离 + Kubernetes `NPD`/DCGM 热备自愈」封堵零日志报错的**静默数据损坏（SDC）**。
+> [!NOTE] 先说重点 (TL;DR)
+> - **万卡集群每 3 小时挂一次是物理规律**：单卡 $\text{MTBF}_{\text{gpu}} = 50,000\text{ h}$ 时，16,384 卡集群平均 **`3.05 h`** 就出一次故障（和 Meta Llama 3 实测吻合）。按 $\tau^* \approx \sqrt{2CM}$ 算，把保存卡顿 $C$ 从同步写 Lustre 的 `180 s` 压到两阶段异步拷内存的 **`1.5 s`**，故障损耗从 **`18.26%`** 掉到 **`1.67%`**，直接捡回 **超 `16.5%` 算力**。
+> - **PyTorch `DCP` 异步存 + 邻居内存热备**：`FSDP2 / ZeRO-3` 下，`72B` 分 `64` 卡每张只要存 **`18 GB`**（PCIe Gen5 `50 GB/s` 理论 `0.36 s`），`671B` MoE 分 `512` 卡也才 **`~21 GB/rank`**（`0.42 s`）。用 `dcp.async_save` 加专用 CPU `gloo` 组和 `future.result()` 反压，再叠 RDMA 对等内存环，挂卡 **`< 10 s`** 就能拉起来继续算。
+> - **黑匣子查死锁 + 揪出静默算错（SDC）**：打开 `TORCH_NCCL_TRACE_BUFFER_SIZE=2000` 自动转储，几秒就能分清是有人没入队、全员卡传输还是通信失步。硬件侧自动处置 `Xid 48/63/64/74/79/119/120`，并用固定种子矩阵乘 SHA-256 金丝雀 + AllReduce 前梯度 $L_2$ 异常检测 + K8s `NPD`/DCGM 把不报错的静默算错揪出来。
 
 ## 引言：万卡集群中“故障是常态”的物理学
 
