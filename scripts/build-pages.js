@@ -77,6 +77,7 @@ const enFeatured = enArticles.find(a => a.featured) || enArticles[0];
 const zhData = {
   ...readLocale('zh'),
   isEn: false,
+  articleCount: zhArticles.length,
   featuredArticle: zhFeatured,
   latestArticles: zhArticles.filter(a => a !== zhFeatured).slice(0, 6)
 };
@@ -258,6 +259,7 @@ zhData.models.relatedArticles = getModelsRelatedArticles(zhArticles, false);
 const enData = {
   ...readLocale('en'),
   isEn: true,
+  articleCount: enArticles.length,
   featuredArticle: enFeatured,
   latestArticles: enArticles.filter(a => a !== enFeatured).slice(0, 6)
 };

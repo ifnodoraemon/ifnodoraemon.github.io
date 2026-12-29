@@ -118,7 +118,7 @@
   <canvas id="particles" aria-hidden="true"></canvas>
   <nav id="navbar" class="navbar" aria-label="主导航"></nav>
 
-  <main class="page-main">
+  <main class="page-main" id="main-content">
     <section class="page-hero" style="padding: 7rem 1.5rem 4rem;">
       <div class="container hero-terminal-wrapper" style="max-width: 960px;">
         <div class="terminal-window fade-in">
@@ -340,7 +340,7 @@
               <h4 style="font-family: var(--font-mono); font-size: 0.76rem; color: #7d8597; margin-bottom: 1.25rem; text-transform: uppercase; letter-spacing: 0.1em; text-align: center;">> {{about.statsTitle}}</h4>
               <div class="hero-metrics" style="gap: 2rem; justify-content: center; flex-wrap: wrap;">
                 <div class="metric">
-                  <span class="metric-value blur-reveal" style="font-size: 2rem; color: #f1f3f7;">83</span>
+                  <span class="metric-value blur-reveal" style="font-size: 2rem; color: #f1f3f7;">{{articleCount}}</span>
                   <span class="metric-label" style="font-size: 0.72rem; color: #7d8597;">{{about.stat1}}</span>
                 </div>
                 <div class="metric-divider" style="height: 30px;"></div>

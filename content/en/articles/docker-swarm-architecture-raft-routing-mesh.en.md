@@ -83,8 +83,8 @@ Swarm control planes strictly adhere to **majority quorum rules**. For a cluster
 
 $$F = \left\lfloor \frac{N - 1}{2} \right\rfloor$$
 
-- With **3 Managers**, the quorum threshold is 2 ($\lfloor (3-1)/2 \rfloor = 1$). The cluster survives 1 simultaneous manager failure without losing write availability;
-- With **5 Managers**, the quorum threshold is 3 ($\lfloor (5-1)/2 \rfloor = 2$). The cluster survives 2 simultaneous failures;
+- With **3 Managers**, the quorum threshold is 2, tolerating up to $F = \lfloor (3-1)/2 \rfloor = 1$ simultaneous manager failure without losing write availability;
+- With **5 Managers**, the quorum threshold is 3, tolerating up to $F = \lfloor (5-1)/2 \rfloor = 2$ simultaneous failures;
 - **Even numbers are an anti-pattern**: Running 4 managers still yields a fault tolerance of 1 ($\lfloor (4-1)/2 \rfloor = 1$), but incurs higher log replication latency and increases the probability of split-brain stall.
 
 ---

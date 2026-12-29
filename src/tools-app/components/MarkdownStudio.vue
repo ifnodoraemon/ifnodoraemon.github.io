@@ -153,16 +153,35 @@ marked.use(markedKatex({ throwOnError: false }));
 marked.setOptions({
   gfm: true,
   breaks: true,
-  highlight(code, lang) {
-    if (lang && hljs.getLanguage(lang)) {
+});
+
+const escapeCodeHtml = (str) => String(str)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;');
+
+marked.use({
+  renderer: {
+    code({ text, lang }) {
+      const normalizedLang = (lang || '').trim().split(/\s+/)[0].toLowerCase();
+      if (normalizedLang === 'mermaid') {
+        return `<pre class="mermaid">${escapeCodeHtml(text)}</pre>\n`;
+      }
+      let validLang = normalizedLang;
+      let highlighted;
       try {
-        return hljs.highlight(code, { language: lang, ignoreIllegals: true }).value;
-      } catch (e) {}
-    }
-    try {
-      return hljs.highlightAuto(code).value;
-    } catch (e) {
-      return code;
+        if (normalizedLang && hljs.getLanguage(normalizedLang)) {
+          highlighted = hljs.highlight(text, { language: normalizedLang, ignoreIllegals: true }).value;
+        } else {
+          const auto = hljs.highlightAuto(text);
+          highlighted = auto.value;
+          validLang = auto.language || 'plaintext';
+        }
+      } catch (e) {
+        highlighted = escapeCodeHtml(text);
+        validLang = 'plaintext';
+      }
+      return `<pre><code class="hljs language-${validLang}">${highlighted}</code></pre>\n`;
     }
   }
 });
@@ -240,7 +259,7 @@ $$S(q, k) = \\frac{q \\cdot k^T}{\\sqrt{d_k}} \\cdot \\exp\\left( -\\lambda \\cd
 | :--- | :--- | :--- | :--- |
 | **Claude Fable 5.2** | 1M | AA 智能指数 v5 全球第一 (64.6) / 极限科研 | $8.00 / $40.00 |
 | **GPT-6.2 Astra** | 1.05M | 11.17 发布 / 科学终端与复杂多步推理旗舰 | $8.00 / $40.00 (缓存 $0.40) |
-| **Gemini 4 Carbon** | 1M | LMArena 盲测第一 (~1526 Elo) / 全五模态 | $2.00 / $10.00 (11月特惠; 标准 $4/$20) |
+| **Gemini 4 Carbon** | 1M | LMArena 盲测第一 (~1526 Elo) / 全五模态 | $4.00 / $20.00 (标准价) |
 | **Qwen4-Max** | 1M | 11.16 发布 / ~2.4T 稀疏 MoE 图文视频与科学 | $1.50 / $4.50 (缓存 $0.075) |
 | **Kimi K3.1 Pro** | 1.04M | 2.8T 开放权重 Gated-DSA + KDA 长文旗舰 | $2.00 / $10.00 (缓存 $0.20) |
 
@@ -339,7 +358,7 @@ flowchart TD
   }
 };
 
-const markdownSource = ref(PRESETS.zh.article);
+const markdownSource = ref(props.isEn ? PRESETS.en.article : PRESETS.zh.article);
 
 function showToast(msg) {
   toastMsg.value = msg;
@@ -434,7 +453,7 @@ function downloadHtml() {
   <meta charset="UTF-8">
   <title>Exported Article</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.7/dist/katex.min.css">
   <style>
     body { max-width: 860px; margin: 40px auto; padding: 0 20px; font-family: -apple-system, sans-serif; line-height: 1.7; color: #1e293b; }
     pre { background: #0f172a; color: #f8fafc; padding: 16px; border-radius: 8px; overflow-x: auto; }

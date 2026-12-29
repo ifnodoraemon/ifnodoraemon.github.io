@@ -215,3 +215,6 @@ Models like Gemini 3.1 Pro natively support long video understanding. In practic
 
 ### Q2: How are Vision Tokens calculated?
 Multimodal models typically split images into Patches based on Vision Transformers (ViT). High-resolution images lead to massive token consumption, so performing downsampling in the backend is recommended to balance costs and parsing precision.
+
+### Q3: Why do native end-to-end audio-multimodal architectures outperform traditional ASR + LLM + TTS cascading pipelines?
+Traditional three-stage cascades serialize ASR transcription latency, text LLM Time-To-First-Token (TTFT), and TTS synthesis overhead—routinely exceeding the ~1-second conversational interruption threshold—while flattening paralinguistic cues like tone, hesitation, and emphasis into plain text. Native end-to-end multimodal models process and generate audio representations directly, preserving prosody while keeping response latency within natural human conversational bounds.

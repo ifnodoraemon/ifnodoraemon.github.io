@@ -104,7 +104,10 @@ const props = defineProps({
   isEn: { type: Boolean, default: false }
 });
 
-const promptText = ref(`你是一名深耕前沿大模型与自主智能体（AI Agent）的高级系统架构师。请详细阐述在生产环境中如何结合状态机调度、Model Context Protocol (MCP 2026) 工具调用规范与长程工作记忆衰减机制，解决大模型在复杂多步骤任务下的幻觉与非确定性漂移问题。给出核心控制循环代码与压测基准。`);
+const DEFAULT_PROMPT_ZH = `你是一名深耕前沿大模型与自主智能体（AI Agent）的高级系统架构师。请详细阐述在生产环境中如何结合状态机调度、Model Context Protocol (MCP 2026) 工具调用规范与长程工作记忆衰减机制，解决大模型在复杂多步骤任务下的幻觉与非确定性漂移问题。给出核心控制循环代码与压测基准。`;
+const DEFAULT_PROMPT_EN = `You are an expert distributed systems architect specializing in high-throughput LLM inference engines. Explain how speculative decoding with prefix caching mitigates memory bandwidth bottlenecks in multi-tenant vLLM serving environments. Include mathematical formulations and pseudocode.`;
+
+const promptText = ref(props.isEn ? DEFAULT_PROMPT_EN : DEFAULT_PROMPT_ZH);
 const outputTokens = ref(800);
 const batchCalls = ref(1000);
 
@@ -119,7 +122,7 @@ const MODEL_PRICING = [
   { id: 'gemini-4-hydrogen', name: 'Gemini 4 Hydrogen', provider: 'Google', inputPerM: 1.50, outputPerM: 7.50, contextWindow: 1000000, badgeZh: '11.12四档思考执行', badgeEn: '4-Tier Fast Exec' },
   { id: 'kimi-k3.1-pro', name: 'Kimi K3.1 Pro (2.8T)', provider: 'Moonshot AI', inputPerM: 2.00, outputPerM: 10.00, contextWindow: 1048576, badgeZh: 'Gated-DSA+KDA开源', badgeEn: '2.8T Gated-DSA Open' },
   { id: 'gpt-6.2-sol', name: 'GPT-6.2 Sol', provider: 'OpenAI', inputPerM: 2.00, outputPerM: 10.00, contextWindow: 1050000, badgeZh: '11.17生产级主力', badgeEn: '1.05M SWE Workhorse' },
-  { id: 'gemini-4-carbon', name: 'Gemini 4 Carbon', provider: 'Google', inputPerM: 2.00, outputPerM: 10.00, contextWindow: 1000000, badgeZh: 'LMArena#1(11月特惠)', badgeEn: '#1 Arena (Nov Promo)' },
+  { id: 'gemini-4-carbon', name: 'Gemini 4 Carbon', provider: 'Google', inputPerM: 4.00, outputPerM: 20.00, contextWindow: 1000000, badgeZh: 'LMArena#1 (标准价)', badgeEn: '#1 Arena (List Price)' },
   { id: 'claude-opus-5.5', name: 'Claude Opus 5.5', provider: 'Anthropic', inputPerM: 4.00, outputPerM: 20.00, contextWindow: 1000000, badgeZh: '日常SWE与终端标杆', badgeEn: 'Daily CLI & SWE' },
   { id: 'claude-fable-5.2', name: 'Claude Fable 5.2', provider: 'Anthropic', inputPerM: 8.00, outputPerM: 40.00, contextWindow: 1000000, badgeZh: '11.09 AA智能榜首', badgeEn: '#1 AA v5 (64.6)' },
   { id: 'gpt-6.2-astra', name: 'GPT-6.2 Astra', provider: 'OpenAI', inputPerM: 8.00, outputPerM: 40.00, contextWindow: 1050000, badgeZh: '11.17全能科研旗舰', badgeEn: 'Nov 17 Flagship' }

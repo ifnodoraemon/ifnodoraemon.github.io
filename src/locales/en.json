@@ -393,7 +393,7 @@
         "60.0 (#3)",
         "1M / 64K(1M async)",
         "#1 LMArena / Massive repos & cyber",
-        "$2.00 / $10.00 (Nov promo; $4/$20 list)"
+        "$4.00 / $20.00 (Nov $2/$10 promo ended)"
       ],
       [
         "Gemini 4 Argon",
@@ -539,7 +539,7 @@
         "title": "Repository-Wide SWE & Autonomous Terminal Agents",
         "desc": "Multi-file codebase refactoring, CLI debugging loops, and automated CI/CD patch verification",
         "badge": "Top Pick: Claude Opus 5.5 / Gemini 4 Carbon / GPT-6.2 Sol",
-        "reason": "Claude Opus 5.5 ($4/$20) remains the lowest-friction daily CLI driver; Gemini 4 Carbon (#1 LMArena, $2/$10 Nov promo) and GPT-6.2 Sol ($2/$10) excel on 1M-token repos."
+        "reason": "Claude Opus 5.5 ($4/$20) remains the lowest-friction daily CLI driver; Gemini 4 Carbon (#1 LMArena, $4/$20) and GPT-6.2 Sol ($2/$10) excel on 1M-token repos."
       },
       {
         "title": "Million-Token Multimodal & Persistent-Memory Agents",
@@ -631,7 +631,7 @@
           },
           {
             "label": "Carbon Pricing",
-            "value": "$2/$10 Nov Promo ($4/$20 List Dec 1)"
+            "value": "$4.00 / $20.00 List (Nov $2/$10 promo ended)"
           },
           {
             "label": "Hydrogen Pricing",

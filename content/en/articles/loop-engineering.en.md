@@ -111,3 +111,6 @@ Termination conditions must be metrics that can be objectively judged by machine
 
 ### Q2: Why is the ReAct architecture prone to doom-loops?
 Because every failed attempt is appended to the context, causing context pollution and amplifying the model's error bias. By isolating the context with Loop Engineering's independent referee (Checker) mechanism and setting safety gates, doom-loops can be effectively blocked.
+
+### Q3: Why must the Checker node's context be strictly isolated from the Maker's reasoning trace?
+When a Checker shares the Maker's full chain-of-thought history, LLMs exhibit strong self-consistency bias and frequently rationalize earlier flawed assumptions into false approvals. Stripping the intermediate reasoning trace and feeding the independent Checker only the final artifact, objective rubric, and deterministic execution signals (such as test exit codes; see [Agent Execution Loops and State Machines](/en/articles/agent-loop-state-machine/)) guarantees unbiased convergence verification.

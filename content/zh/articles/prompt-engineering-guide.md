@@ -287,3 +287,6 @@ if predicted_class == 1:
 
 ### Q2: System Prompt 的最佳实践有哪些？
 System Prompt 应该设定明确的角色、职责边界和约束条件。不要在系统提示词中硬编码过多的背景知识，而是应该使用系统化的 [上下文工程](/articles/context-engineering-guide/) 来按需提供背景信息。同时，使用 Markdown 结构化你的 System Prompt 可以帮助模型更好地理解指令层级。
+
+### Q3: 企业生产环境中如何防止业务迭代引发的 Prompt 质量回退与提示注入风险？
+应从工程流程与运行时防护双线治理：在发布前将提示词纳入 Git 版本控制，配合 Promptfoo 等自动化回归基准在 CI/CD 中设定准入门槛；在运行时避免使用易被闭合的静态分隔标签，结合动态随机 GUID 边界隔离与前置轻量级注入分类器（纵深治理体系详见 [AI Agent 安全攻防](/articles/agent-security-prompt-injection-mcp-permission-governance/)）实现深度防御。

@@ -238,12 +238,16 @@ renderer.image = function ({ href, title, text }) {
 };
 
 let currentToc = [];
+let headingIdCounts = new Map();
 renderer.heading = function ({ text, depth }) {
   const plainText = text.replace(/<[^>]+>/g, '');
-  const id = plainText
+  const baseId = plainText
     .toLowerCase()
     .replace(/[^a-z0-9\u4e00-\u9fa5]+/gi, '-')
     .replace(/(^-|-$)/g, '');
+  const count = (headingIdCounts.get(baseId) || 0) + 1;
+  headingIdCounts.set(baseId, count);
+  const id = count === 1 ? baseId : `${baseId}-${count}`;
 
   if (depth === 2 || depth === 3) {
     currentToc.push({ text, depth, id });
@@ -535,6 +539,7 @@ function prepareArticles(list, isEn, gitDates = {}) {
   return list.map(entry => {
     const { file, fm, mdContent } = entry;
     currentToc = [];
+    headingIdCounts = new Map();
 
     const htmlContent = marked.parse(mdContent);
     const isoDate = new Date(fm.date).toISOString().split('T')[0];
@@ -606,7 +611,7 @@ function writeArticles(list, isEn) {
 
     const hasMermaid = article.htmlContent.includes('class="mermaid"');
     const mermaidScript = hasMermaid ? `  <script type="module">
-    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@12.0.0/dist/mermaid.esm.min.mjs';
     mermaid.initialize({
       startOnLoad: true,
       theme: 'dark',
@@ -1223,7 +1228,7 @@ ${articlesList.map((a, idx) => `        {
   <div class="bg-grid" aria-hidden="true"></div>
   <canvas id="particles" aria-hidden="true"></canvas>
   <nav id="navbar" class="navbar" aria-label="${isEn ? 'Main navigation' : '主导航'}">${navbarHtml}</nav>
-  <main class="page-main">
+  <main class="page-main" id="main-content">
     <section class="page-hero">
       <div class="container">
         <div class="page-hero-content fade-in">

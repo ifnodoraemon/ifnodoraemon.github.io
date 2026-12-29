@@ -5,7 +5,7 @@
   <link>https://blog.llmgo.top/en/</link>
   <description>Engineering notes on LLM inference (vLLM, SGLang, DeepInfer, MLA), distributed RL (verl), Firecracker Agent sandboxes, InfiniBand/NVL72 fabrics, and Nov 2026 frontier models.</description>
   <language>en</language>
-  <pubDate>Tue, 15 Dec 2026 10:18:13 GMT</pubDate>
+  <pubDate>Tue, 29 Dec 2026 08:45:57 GMT</pubDate>
   <atom:link href="https://blog.llmgo.top/en/feed.xml" rel="self" type="application/rss+xml" />
   <item>
     <title>Tiered KV Cache Pooling &amp; Offloading: LMCache, Mooncake Store, and GPUDirect Storage</title>

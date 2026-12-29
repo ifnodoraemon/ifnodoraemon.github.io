@@ -125,7 +125,7 @@ export function renderStaticFooter({ isEn, style = 'full' }) {
           </div>
         </div>
         <div class="footer-bottom">
-          <span class="footer-copy">© 2026 ifnodoraemon · Built with ❤️ and AI</span>
+          <span class="footer-copy">© ${new Date().getFullYear()} ifnodoraemon · Built with ❤️ and AI</span>
         </div>
       </div>`;
   }
@@ -133,7 +133,7 @@ export function renderStaticFooter({ isEn, style = 'full' }) {
   return `
     <div class="container">
       <div class="footer-bottom">
-        <span class="footer-copy">© 2026 ifnodoraemon · Built with ❤️ and AI</span>
+        <span class="footer-copy">© ${new Date().getFullYear()} ifnodoraemon · Built with ❤️ and AI</span>
       </div>
     </div>`;
 }

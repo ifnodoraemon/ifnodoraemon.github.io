@@ -870,13 +870,15 @@
     A: 纯内存状态机在面对网络波动、Pod 重启或大模型 API 速率限制时缺乏持久化韧性，极易导致正在进行的长流程任务状态丢失或重复请求。基于事件驱动的外部工作流引擎提供持久化定时器、确定性重试队列与状态序列化重放机制，再配合业务网关层的稳定幂等键设计，即可可靠保障分布式长流程任务的容灾恢复与外部副作用安全。...
 
 ### [深度解析 AI Agent 架构演进：从 Prompt 到 Loop 工程](https://blog.llmgo.top/articles/loop-engineering/)
-- 发布日期: 2026-06-28 | 标签: 循环工程 | 预计阅读: 预计阅读 9 分钟 | 字数: 约 2232 字
+- 发布日期: 2026-06-28 | 标签: 循环工程 | 预计阅读: 预计阅读 10 分钟 | 字数: 约 2384 字
 - 概述: 深度解析 AI Agent 架构演进，探讨从 Prompt、Context、Harness 到 Loop 工程的四层控制面外推，以及 ReAct 架构的四大顽疾。
 - 核心 FAQ 解答:
   * Q: Q1: Loop工程中的终止条件通常如何设计？
     A: 终止条件必须是机器可客观判定的指标。在Agent开发中，通常结合测试覆盖率或独立验证节点的返回结果来判定，避免主观偏差。更多实践请参考[做 AI Agent 的 7 条运行时实践](/articles/agent-runtime-practices/)。...
   * Q: Q2: 为什么ReAct架构容易陷入死循环？
     A: 因为每一次失败尝试都会被追加到上下文中，导致上下文污染并放大模型的错误偏见。通过Loop工程的独立裁判(Checker)机制隔离上下文，并设置安全闸门，可以有效阻断死循环。...
+  * Q: Q3: Maker-Checker（执行与验收分离）模式中为什么必须隔离裁判节点（Checker）的上下文？
+    A: 如果 Checker 共享了 Maker 的完整历史推理轨迹，大模型极易顺着自己先前的错误假设产生认知顺从，从而将有缺陷的产物误判为通过。只有剥离原始思维链，仅向独立 Checker 提供客观评分标准、测试退出码等物理证据与最终产物（状态机编排详见 [Agent 执行循环与状态机设计](/articles/agent-loop-state-machine/)），才能实现真正无偏的收敛判定。...
 
 ### [Agent 开发中的 Tool Use 进阶：动态发现、沙箱隔离与错误恢复](https://blog.llmgo.top/articles/advanced-agent-tool-use-and-function-calling/)
 - 发布日期: 2026-06-16 | 标签: 工具调用 | 预计阅读: 预计阅读 7 分钟 | 字数: 约 1549 字
@@ -923,13 +925,15 @@
     A: 建议构建包含历史疑难工单和真实 Trajectory 的黄金基准测试集（Golden Dataset）。在自动化构建流水线中重放待测 Agent 版本，让裁判模型针对“工具选择准确率”、“执行步骤冗余度”与“最终结果一致性”三个维度进行打分，并设定回归门禁阈值，防止 Prompt 或代码变更引入非预期的智能退化。...
 
 ### [Context Engineering 实战指南：把上下文窗口当 RAM 管理](https://blog.llmgo.top/articles/context-engineering-guide/)
-- 发布日期: 2026-06-15 | 标签: 上下文工程 | 预计阅读: 预计阅读 8 分钟 | 字数: 约 1751 字
+- 发布日期: 2026-06-15 | 标签: 上下文工程 | 预计阅读: 预计阅读 8 分钟 | 字数: 约 1911 字
 - 概述: 2026 年最火的新概念，从 Prompt Engineering 进化到 Context Engineering。详解如何通过 Write/Select/Compress/Isolate 四大策略管理上下文窗口，解决长对话遗忘、幻觉与上下文污染。
 - 核心 FAQ 解答:
   * Q: Q1: Context Engineering（上下文工程）与传统的 Prompt Engineering（提示工程）有什么本质区别？
     A: Prompt Engineering 聚焦于单次请求中指令词句的表达优化（如角色设定、Few-Shot 示例构造，详见 [大模型提示工程实践指南](/articles/prompt-engineering-guide/)）；而 Context Engineering 关注系统运行时全生命周期的信息流架构，将上下文视为有限的工作内存，负责动态调度、外部持久化、状态压缩与隔离，两者是从“指令调优”向“系统工程”的范式跃迁。...
   * Q: Q2: 当 Agent 面临海量背景信息与长对话轮次时，如何防止上下文溢出与信噪比退化？
     A: 不能盲目依赖模型标称的百万 Token 窗口，应严格遵循 W-S-C-I 框架中的写入与检索策略。将长文本和中间执行产物交由外部存储与 [RAG 检索增强架构](/articles/rag-in-practice/) 按需切片拉取，同时限制单次加载的上下文长度，彻底规避“迷失在中间（Lost in the Middle）”与上下文污染。...
+  * Q: Q3: 什么时候应该使用子智能体（Sub-Agent）隔离上下文，而不是在单次会话中滚动压缩？
+    A: 当某个子任务会产生大量高噪声中间产物（如大规模日志扫描、多轮编译排错或独立代码审查），或者需要截然不同的角色职责边界时，滚动摘要仍可能残留上下文冲突（Context Clash）。此时应按 Isolate 策略拉起具备独立干净上下文的 Sub-Agent 执行子任务，仅将最终结构化结论汇回主 Agent（分层记忆协同详见 [AI Agent 记忆系统设计](/articles/agent-memory-architecture/)）。...
 
 ### [AI 编程驾驭指南：从「帮我写个 XX」到架构编排者](https://blog.llmgo.top/articles/ai-coding-mastery/)
 - 发布日期: 2026-05-04 | 标签: AI 编程 | 预计阅读: 预计阅读 26 分钟 | 字数: 约 6356 字
@@ -1042,13 +1046,15 @@
     A: 两者的角色完全互补：Skills 负责教大模型如何正确思考与执行流程（即最佳实践、规范清单、架构约束和代码模板）；而 [MCP（Model Context Protocol）](/articles/mcp-guide/) 负责为大模型提供与外部世界交互的实际工具（如操作数据库客户端、调用外部 API、读取沙箱环境）。Skills 指导大模型何时以及如何以合规参数调用对应的 MCP 工具。...
 
 ### [大模型提示工程实践指南](https://blog.llmgo.top/articles/prompt-engineering-guide/)
-- 发布日期: 2026-03-09 | 标签: 提示工程 | 预计阅读: 预计阅读 12 分钟 | 字数: 约 2891 字
+- 发布日期: 2026-03-09 | 标签: 提示工程 | 预计阅读: 预计阅读 13 分钟 | 字数: 约 3042 字
 - 概述: 深入探讨如何设计高效的提示词，提升大模型的输出质量与准确性。涵盖 Few-Shot、Chain-of-Thought、ReAct 等核心技巧与实战案例。
 - 核心 FAQ 解答:
   * Q: Q1: Few-shot 和 Zero-shot 的工程权衡是什么？
     A: 在实际应用中，Zero-shot 适合基础指令明确、无需特殊格式的任务，能够节省上下文 Token。而 Few-shot 在需要特定输出格式（如 JSON）或特定业务语气的场景下表现更佳。在上下文窗口有限时，可以结合 [RAG 实战](/articles/rag-in-practice/) 动态检索示例，这被称为动态 Few-shot。...
   * Q: Q2: System Prompt 的最佳实践有哪些？
     A: System Prompt 应该设定明确的角色、职责边界和约束条件。不要在系统提示词中硬编码过多的背景知识，而是应该使用系统化的 [上下文工程](/articles/context-engineering-guide/) 来按需提供背景信息。同时，使用 Markdown 结构化你的 System Prompt 可以帮助模型更好地理解指令层级。...
+  * Q: Q3: 企业生产环境中如何防止业务迭代引发的 Prompt 质量回退与提示注入风险？
+    A: 应从工程流程与运行时防护双线治理：在发布前将提示词纳入 Git 版本控制，配合 Promptfoo 等自动化回归基准在 CI/CD 中设定准入门槛；在运行时避免使用易被闭合的静态分隔标签，结合动态随机 GUID 边界隔离与前置轻量级注入分类器（纵深治理体系详见 [AI Agent 安全攻防](/articles/agent-security-prompt-injection-mcp-permission-governance/)）实现深度防御。...
 
 ### [2026 年 AI 大模型十一大趋势深度解析](https://blog.llmgo.top/articles/ai-trends-2026/)
 - 发布日期: 2026-03-07 | 标签: 前沿趋势 | 预计阅读: 预计阅读 17 分钟 | 字数: 约 4240 字
@@ -1062,13 +1068,15 @@
     A: 推荐采用“闭源主力推理 + 开源私有兜底”的分层混合路由架构。对于核心前沿业务与复杂逻辑链条，直接采用高性价比的商业 API 能够大幅降低研发维护成本；而对于有严苛数据合规要求、离线运行需求或超大吞吐量高频基础任务，本地化部署 Llama 或 Qwen 开源模型更具长期确定性，详细选型对比请参考 [2026 年主流大模型横评：GPT-5.4 vs Claude Opus 4.6 vs Gemini 3.1 Pro](/articles/model-comparison-2026/)。...
 
 ### [从零搭建 AI Agent 应用](https://blog.llmgo.top/articles/build-ai-agent/)
-- 发布日期: 2026-03-05 | 标签: 智能体构建 | 预计阅读: 预计阅读 9 分钟 | 字数: 约 2092 字
+- 发布日期: 2026-03-05 | 标签: 智能体构建 | 预计阅读: 预计阅读 9 分钟 | 字数: 约 2239 字
 - 概述: 手把手教你使用 LangChain 和 Claude API 构建智能代理系统。包含完整代码与架构设计。
 - 核心 FAQ 解答:
   * Q: Q1: 如何通过外部协议扩展 Agent 的能力？
     A: 在实际应用中，Agent 需要与各种外部系统交互。推荐使用 [MCP 协议](/articles/mcp-guide/)，它可以将工具调用与业务逻辑解耦，提供标准化的扩展方案。这不仅提高了安全性，也极大简化了架构设计。...
   * Q: Q2: Agent 如何处理大规模的并发请求？
     A: 通过结合 Redis持久化机制与分布式的任务编排引擎（如 Temporal），可以使 Agent 具备极强的并发处理能力和容灾恢复能力。这比传统的单体同步架构更稳定。...
+  * Q: Q3: 为什么具备代码执行能力的 Agent 严禁直接在宿主机进程内运行生成代码？
+    A: 因为大模型生成的代码工具调用极易受到提示注入（Prompt Injection）诱导而执行高危破坏指令。生产环境必须通过进程外隔离机制（如受限容器边车或轻量级 MicroVM 微虚拟机沙箱，详见 [AI Agent 安全沙箱终极架构](/articles/agent-sandbox-firecracker-microvm-snapshot-isolation/)）执行不可信代码，将潜在逃逸与破坏半径严格收敛在一次性沙箱生命周期内。...
 
 ### [RAG 检索增强生成实战：企业级检索策略与高并发工程最佳实践](https://blog.llmgo.top/articles/rag-in-practice/)
 - 发布日期: 2026-03-03 | 标签: RAG 检索 | 预计阅读: 预计阅读 19 分钟 | 字数: 约 4686 字
@@ -1093,13 +1101,15 @@
     A: Google 为 Gemini 4 Carbon（11 月 10 日 GA）提供了截至 2026 年 11 月 30 日的限时推广价（$2.00 / $10.00 每百万 Token），并明确自 2026 年 12 月 1 日起恢复 $4.00 / $20.00 标准挂牌价。因此，做年度生产 ROI 与长期合同测算时必须按 $4.00 / $20.00 建模，同时对延迟敏感或成本敏感的常规多模态流水线优先评估长期定价 $1.50 / $7.50（缓存读取 $0.075）的 Gemini 4 Hydrogen。...
 
 ### [多模态大模型入门指南](https://blog.llmgo.top/articles/multimodal-guide/)
-- 发布日期: 2026-02-28 | 标签: 多模态架构 | 预计阅读: 预计阅读 10 分钟 | 字数: 约 2412 字
+- 发布日期: 2026-02-28 | 标签: 多模态架构 | 预计阅读: 预计阅读 11 分钟 | 字数: 约 2587 字
 - 概述: 探索 GPT-5.4、Gemini 3.1 Pro 等多模态模型的图文理解能力，附带图像分析、视频理解等实际应用案例。
 - 核心 FAQ 解答:
   * Q: Q1: 多模态大模型如何处理长视频输入？
     A: 目前如 Gemini 3.1 Pro 等模型可以原生支持长视频理解。在实际应用中，开发者可以结合[大模型提示工程实践](/articles/prompt-engineering-guide/)，提取关键帧或分段上传视频，以提高大模型的分析准确度和效率。...
   * Q: Q2: 视觉 Token 的计算方式是什么？
     A: 多模态模型通常基于 Vision Transformer (ViT) 将图片切割为 Patch。高分辨率图像会导致 Token 消耗成倍增加，因此建议在后端执行降采样，以平衡成本和解析精度。...
+  * Q: Q3: 为什么原生端到端语音多模态架构在实时交互中优于传统的 ASR + LLM + TTS 级联流水线？
+    A: 传统三段式级联架构不仅需要将语音识别、文本首字推理（TTFT）与语音合成三段延迟串行叠加（总响应极易突破 1 秒交互打断阈值），还会在 ASR 转写为纯文本时彻底丢失说话人的语调、情绪与停顿特征；原生端到端音频架构直接在音频表示空间上建模，既能将端到端响应压缩至自然对话延迟区间，又能完整保留副语言情感线索。...
 
 ### [大模型微调全流程指南：底层工作原理、高价值落地用例与生产实战](https://blog.llmgo.top/articles/fine-tuning-guide/)
 - 发布日期: 2026-02-25 | 标签: 全流程微调 | 预计阅读: 预计阅读 18 分钟 | 字数: 约 4323 字
@@ -1412,7 +1422,7 @@
     A: Yes. Because running containers share immutable LowerDir storage layers by reference (e.g., under /var/lib/docker/overlay2/<layer_id>), underlying physical disk corruption affects all containers reading those blocks. However, because all writes are redirected to private UpperDir instances via Copy-o...
 
 ### [Docker Swarm: Raft Consensus and Routing Mesh](https://blog.llmgo.top/en/articles/docker-swarm-architecture-raft-routing-mesh/)
-- Date: 2026-09-25 | Tag: Cluster Orchestration | Read: 9 min read | Words: 2130 words
+- Date: 2026-09-25 | Tag: Cluster Orchestration | Read: 9 min read | Words: 2132 words
 - Summary: How Docker SwarmKit splits managers and workers, keeps cluster state consistent with Raft, and publishes services through an IPVS routing mesh. VXLAN included.
 - Key FAQ Insights:
   * Q: Q1: What critical network firewall ports must be open between nodes in a production Docker Swarm cluster?
@@ -1775,13 +1785,15 @@
     A: In-memory state graphs fail during pod restarts, worker preemptions, or third-party API rate limits, risking lost execution state or catastrophic duplicate actions. Durable event-driven orchestrators persist state after each step, providing replayability, deterministic timeouts, and idempotency guar...
 
 ### [Deep Dive into AI Agent Architecture Evolution: From Prompt to Loop Engineering](https://blog.llmgo.top/en/articles/loop-engineering/)
-- Date: 2026-06-28 | Tag: Loop Engineering | Read: 6 min read | Words: 1374 words
+- Date: 2026-06-28 | Tag: Loop Engineering | Read: 6 min read | Words: 1448 words
 - Summary: A deep dive into the evolution of AI Agent architectures, exploring the 4-layer control plane extrapolation from Prompt, Context, Harness to Loop Engineering, and the 4 diseases of the ReAct architecture.
 - Key FAQ Insights:
   * Q: Q1: How should termination conditions be designed in Loop Engineering?
     A: Termination conditions must be metrics that can be objectively judged by machines. In Agent development, this is typically determined by test coverage or returns from independent verification nodes to avoid subjective bias. For more practices, refer to [7 Runtime Practices for Building AI Agents](/e...
   * Q: Q2: Why is the ReAct architecture prone to doom-loops?
     A: Because every failed attempt is appended to the context, causing context pollution and amplifying the model's error bias. By isolating the context with Loop Engineering's independent referee (Checker) mechanism and setting safety gates, doom-loops can be effectively blocked....
+  * Q: Q3: Why must the Checker node's context be strictly isolated from the Maker's reasoning trace?
+    A: When a Checker shares the Maker's full chain-of-thought history, LLMs exhibit strong self-consistency bias and frequently rationalize earlier flawed assumptions into false approvals. Stripping the intermediate reasoning trace and feeding the independent Checker only the final artifact, objective rub...
 
 ### [Advanced Tool Use in Agent Architecture: Dynamic Discovery, Sandboxing, and Self-Healing Recovery](https://blog.llmgo.top/en/articles/advanced-agent-tool-use-and-function-calling/)
 - Date: 2026-06-16 | Tag: Tool Use | Read: 4 min read | Words: 979 words
@@ -1828,13 +1840,15 @@
     A: Maintain a versioned Golden Dataset of representative agent tasks paired with benchmark reference trajectories. During pull request testing, replay candidate agent runs and instruct the judge model to evaluate tool selection precision, step efficiency, and hallucination rates against baseline traces...
 
 ### [Context Engineering Guide: Managing Context Window like RAM](https://blog.llmgo.top/en/articles/context-engineering-guide/)
-- Date: 2026-06-15 | Tag: Context Engineering | Read: 4 min read | Words: 964 words
+- Date: 2026-06-15 | Tag: Context Engineering | Read: 5 min read | Words: 1038 words
 - Summary: The hottest concept in 2026, evolving from Prompt Engineering to Context Engineering. A deep dive into managing the context window through Write, Select, Compress, and Isolate strategies to solve long-context amnesia, hallucinations, and context poisoning.
 - Key FAQ Insights:
   * Q: Q1: What is the fundamental difference between Context Engineering and Prompt Engineering?
     A: Prompt Engineering focuses on crafting instructions, role personas, and few-shot formatting within a single LLM invocation (detailed in our [Prompt Engineering Practice Guide](/en/articles/prompt-engineering-guide/)). Context Engineering treats the context window as dynamic working memory (RAM), orc...
   * Q: Q2: How can developers handle context overflow and degradation in long-horizon Agent tasks?
     A: Rather than naively relying on million-token nominal limits, developers must enforce the Write and Select strategies within the W-S-C-I framework. Offload intermediate step outputs and raw document dumps into external storage and selectively pull high-SNR snippets on demand via [retrieval-augmented ...
+  * Q: Q3: When should you spawn an isolated Sub-Agent instead of relying on rolling context compression?
+    A: Rolling summarization still leaves residual framing bias and Context Clash when a workflow mixes distinct personas or produces massive intermediate noise—such as repository-wide log triage, multi-turn build debugging, or independent verification. Following the Isolate strategy, spawn a Sub-Agent wit...
 
 ### [AI Coding Mastery: From 'Build Me an X' to Architecture Orchestrator](https://blog.llmgo.top/en/articles/ai-coding-mastery/)
 - Date: 2026-05-04 | Tag: AI Coding | Read: 16 min read | Words: 3757 words
@@ -1947,13 +1961,15 @@
     A: Skills and MCP are complementary layers of the AI developer stack: Skills define how the agent reasons and executes (standards, decision heuristics, lint constraints, and style templates), while [MCP (Model Context Protocol)](/en/articles/mcp-guide/) provides the physical hands to interact with syst...
 
 ### [Prompt Engineering Practice Guide](https://blog.llmgo.top/en/articles/prompt-engineering-guide/)
-- Date: 2026-03-09 | Tag: Prompt Engineering | Read: 8 min read | Words: 1778 words
+- Date: 2026-03-09 | Tag: Prompt Engineering | Read: 8 min read | Words: 1845 words
 - Summary: An in-depth exploration of designing effective prompts to improve model output quality. Covers core techniques like Few-Shot, Chain-of-Thought, and ReAct with practical examples.
 - Key FAQ Insights:
   * Q: Q1: What are the engineering tradeoffs between Few-shot and Zero-shot?
     A: In production, Zero-shot is ideal for clear, standard instructions where token efficiency is a priority. Few-shot is better when you need strict output formats (like JSON) or a specific domain tone. If context windows are a concern, you can dynamically retrieve examples using [retrieval-augmented ge...
   * Q: Q2: What are the best practices for System Prompts?
     A: A System Prompt should establish a clear persona, boundaries, and strict constraints. Avoid hardcoding extensive background knowledge directly; instead, rely on [context engineering](/en/articles/context-engineering-guide/) to supply information on demand. Structuring your System Prompt with Markdow...
+  * Q: Q3: How can enterprise teams prevent prompt quality regressions and mitigate prompt injection in production?
+    A: Enforce governance across both deployment and runtime planes: version-control prompt templates in Git gated by automated CI/CD regression suites (such as Promptfoo rubric evaluations), and replace static, easily closed delimiter tags at runtime with single-use random GUID boundaries paired with ligh...
 
 ### [Deep Dive into 11 AI Foundation Model Trends in 2026](https://blog.llmgo.top/en/articles/ai-trends-2026/)
 - Date: 2026-03-07 | Tag: Tech Trends | Read: 11 min read | Words: 2539 words
@@ -1967,13 +1983,15 @@
     A: Industry best practice favors a hybrid semantic routing architecture. Enterprises should leverage commercial APIs for top-tier reasoning, multimodal vision, and complex code generation where development velocity is paramount, while deploying quantized open-source models (such as Llama 4 or Qwen) on-...
 
 ### [Building AI Agent Applications from Scratch](https://blog.llmgo.top/en/articles/build-ai-agent/)
-- Date: 2026-03-05 | Tag: Agent Building | Read: 6 min read | Words: 1276 words
+- Date: 2026-03-05 | Tag: Agent Building | Read: 6 min read | Words: 1342 words
 - Summary: A step-by-step guide to building intelligent agent systems using LangChain and the Claude API. Includes complete code and architecture design.
 - Key FAQ Insights:
   * Q: Q1: How can we extend an Agent's capabilities through external protocols?
     A: In practical applications, Agents need to interact with various external systems. We recommend using the [MCP Protocol](/en/articles/mcp-guide/), which completely decouples tool calling from business logic and provides a standardized extension mechanism. This improves security and simplifies archite...
   * Q: Q2: How do Agents handle large-scale concurrent requests?
     A: By combining Redis persistence mechanisms with distributed task orchestration engines (such as Temporal), Agents can achieve extremely strong concurrent processing and disaster recovery capabilities. This is much more stable than traditional monolithic synchronous architectures....
+  * Q: Q3: Why must code-executing Agents never run generated code directly inside the host process?
+    A: LLM-generated tool invocations are inherently exposed to prompt injection payloads capable of triggering destructive shell or filesystem operations. Production deployments must isolate untrusted code execution inside disposable out-of-process sandboxes—such as restricted container sidecars or lightw...
 
 ### [Retrieval-Augmented Generation (RAG) in Practice: Strategies & Production Best Practices](https://blog.llmgo.top/en/articles/rag-in-practice/)
 - Date: 2026-03-03 | Tag: RAG Architecture | Read: 10 min read | Words: 2452 words
@@ -1998,13 +2016,15 @@
     A: Google launched Gemini 4 Carbon GA (Nov 10, 2026) with promotional pricing of $2.00 / $10.00 per million tokens running through November 30, 2026, reverting to its standard $4.00 / $20.00 list rate on December 1, 2026. Always model annual production TCO against the $4.00 / $20.00 standard rate, and ...
 
 ### [Multimodal AI Models Starter Guide](https://blog.llmgo.top/en/articles/multimodal-guide/)
-- Date: 2026-02-28 | Tag: Multimodal LLMs | Read: 6 min read | Words: 1476 words
+- Date: 2026-02-28 | Tag: Multimodal LLMs | Read: 7 min read | Words: 1545 words
 - Summary: Explore the vision and text capabilities of multimodal models like GPT-5.4 and Gemini 3.1 Pro, with practical use cases in image and video analysis.
 - Key FAQ Insights:
   * Q: Q1: How do multimodal models handle long video inputs?
     A: Models like Gemini 3.1 Pro natively support long video understanding. In practice, developers can extract keyframes or process videos in segments, combined with [Prompt Engineering Practice Guide](/en/articles/prompt-engineering-guide/) to optimize analysis accuracy and efficiency....
   * Q: Q2: How are Vision Tokens calculated?
     A: Multimodal models typically split images into Patches based on Vision Transformers (ViT). High-resolution images lead to massive token consumption, so performing downsampling in the backend is recommended to balance costs and parsing precision....
+  * Q: Q3: Why do native end-to-end audio-multimodal architectures outperform traditional ASR + LLM + TTS cascading pipelines?
+    A: Traditional three-stage cascades serialize ASR transcription latency, text LLM Time-To-First-Token (TTFT), and TTS synthesis overhead—routinely exceeding the ~1-second conversational interruption threshold—while flattening paralinguistic cues like tone, hesitation, and emphasis into plain text. Nati...
 
 ### [LLM Fine-Tuning Guide: How It Works, Real-World Use Cases, and Workflows](https://blog.llmgo.top/en/articles/fine-tuning-guide/)
 - Date: 2026-02-25 | Tag: Fine-Tuning | Read: 10 min read | Words: 2336 words

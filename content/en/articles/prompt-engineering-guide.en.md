@@ -287,3 +287,6 @@ In production, Zero-shot is ideal for clear, standard instructions where token e
 
 ### Q2: What are the best practices for System Prompts?
 A System Prompt should establish a clear persona, boundaries, and strict constraints. Avoid hardcoding extensive background knowledge directly; instead, rely on [context engineering](/en/articles/context-engineering-guide/) to supply information on demand. Structuring your System Prompt with Markdown also helps the model parse instruction hierarchies effectively.
+
+### Q3: How can enterprise teams prevent prompt quality regressions and mitigate prompt injection in production?
+Enforce governance across both deployment and runtime planes: version-control prompt templates in Git gated by automated CI/CD regression suites (such as Promptfoo rubric evaluations), and replace static, easily closed delimiter tags at runtime with single-use random GUID boundaries paired with lightweight pre-LLM injection classifiers (see [AI Agent Security & Prompt Injection Defense](/en/articles/agent-security-prompt-injection-mcp-permission-governance/)).

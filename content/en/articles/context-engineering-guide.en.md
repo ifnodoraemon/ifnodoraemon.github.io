@@ -82,3 +82,6 @@ Prompt Engineering focuses on crafting instructions, role personas, and few-shot
 
 ### Q2: How can developers handle context overflow and degradation in long-horizon Agent tasks?
 Rather than naively relying on million-token nominal limits, developers must enforce the Write and Select strategies within the W-S-C-I framework. Offload intermediate step outputs and raw document dumps into external storage and selectively pull high-SNR snippets on demand via [retrieval-augmented generation best practices](/en/articles/rag-in-practice/) to eliminate attention dilution and context distraction.
+
+### Q3: When should you spawn an isolated Sub-Agent instead of relying on rolling context compression?
+Rolling summarization still leaves residual framing bias and Context Clash when a workflow mixes distinct personas or produces massive intermediate noise—such as repository-wide log triage, multi-turn build debugging, or independent verification. Following the Isolate strategy, spawn a Sub-Agent with a clean working context and return only its structured final report to the parent coordinator (see [AI Agent Memory Architecture](/en/articles/agent-memory-architecture/)).

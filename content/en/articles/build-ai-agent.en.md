@@ -197,3 +197,6 @@ In practical applications, Agents need to interact with various external systems
 
 ### Q2: How do Agents handle large-scale concurrent requests?
 By combining Redis persistence mechanisms with distributed task orchestration engines (such as Temporal), Agents can achieve extremely strong concurrent processing and disaster recovery capabilities. This is much more stable than traditional monolithic synchronous architectures.
+
+### Q3: Why must code-executing Agents never run generated code directly inside the host process?
+LLM-generated tool invocations are inherently exposed to prompt injection payloads capable of triggering destructive shell or filesystem operations. Production deployments must isolate untrusted code execution inside disposable out-of-process sandboxes—such as restricted container sidecars or lightweight MicroVMs (see [Production AI Agent Sandbox Architecture](/en/articles/agent-sandbox-firecracker-microvm-snapshot-isolation/))—to contain any blast radius cleanly away from the host application.

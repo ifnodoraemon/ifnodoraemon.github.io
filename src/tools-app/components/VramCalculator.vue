@@ -35,7 +35,7 @@
               @click="switchSource('ms')"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 5px; vertical-align: -2px;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-              ModelScope 魔搭社区
+              {{ isEn ? 'ModelScope' : 'ModelScope 魔搭社区' }}
             </button>
           </div>
         </div>
@@ -202,9 +202,9 @@
           <div class="form-group">
             <label class="field-label">{{ isEn ? "KV Cache Precision:" : "KV Cache 缓存精度：" }}</label>
             <select v-model.number="kvPrecBytes" class="cyber-select">
-              <option :value="2.0">FP16 / BF16 (2 Bytes/token, 原生未量化)</option>
-              <option :value="1.0">FP8 KV Cache (1 Byte/token, 节省 50%)</option>
-              <option :value="0.5">INT4 KV Cache (0.5 Bytes/token, 节省 75%)</option>
+              <option :value="2.0">{{ isEn ? 'FP16 / BF16 (2 Bytes/token, Native)' : 'FP16 / BF16 (2 Bytes/token, 原生未量化)' }}</option>
+              <option :value="1.0">{{ isEn ? 'FP8 KV Cache (1 Byte/token, saves 50%)' : 'FP8 KV Cache (1 Byte/token, 节省 50%)' }}</option>
+              <option :value="0.5">{{ isEn ? 'INT4 KV Cache (0.5 Bytes/token, saves 75%)' : 'INT4 KV Cache (0.5 Bytes/token, 节省 75%)' }}</option>
             </select>
           </div>
         </div>
@@ -290,7 +290,7 @@
         <!-- 6. GPU Hardware Filter Search -->
         <div class="form-group">
           <label class="field-label">{{ isEn ? "Filter GPU Hardware Models:" : "过滤计算卡硬件型号：" }}</label>
-          <input v-model="gpuSearchQuery" type="text" :placeholder="isEn ? 'Search RTX 5090, H800, B300, PPU 810E, 昇腾, H200, B200, MI300X...' : '搜索 4090, 5090, H800, B300, 平头哥 PPU 810E, 昇腾, 昆仑芯, 海光, H200, B200, MI300X...'" class="cyber-input">
+          <input v-model="gpuSearchQuery" type="text" :placeholder="isEn ? 'Search RTX 5090, H800, B300, PPU 810E, Ascend, H200, B200, MI300X...' : '搜索 4090, 5090, H800, B300, 平头哥 PPU 810E, 昇腾, 昆仑芯, 海光, H200, B200, MI300X...'" class="cyber-input">
         </div>
       </div>
 
@@ -305,7 +305,7 @@
             <div class="metric-label-row">
               <span class="metric-label">{{ isEn ? "KV Cache Memory" : "KV Cache 动态显存" }}</span>
               <span class="kv-micro-badge" :class="isMlaActive ? 'mla' : 'gqa'">
-                {{ isMlaActive ? 'MLA 压缩' : (modelKvHeads === 1 ? 'MQA 压缩' : `GQA 1:${(modelQHeads / modelKvHeads).toFixed(0)}`) }}
+                {{ isMlaActive ? (isEn ? 'MLA Latent' : 'MLA 压缩') : (modelKvHeads === 1 ? (isEn ? 'MQA' : 'MQA 压缩') : `GQA 1:${(modelQHeads / modelKvHeads).toFixed(0)}`) }}
               </span>
             </div>
             <span class="metric-num">{{ kvGb.toFixed(2) }} GB</span>
@@ -341,8 +341,8 @@
               <tr v-for="gpu in filteredGpus" :key="gpu.id">
                 <td>
                   <div class="gpu-name-cell">
-                    <span class="gpu-name">{{ gpu.name }}</span>
-                    <span class="gpu-type-chip">{{ gpu.category }}</span>
+                    <span class="gpu-name">{{ isEn ? (gpu.nameEn || gpu.name) : gpu.name }}</span>
+                    <span class="gpu-type-chip">{{ isEn ? (gpu.categoryEn || gpu.category) : gpu.category }}</span>
                   </div>
                 </td>
                 <td><strong>{{ gpu.vramGb }} GB</strong> {{ gpu.memType }}</td>
@@ -494,9 +494,9 @@ const syncedModelMeta = ref({
   kvHeads: 4,
   headDim: 128,
   isMla: false,
-  attentionDesc: 'GQA (Q28 : KV4, 比例 1:7)',
+  attentionDesc: props.isEn ? 'GQA (Q28 : KV4, Ratio 1:7)' : 'GQA (Q28 : KV4, 比例 1:7)',
   detectedQuant: 'BF16 / FP16',
-  moeInfo: '稠密架构 (Dense)',
+  moeInfo: props.isEn ? 'Dense Transformer' : '稠密架构 (Dense)',
   baseCtx: 32768,
   maxCtx: 131072,
   slidingWindow: 131072
@@ -946,14 +946,22 @@ async function syncOnlineModel(targetId) {
     if (isMla) {
       const baselineKvDim = 2 * qHeads * headDim;
       const savings = Math.max(0, ((1 - (mlaKvDim.value / baselineKvDim)) * 100)).toFixed(1);
-      attentionDesc = `MLA 潜在注意力 (kv_lora: ${kvLoraRank}, qk_rope: ${qkRopeDim}, 显存压缩率 ${savings}%)`;
+      attentionDesc = props.isEn
+        ? `MLA Latent Attention (kv_lora: ${kvLoraRank}, qk_rope: ${qkRopeDim}, ${savings}% savings)`
+        : `MLA 潜在注意力 (kv_lora: ${kvLoraRank}, qk_rope: ${qkRopeDim}, 显存压缩率 ${savings}%)`;
     } else if (kvHeads === 1) {
-      attentionDesc = `MQA 多查询注意力 (Q${qHeads} : KV1, 显存压缩率 ${((1 - 1/qHeads)*100).toFixed(0)}%)`;
+      attentionDesc = props.isEn
+        ? `MQA Multi-Query Attention (Q${qHeads} : KV1, ${((1 - 1/qHeads)*100).toFixed(0)}% savings)`
+        : `MQA 多查询注意力 (Q${qHeads} : KV1, 显存压缩率 ${((1 - 1/qHeads)*100).toFixed(0)}%)`;
     } else if (kvHeads < qHeads) {
       const ratio = (qHeads / kvHeads).toFixed(0);
-      attentionDesc = `GQA 分组查询注意力 (Q${qHeads} : KV${kvHeads}, 比例 1:${ratio})`;
+      attentionDesc = props.isEn
+        ? `GQA Grouped-Query Attention (Q${qHeads} : KV${kvHeads}, Ratio 1:${ratio})`
+        : `GQA 分组查询注意力 (Q${qHeads} : KV${kvHeads}, 比例 1:${ratio})`;
     } else {
-      attentionDesc = `MHA 多头注意力 (Q${qHeads} : KV${kvHeads}, 未压缩)`;
+      attentionDesc = props.isEn
+        ? `MHA Multi-Head Attention (Q${qHeads} : KV${kvHeads}, uncompressed)`
+        : `MHA 多头注意力 (Q${qHeads} : KV${kvHeads}, 未压缩)`;
     }
 
     // Sliding Window Detection
@@ -1048,9 +1056,11 @@ async function syncOnlineModel(targetId) {
     const moeIntermediate = rawConfig.moe_intermediate_size || intermediateSize;
     const sharedExperts = rawConfig.n_shared_experts || 0;
 
-    let moeInfo = '稠密架构 (Dense Transformer)';
+    let moeInfo = props.isEn ? 'Dense Transformer' : '稠密架构 (Dense Transformer)';
     if (isMoe) {
-      moeInfo = `MoE (${routedExperts} 路由专家, 激活 ${expertsPerTok} 专家${sharedExperts ? ` + ${sharedExperts} 共享` : ''})`;
+      moeInfo = props.isEn
+        ? `MoE (${routedExperts} routed experts, ${expertsPerTok} active${sharedExperts ? ` + ${sharedExperts} shared` : ''})`
+        : `MoE (${routedExperts} 路由专家, 激活 ${expertsPerTok} 专家${sharedExperts ? ` + ${sharedExperts} 共享` : ''})`;
     }
 
     // Mathematical Parameter Derivation
@@ -1105,7 +1115,9 @@ async function syncOnlineModel(targetId) {
     modelKvHeads.value = kvHeads;
 
     const paramsDisplay = isMoe
-      ? `${modelParamsB.value.toFixed(1)}B (激活 ~${modelActiveParamsB.value.toFixed(1)}B)`
+      ? (props.isEn
+        ? `${modelParamsB.value.toFixed(1)}B (~${modelActiveParamsB.value.toFixed(1)}B active)`
+        : `${modelParamsB.value.toFixed(1)}B (激活 ~${modelActiveParamsB.value.toFixed(1)}B)`)
       : `${modelParamsB.value.toFixed(2)}B`;
 
     syncedModelMeta.value = {
@@ -1137,25 +1149,25 @@ async function syncOnlineModel(targetId) {
 
 // 19 Enterprise & Domestic AI Accelerator Models
 const ALL_GPUS = [
-  { id: 'rtx-4090', name: 'NVIDIA RTX 4090', category: '消费级旗舰', vramGb: 24, memType: 'GDDR6X', bandwidth: '1.0 TB/s', bus: 'PCIe 4.0' },
-  { id: 'rtx-5090', name: 'NVIDIA RTX 5090', category: 'Blackwell 消费旗舰', vramGb: 32, memType: 'GDDR7', bandwidth: '1.79 TB/s', bus: 'PCIe 5.0' },
-  { id: 'mtt-s4000', name: '摩尔线程 MTT S4000', category: '国产全功能 GPU', vramGb: 48, memType: 'GDDR6', bandwidth: '768 GB/s', bus: 'MT-Link / PCIe 5.0' },
-  { id: 'rtx-6000-ada', name: 'NVIDIA RTX 6000 Ada', category: '专业工作站旗舰', vramGb: 48, memType: 'GDDR6', bandwidth: '960 GB/s', bus: 'PCIe 4.0' },
-  { id: 'l40s', name: 'NVIDIA L40S', category: '通用数据中心', vramGb: 48, memType: 'GDDR6', bandwidth: '864 GB/s', bus: 'PCIe 4.0' },
-  { id: 'ascend-910b', name: '华为昇腾 Ascend 910B', category: '国产信创主力', vramGb: 64, memType: 'HBM2e', bandwidth: '819 GB/s', bus: 'HCCS' },
-  { id: 'hygon-k100', name: '海光 DCU K100-AI', category: '国产 GPGPU (深算二号)', vramGb: 64, memType: 'HBM2e', bandwidth: '1.2 TB/s', bus: 'PCIe 4.0' },
-  { id: 'a800-80', name: 'NVIDIA A800 SXM4', category: '合规企业主力', vramGb: 80, memType: 'HBM2e', bandwidth: '2.04 TB/s', bus: 'NVLink (400GB/s)' },
-  { id: 'a100-80', name: 'NVIDIA A100 SXM4', category: '企业级主力', vramGb: 80, memType: 'HBM2e', bandwidth: '2.04 TB/s', bus: 'NVLink 3' },
-  { id: 'h800-80', name: 'NVIDIA H800 SXM5', category: 'Hopper 合规加速卡', vramGb: 80, memType: 'HBM3', bandwidth: '3.35 TB/s', bus: 'NVLink (400GB/s)' },
-  { id: 'h100-80', name: 'NVIDIA H100 SXM5', category: 'Hopper 旗舰', vramGb: 80, memType: 'HBM3', bandwidth: '3.35 TB/s', bus: 'NVLink 4' },
-  { id: 'ppu-810e', name: '阿里平头哥 PPU 810E (真武)', category: '阿里自研信创主力', vramGb: 96, memType: 'HBM2e', bandwidth: '1.6 TB/s', bus: 'ICN / OAM' },
-  { id: 'kunlun-p800', name: '百度昆仑芯 P800', category: '百度信创旗舰', vramGb: 96, memType: 'HBM3', bandwidth: '2.4 TB/s', bus: 'PCIe 5.0 / OAM' },
-  { id: 'h20-96', name: 'NVIDIA H20 SXM', category: '合规大显存卡', vramGb: 96, memType: 'HBM3', bandwidth: '4.0 TB/s', bus: 'NVLink 4' },
-  { id: 'ascend-910c', name: '华为昇腾 Ascend 910C', category: '国产双芯旗舰', vramGb: 128, memType: 'HBM2e', bandwidth: '3.2 TB/s', bus: 'HCCS' },
-  { id: 'h200-141', name: 'NVIDIA H200 SXM', category: '超大显存 Hopper', vramGb: 141, memType: 'HBM3e', bandwidth: '4.8 TB/s', bus: 'NVLink 4' },
-  { id: 'b200-192', name: 'NVIDIA B200 SXM', category: 'Blackwell 顶配', vramGb: 192, memType: 'HBM3e', bandwidth: '8.0 TB/s', bus: 'NVLink 5' },
-  { id: 'mi300x', name: 'AMD Instinct MI300X', category: 'AMD 旗舰加速卡', vramGb: 192, memType: 'HBM3', bandwidth: '5.3 TB/s', bus: 'Infinity Fabric' },
-  { id: 'b300-288', name: 'NVIDIA B300 SXM', category: 'Blackwell Ultra 顶峰', vramGb: 288, memType: 'HBM3e (12-Hi)', bandwidth: '8.0 TB/s', bus: 'NVLink 5' }
+  { id: 'rtx-4090', name: 'NVIDIA RTX 4090', category: '消费级旗舰', categoryEn: 'Consumer Flagship', vramGb: 24, memType: 'GDDR6X', bandwidth: '1.0 TB/s', bus: 'PCIe 4.0' },
+  { id: 'rtx-5090', name: 'NVIDIA RTX 5090', category: 'Blackwell 消费旗舰', categoryEn: 'Blackwell Consumer', vramGb: 32, memType: 'GDDR7', bandwidth: '1.79 TB/s', bus: 'PCIe 5.0' },
+  { id: 'mtt-s4000', name: '摩尔线程 MTT S4000', nameEn: 'Moore Threads MTT S4000', category: '国产全功能 GPU', categoryEn: 'Domestic Full-Featured GPU', vramGb: 48, memType: 'GDDR6', bandwidth: '768 GB/s', bus: 'MT-Link / PCIe 5.0' },
+  { id: 'rtx-6000-ada', name: 'NVIDIA RTX 6000 Ada', category: '专业工作站旗舰', categoryEn: 'Workstation Flagship', vramGb: 48, memType: 'GDDR6', bandwidth: '960 GB/s', bus: 'PCIe 4.0' },
+  { id: 'l40s', name: 'NVIDIA L40S', category: '通用数据中心', categoryEn: 'Universal Datacenter', vramGb: 48, memType: 'GDDR6', bandwidth: '864 GB/s', bus: 'PCIe 4.0' },
+  { id: 'ascend-910b', name: '华为昇腾 Ascend 910B', nameEn: 'Huawei Ascend 910B', category: '国产信创主力', categoryEn: 'Domestic AI Mainstay', vramGb: 64, memType: 'HBM2e', bandwidth: '819 GB/s', bus: 'HCCS' },
+  { id: 'hygon-k100', name: '海光 DCU K100-AI', nameEn: 'Hygon DCU K100-AI', category: '国产 GPGPU (深算二号)', categoryEn: 'Domestic GPGPU', vramGb: 64, memType: 'HBM2e', bandwidth: '1.2 TB/s', bus: 'PCIe 4.0' },
+  { id: 'a800-80', name: 'NVIDIA A800 SXM4', category: '合规企业主力', categoryEn: 'Compliant Enterprise', vramGb: 80, memType: 'HBM2e', bandwidth: '2.04 TB/s', bus: 'NVLink (400GB/s)' },
+  { id: 'a100-80', name: 'NVIDIA A100 SXM4', category: '企业级主力', categoryEn: 'Enterprise Mainstay', vramGb: 80, memType: 'HBM2e', bandwidth: '2.04 TB/s', bus: 'NVLink 3' },
+  { id: 'h800-80', name: 'NVIDIA H800 SXM5', category: 'Hopper 合规加速卡', categoryEn: 'Compliant Hopper', vramGb: 80, memType: 'HBM3', bandwidth: '3.35 TB/s', bus: 'NVLink (400GB/s)' },
+  { id: 'h100-80', name: 'NVIDIA H100 SXM5', category: 'Hopper 旗舰', categoryEn: 'Hopper Flagship', vramGb: 80, memType: 'HBM3', bandwidth: '3.35 TB/s', bus: 'NVLink 4' },
+  { id: 'ppu-810e', name: '阿里平头哥 PPU 810E (真武)', nameEn: 'Alibaba T-Head PPU 810E (Zhenwu)', category: '阿里自研信创主力', categoryEn: 'Alibaba Self-Developed', vramGb: 96, memType: 'HBM2e', bandwidth: '1.6 TB/s', bus: 'ICN / OAM' },
+  { id: 'kunlun-p800', name: '百度昆仑芯 P800', nameEn: 'Baidu Kunlunxin P800', category: '百度信创旗舰', categoryEn: 'Baidu Flagship ASIC', vramGb: 96, memType: 'HBM3', bandwidth: '2.4 TB/s', bus: 'PCIe 5.0 / OAM' },
+  { id: 'h20-96', name: 'NVIDIA H20 SXM', category: '合规大显存卡', categoryEn: 'High-Memory Hopper', vramGb: 96, memType: 'HBM3', bandwidth: '4.0 TB/s', bus: 'NVLink 4' },
+  { id: 'ascend-910c', name: '华为昇腾 Ascend 910C', nameEn: 'Huawei Ascend 910C', category: '国产双芯旗舰', categoryEn: 'Dual-Die Flagship', vramGb: 128, memType: 'HBM2e', bandwidth: '3.2 TB/s', bus: 'HCCS' },
+  { id: 'h200-141', name: 'NVIDIA H200 SXM', category: '超大显存 Hopper', categoryEn: 'High-Memory HBM3e', vramGb: 141, memType: 'HBM3e', bandwidth: '4.8 TB/s', bus: 'NVLink 4' },
+  { id: 'b200-192', name: 'NVIDIA B200 SXM', category: 'Blackwell 顶配', categoryEn: 'Blackwell Flagship', vramGb: 192, memType: 'HBM3e', bandwidth: '8.0 TB/s', bus: 'NVLink 5' },
+  { id: 'mi300x', name: 'AMD Instinct MI300X', category: 'AMD 旗舰加速卡', categoryEn: 'AMD Flagship', vramGb: 192, memType: 'HBM3', bandwidth: '5.3 TB/s', bus: 'Infinity Fabric' },
+  { id: 'b300-288', name: 'NVIDIA B300 SXM', category: 'Blackwell Ultra 顶峰', categoryEn: 'Blackwell Ultra', vramGb: 288, memType: 'HBM3e (12-Hi)', bandwidth: '8.0 TB/s', bus: 'NVLink 5' }
 ];
 
 // Formula 1: Model Static Weights (GiB)
@@ -1260,7 +1272,9 @@ const filteredGpus = computed(() => {
   return ALL_GPUS.filter(g => {
     if (!query) return true;
     return g.name.toLowerCase().includes(query) ||
+           (g.nameEn && g.nameEn.toLowerCase().includes(query)) ||
            g.category.toLowerCase().includes(query) ||
+           (g.categoryEn && g.categoryEn.toLowerCase().includes(query)) ||
            g.memType.toLowerCase().includes(query) ||
            g.bus.toLowerCase().includes(query);
   }).map(gpu => {

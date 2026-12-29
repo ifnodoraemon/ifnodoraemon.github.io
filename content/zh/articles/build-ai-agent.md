@@ -197,3 +197,6 @@ with RedisSaver.from_conn_string(DB_URI) as checkpointer:
 
 ### Q2: Agent 如何处理大规模的并发请求？
 通过结合 Redis持久化机制与分布式的任务编排引擎（如 Temporal），可以使 Agent 具备极强的并发处理能力和容灾恢复能力。这比传统的单体同步架构更稳定。
+
+### Q3: 为什么具备代码执行能力的 Agent 严禁直接在宿主机进程内运行生成代码？
+因为大模型生成的代码工具调用极易受到提示注入（Prompt Injection）诱导而执行高危破坏指令。生产环境必须通过进程外隔离机制（如受限容器边车或轻量级 MicroVM 微虚拟机沙箱，详见 [AI Agent 安全沙箱终极架构](/articles/agent-sandbox-firecracker-microvm-snapshot-isolation/)）执行不可信代码，将潜在逃逸与破坏半径严格收敛在一次性沙箱生命周期内。

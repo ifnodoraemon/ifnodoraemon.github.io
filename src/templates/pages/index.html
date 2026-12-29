@@ -200,7 +200,7 @@
             <div class="llm-card-footer">
               <div class="llm-stats-quick">
                 <div class="quick-stat">
-                  <span class="num">83</span>
+                  <span class="num">{{articleCount}}</span>
                   <span class="desc">{{#if isEn}}PAPERS{{else}}深度研报{{/if}}</span>
                 </div>
                 <div class="quick-stat">
@@ -224,7 +224,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main-content">
 
     <!-- ====== Featured Article ====== -->
     {{#if featuredArticle}}
@@ -486,8 +486,8 @@
 
           <!-- Stats -->
           <div class="bento-card bento-stat">
-            <div class="stat-num">65<span>+</span></div>
-            <div class="stat-label">{{#if isEn}}DEEP WHITEPAPERS{{else}}万字硬核研报{{/if}}</div>
+            <div class="stat-num">{{articleCount}}</div>
+            <div class="stat-label">{{#if isEn}}DEEP WHITEPAPERS{{else}}深度硬核研报{{/if}}</div>
           </div>
           <div class="bento-card bento-stat">
             <div class="stat-num">100<span>%</span></div>
