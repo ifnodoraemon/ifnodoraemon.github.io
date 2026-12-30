@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractMarkdownTargets } from '../scripts/markdown-targets.js';
+import { services } from '../src/locales/services.js';
 
 import {
   getPageState,
@@ -581,4 +582,17 @@ test('engineering services are discoverable without inventing marketplace links'
   assert.match(english, /Merged upstream/);
   assert.match(english, /Draft PR/);
   assert.match(english, /keep messages, contracts and payment on that platform/);
+});
+
+
+test('openDataAnalysis is accurately labeled as a draft in both locales', () => {
+  for (const [lang, status, linkText] of [
+    ['en', 'Draft PR', 'Review draft PR #1'],
+    ['zh', '草稿 PR', '查看草稿 PR #1'],
+  ]) {
+    const evidence = services[lang].evidence.find(item => item.name === 'openDataAnalysis');
+    assert.equal(evidence.status, status);
+    assert.equal(evidence.linkText, linkText);
+    assert.ok(!evidence.merged);
+  }
 });

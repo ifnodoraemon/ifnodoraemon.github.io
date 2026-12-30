@@ -60,12 +60,12 @@ export const services = {
       },
       {
         name: 'openDataAnalysis',
-        status: 'Open PR',
+        status: 'Draft PR',
         title: 'Harden ClickHouse connector behavior',
         desc: 'Proposed isolation of a shared-config test race and safer redirect handling and SQL identifier validation.',
         validation: 'The PR reports 19 Go test packages passing with race detection. No production database or customer data was used.',
         href: 'https://github.com/ifnodoraemon/openDataAnalysis/pull/1',
-        linkText: 'Review open PR #1'
+        linkText: 'Review draft PR #1'
       }
     ],
     notesHeading: 'Technical notes',
@@ -115,7 +115,7 @@ export const services = {
       { name: 'GPUStack', status: '已合并至上游', merged: true, title: '避免主路由误发至回退目标', desc: '修复网关目标分组，避免回退模型收到健康状态下的主路由请求。', validation: 'PR 记录 27 项路由分组测试和 133 项回退/负载均衡测试通过；没有增加依赖。', href: 'https://github.com/gpustack/gpustack/pull/7387', linkText: '查看已合并 PR #7387' },
       { name: 'Airoute', status: '自有仓库已合并', merged: true, title: '修复任务轮询与授权分页', desc: '持久化独立 API Key 对应的视频任务状态，并先应用模型权限再分页。', validation: '三个新增复现回归在修复后通过，PR 还记录了 Go 测试、943 项前端测试和前端构建。', href: 'https://github.com/ifnodoraemon/airoute/pull/49', linkText: '查看已合并 PR #49' },
       { name: 'agent-bench', status: '草稿 PR', title: '正确统计未完成的流式响应', desc: '提出修复：不再把中断的 SSE 响应计作成功，区分缓存指标缺失和真正零命中。', validation: 'PR 记录 9 项针对性性能统计回归通过，使用本地模拟 HTTP/SSE 服务；不是生产推理测试。', href: 'https://github.com/ifnodoraemon/agent-bench/pull/1', linkText: '查看草稿 PR #1' },
-      { name: 'openDataAnalysis', status: '审查中的 PR', title: '加强 ClickHouse 连接器行为', desc: '提出修复：隔离共享配置测试中的竞态，改进重定向和 SQL 标识符校验。', validation: 'PR 记录 19 个 Go 测试包在竞态检测下通过；未使用生产数据库或客户数据。', href: 'https://github.com/ifnodoraemon/openDataAnalysis/pull/1', linkText: '查看审查中 PR #1' }
+      { name: 'openDataAnalysis', status: '草稿 PR', title: '加强 ClickHouse 连接器行为', desc: '提出修复：隔离共享配置测试中的竞态，改进重定向和 SQL 标识符校验。', validation: 'PR 记录 19 个 Go 测试包在竞态检测下通过；未使用生产数据库或客户数据。', href: 'https://github.com/ifnodoraemon/openDataAnalysis/pull/1', linkText: '查看草稿 PR #1' }
     ],
     notesHeading: '技术笔记',
     notesIntro: '以下文章展示我的诊断思路及测量方法。',
