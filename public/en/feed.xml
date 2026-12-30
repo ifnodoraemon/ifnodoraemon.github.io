@@ -5,7 +5,7 @@
   <link>https://blog.llmgo.top/en/</link>
   <description>Engineering notes on LLM inference (vLLM, SGLang, DeepInfer, MLA), distributed RL (GRPO/verl), Firecracker Agent sandboxes, InfiniBand/NVL72/UEC fabrics, and Dec 2026 frontier models.</description>
   <language>en</language>
-  <pubDate>Tue, 29 Dec 2026 09:45:41 GMT</pubDate>
+  <pubDate>Wed, 30 Dec 2026 08:26:27 GMT</pubDate>
   <atom:link href="https://blog.llmgo.top/en/feed.xml" rel="self" type="application/rss+xml" />
   <item>
     <title>K8s GPU Batch Scheduling: Stop Deadlocks with Kueue &amp; Ditch Opaque GPU Integers with DRA</title>

@@ -272,7 +272,7 @@ flowchart LR
 
     subgraph DeschedulerEngine["Descheduler Daemon (CronJob / Control Loop)"]
         direction TB
-        Strat1["<b>LowNodeUtilization Strategy</b><br/>Identify hot nodes (>70%)<br/>Identify underutilized nodes (<20%)"]
+        Strat1["<b>LowNodeUtilization Strategy</b><br/>Identify hot nodes (> 70%)<br/>Identify underutilized nodes (< 20%)"]
         Strat2["<b>RemoveDuplicates Strategy</b><br/>Prune identical Deployment pods co-located on one host"]
         Strat3["<b>RemovePodsViolatingTopologySpread</b><br/>Correct topology skew"]
         Strat1 --> Strat2 --> Strat3

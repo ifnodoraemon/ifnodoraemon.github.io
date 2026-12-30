@@ -47,18 +47,18 @@ featuredStats:
 
 ```mermaid
 flowchart TD
-    App["你的应用生态 / 容器\n(PyTorch, vLLM, TensorRT, CUDA App)"] --> Lib["libnvidia-*\n【第二层：用户态驱动库】\n(compute, gl, encode, fbc 等)"]
+    App["你的应用生态 / 容器<br/>(PyTorch, vLLM, TensorRT, CUDA App)"] --> Lib["libnvidia-*<br/>【第二层：用户态驱动库】<br/>(compute, gl, encode, fbc 等)"]
     
     subgraph Userspace [大总管与用户态]
-    Utils["nvidia-utils-*\n【第三层：系统监控工具】\n(nvidia-smi, nvidia-debugdump)"]
+    Utils["nvidia-utils-*<br/>【第三层：系统监控工具】<br/>(nvidia-smi, nvidia-debugdump)"]
     Lib -.- Utils
-    Meta["nvidia-driver-* / *-server\n【第四层：入口控制元包 Metapackage】\n强行锁定所有组件大版本及依赖"]
+    Meta["nvidia-driver-* / *-server<br/>【第四层：入口控制元包 Metapackage】<br/>强行锁定所有组件大版本及依赖"]
     end
     
     subgraph KernelSpace [内核态]
-    ModPre["linux-modules-nvidia-*\n以预编译形式随 Ubuntu 内核发布\n(与特定 Linux 版本死死绑定)"]
-    ModDKMS["nvidia-dkms-*\n(Dynamic Kernel Module Support)\n针对机器当前内核现场编译"]
-    Kernel["NVIDIA Kernel Modules 实体\n(nvidia.ko, nvidia-uvm.ko 等)"]
+    ModPre["linux-modules-nvidia-*<br/>以预编译形式随 Ubuntu 内核发布<br/>(与特定 Linux 版本死死绑定)"]
+    ModDKMS["nvidia-dkms-*<br/>(Dynamic Kernel Module Support)<br/>针对机器当前内核现场编译"]
+    Kernel["NVIDIA Kernel Modules 实体<br/>(nvidia.ko, nvidia-uvm.ko 等)"]
     
     ModPre --> Kernel
     ModDKMS --> Kernel
@@ -74,8 +74,8 @@ flowchart TD
     
     Kernel --> GPU["【物理层：NVIDIA GPU 卡】"]
     
-    classDef space fill:#f9f9f9,stroke:#333,stroke-width:2px;
-    classDef meta fill:#e0f7fa,stroke:#006064,stroke-width:2px;
+    classDef space fill:#111322,stroke:#6366f1,stroke-width:1.5px,color:#e2e8f0;
+    classDef meta fill:#163142,stroke:#22d3ee,stroke-width:2px,color:#ecfeff;
     class Userspace space
     class KernelSpace space
     class Meta meta

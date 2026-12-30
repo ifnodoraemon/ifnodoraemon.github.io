@@ -376,10 +376,10 @@ Skills should be managed via Git. Continuously refine based on usage feedback â€
 
 ```mermaid
 graph LR
-    A["Checklist Pattern"] --> A1["Code Review\nSecurity Audit\nPR Review"]
-    B["Knowledge Capture"] --> B1["Project Architecture\nDeploy Workflows\nTech Stack Docs"]
-    C["Format Standard"] --> C1["Commit Messages\nDoc Templates\nAPI Specs"]
-    D["Workflow Pattern"] --> D1["CI/CD Pipelines\nRelease Process\nMigration Steps"]
+    A["Checklist Pattern"] --> A1["Code Review<br/>Security Audit<br/>PR Review"]
+    B["Knowledge Capture"] --> B1["Project Architecture<br/>Deploy Workflows<br/>Tech Stack Docs"]
+    C["Format Standard"] --> C1["Commit Messages<br/>Doc Templates<br/>API Specs"]
+    D["Workflow Pattern"] --> D1["CI/CD Pipelines<br/>Release Process<br/>Migration Steps"]
 ```
 
 | Pattern | Use Cases | Key Characteristics |

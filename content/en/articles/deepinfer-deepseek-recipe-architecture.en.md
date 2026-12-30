@@ -431,7 +431,7 @@ flowchart LR
     A["API Request (OpenAI / Anthropic / Custom)"] --> B["Python Gateway (FastAPI / vLLM Server)"]
     B --> C["deepseek-recipe Core (Rust Native Shared Library)"]
     C --> D["Zero-Copy Conversation AST"]
-    D --> E["Token ID Serialization & &lt;think&gt; State Machine"]
+    D --> E["Token ID Serialization & [think] State Machine"]
     E --> F["Native Token Buffers Dispatched to Engine"]
 ```
 

@@ -105,7 +105,7 @@ At every step boundary between consecutive autoregressive token generations, the
 
 ```mermaid
 flowchart TD
-    Start["Step N Forward Computation Finished"] --> CheckEOS{"Check all sequences in batch:<br/>Did any emit &lt;eos&gt; or hit max_tokens?"}
+    Start["Step N Forward Computation Finished"] --> CheckEOS{"Check all sequences in batch:<br/>Did any emit [EOS] or hit max_tokens?"}
     
     CheckEOS -- Yes --> Retire["Move completed requests to Finished queue<br/>Release PagedAttention physical blocks"]
     CheckEOS -- No --> Keep["Retain in Running queue"]

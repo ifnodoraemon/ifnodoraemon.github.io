@@ -105,7 +105,7 @@ Orca 的核心洞察极其深刻：**Transformer 自回归生成的本质是一�
 
 ```mermaid
 flowchart TD
-    Start["Step N 前向计算完成"] --> CheckEOS{"检查批次中各 Sequence<br/>是否输出 &lt;eos&gt; 或达上限"}
+    Start["Step N 前向计算完成"] --> CheckEOS{"检查批次中各 Sequence<br/>是否输出 [EOS] 或达上限"}
     
     CheckEOS -- 是 --> Retire["将完成请求移入 Finished 队列<br/>释放 PagedAttention 显存物理块"]
     CheckEOS -- 否 --> Keep["保留在 Running 队列中"]

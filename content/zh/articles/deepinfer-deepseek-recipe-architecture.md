@@ -432,7 +432,7 @@ flowchart LR
     A["API 请求 (OpenAI / Anthropic / 自定义)"] --> B["Python 顶层网关 (FastAPI / vLLM Server)"]
     B --> C["deepseek-recipe 核心 (Rust Native 动态库)"]
     C --> D["零拷贝 Conversation AST 构建"]
-    D --> E["精确 Token 编码与思考链/&lt;think&gt; 状态机处理"]
+    D --> E["精确 Token 编码与思考链/[think] 状态机处理"]
     E --> F["直接生成推理引擎可执行的 Token ID 向量"]
 ```
 

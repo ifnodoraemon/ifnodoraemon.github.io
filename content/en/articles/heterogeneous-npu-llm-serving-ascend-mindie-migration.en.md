@@ -62,14 +62,14 @@ Inside Huawei's **DaVinci AI Core**, compute units and scratchpad memories form 
 
 ```mermaid
 flowchart LR
-    HBM["Off-Chip HBM2e\n(Global Memory)"] -->|"MTE2 Async DMA"| L1["L1 Buffer\n(On-Chip Staging)"]
-    L1 -->|"MTE1 Tile Load"| L0AB["L0A / L0B Buffers\n(Fractal Z / NZ Layout)"]
-    L0AB --> Cube["Cube Matrix Engine\n(16x16x16 FP16 / 16x32x16 INT8)"]
-    Cube --> L0C["L0C Accumulator\n(FP32 / INT32 Partial Sums)"]
-    L0C -->|"FixPipe / MTE Transfer"| UB["Unified Buffer (UB)\n(Dedicated Vector Scratchpad)"]
+    HBM["Off-Chip HBM2e<br/>(Global Memory)"] -->|"MTE2 Async DMA"| L1["L1 Buffer<br/>(On-Chip Staging)"]
+    L1 -->|"MTE1 Tile Load"| L0AB["L0A / L0B Buffers<br/>(Fractal Z / NZ Layout)"]
+    L0AB --> Cube["Cube Matrix Engine<br/>(16x16x16 FP16 / 16x32x16 INT8)"]
+    Cube --> L0C["L0C Accumulator<br/>(FP32 / INT32 Partial Sums)"]
+    L0C -->|"FixPipe / MTE Transfer"| UB["Unified Buffer (UB)<br/>(Dedicated Vector Scratchpad)"]
     HBM <-->|"MTE2 / MTE3"| UB
-    UB <--> Vec["Vector SIMD Engine\n(RMSNorm / RoPE / SwiGLU / Softmax)"]
-    Scalar["Scalar Control Unit\n(Addressing + SetFlag/WaitFlag Sync)"] -.->|"Schedule & Sync"| Cube
+    UB <--> Vec["Vector SIMD Engine<br/>(RMSNorm / RoPE / SwiGLU / Softmax)"]
+    Scalar["Scalar Control Unit<br/>(Addressing + SetFlag/WaitFlag Sync)"] -.->|"Schedule & Sync"| Cube
     Scalar -.->|"Schedule & Sync"| Vec
 ```
 
@@ -292,15 +292,15 @@ Rather than operating siloed per-vendor clusters, production platforms unify **N
 
 ```mermaid
 flowchart TD
-    Client["Enterprise Apps / Coding Agents / Batch Pipelines\n(Unified OpenAI v1 API)"] --> GW["Unified Heterogeneous AI Gateway\n(GPUStack / Envoy Inference Gateway: SLO Tiering + Prefix Affinity)"]
+    Client["Enterprise Apps / Coding Agents / Batch Pipelines<br/>(Unified OpenAI v1 API)"] --> GW["Unified Heterogeneous AI Gateway<br/>(GPUStack / Envoy Inference Gateway: SLO Tiering + Prefix Affinity)"]
 
-    GW -->|"1. Ultra-Low TTFT / Native FP8 Flagships\n(Interactive Coding & Speculative EAGLE-3)"| PoolNV["NVIDIA H800 / H20 Pool\nEngine: vLLM V1 / SGLang (FP8 Tensor Core)"]
-    GW -->|"2. High-Throughput Mainstream & Sovereign Workloads\n(Cost-Optimal W8A8 Serving)"| PoolAscend["Huawei Ascend 910B / 910C Pool\nEngine: MindIE / vllm-ascend (W8A8 + ACLGraph + HCCL)"]
-    GW -->|"3. 64K-128K Long-Document & High-VRAM Sessions\n(96GB HBM2e Headroom per Card)"| PoolPPU["Alibaba T-Head Zhenwu PPU 810E Pool\nEngine: Optimized Serving Runtime (96GB HBM2e + 700GB/s ICN)"]
+    GW -->|"1. Ultra-Low TTFT / Native FP8 Flagships<br/>(Interactive Coding & Speculative EAGLE-3)"| PoolNV["NVIDIA H800 / H20 Pool<br/>Engine: vLLM V1 / SGLang (FP8 Tensor Core)"]
+    GW -->|"2. High-Throughput Mainstream & Sovereign Workloads<br/>(Cost-Optimal W8A8 Serving)"| PoolAscend["Huawei Ascend 910B / 910C Pool<br/>Engine: MindIE / vllm-ascend (W8A8 + ACLGraph + HCCL)"]
+    GW -->|"3. 64K-128K Long-Document & High-VRAM Sessions<br/>(96GB HBM2e Headroom per Card)"| PoolPPU["Alibaba T-Head Zhenwu PPU 810E Pool<br/>Engine: Optimized Serving Runtime (96GB HBM2e + 700GB/s ICN)"]
 
     subgraph ControlPlane["Unified Artifact & Telemetry Governance"]
-        Reg["Multi-Variant Model Registry\nMaps logical model -> FP8 / msModelSlim-W8A8 / BF16 by node label"]
-        Mon["Normalized Prometheus Telemetry\nDCGM + npu-exporter + PPU metrics (TTFT / TPOT / KV Saturation)"]
+        Reg["Multi-Variant Model Registry<br/>Maps logical model -> FP8 / msModelSlim-W8A8 / BF16 by node label"]
+        Mon["Normalized Prometheus Telemetry<br/>DCGM + npu-exporter + PPU metrics (TTFT / TPOT / KV Saturation)"]
     end
 
     Reg -.->|"Auto-mount architecture-matched weights"| PoolNV

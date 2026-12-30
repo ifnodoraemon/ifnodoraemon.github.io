@@ -20,11 +20,13 @@ description: "A complete guide on how to use retrieval-augmented generation stra
 Retrieval-Augmented Generation (RAG) is a technical paradigm that enhances the output quality of large language models through **external knowledge retrieval**. Put simply:
 
 ```mermaid
-graph LR
+flowchart TD
     subgraph Traditional LLM
+        direction LR
         A1["User Query"] --> A2["Model Memory"] --> A3["Answer - Potential Hallucination"]
     end
     subgraph RAG Augmented
+        direction LR
         B1["User Query"] --> B2["Retrieve Docs"] --> B3["Docs + Query"] --> B4["Model Generation"] --> B5["Evidence-Based"]
     end
 ```
@@ -38,11 +40,13 @@ In enterprise scenarios, RAG solves two core pain points of LLMs:
 A complete RAG system includes the following pipeline:
 
 ```mermaid
-graph LR
+flowchart TD
     subgraph Indexing Phase
+        direction LR
         A1["Data Sources"] --> A2["Document Loaders"] --> A3["Text Splitting"] --> A4["Embedding"] --> A5["Vector Storage"]
     end
     subgraph Querying Phase
+        direction LR
         B1["User Query"] --> B2["Query Embedding"] --> B3["Similarity Search"] --> B4["Context Assembly"] --> B5["LLM Generation"]
     end
     B3 --> A5

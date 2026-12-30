@@ -128,7 +128,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
 import { Marked } from 'marked';
 import hljs from 'highlight.js/lib/common';
 import markedKatex from '../../assets/js/utils/marked-katex.js';
@@ -257,12 +257,12 @@ $$S(q, k) = \\frac{q \\cdot k^T}{\\sqrt{d_k}} \\cdot \\exp\\left( -\\lambda \\cd
 
 | 模型架构 | 上下文窗口 | 核心定位与优势 | 输入 / 输出费率 (/1M Tokens) |
 | :--- | :--- | :--- | :--- |
-| **Claude Opus 5.6** | 1M | 12.21 发布 / AA 智能指数 v5.1 全球第一 (~65.0) | $4.00 / $20.00 (缓存 $0.20) |
-| **GPT-6.3 Astra** | 1.05M | 12.11 发布 / LMArena 盲测第一 (~1552 Elo) | $8.00 / $40.00 (缓存 $0.40) |
-| **Gemini 4 Carbon** | 1M | 全五模态长程旗舰 / LMArena 前列 (~1529 Elo) | $4.00 / $20.00 (标准价) |
-| **Gemini Helium** | 1M | 12.18 发布 / 精简输出冗余约 40% | $1.50 / $7.50 |
-| **Qwen4-35B-A3B** | 1M | Apache 2.0 开源稀疏 MoE (~3B 激活) | $0.06 / $0.36 (缓存 $0.003) |
-| **Kimi K3.2 Flash** | 1M | 12.22 发布 / 原生图文视频极速推理 | $0.30 / $1.20 (缓存 $0.006) |
+| **Claude Opus 5.6** | 1M | 12.21 发布 / AA 智能指数 v5.1 全球第一 (~65.0) | \`$4.00 / $20.00\` (缓存 \`$0.20\`) |
+| **GPT-6.3 Astra** | 1.05M | 12.11 发布 / LMArena 盲测第一 (~1552 Elo) | \`$8.00 / $40.00\` (缓存 \`$0.40\`) |
+| **Gemini 4 Carbon** | 1M | 全五模态长程旗舰 / LMArena 前列 (~1529 Elo) | \`$4.00 / $20.00\` (标准价) |
+| **Gemini Helium** | 1M | 12.18 发布 / 精简输出冗余约 40% | \`$1.50 / $7.50\` |
+| **Qwen4-35B-A3B** | 1M | Apache 2.0 开源稀疏 MoE (~3B 激活) | \`$0.06 / $0.36\` (缓存 \`$0.003\`) |
+| **Kimi K3.2 Flash** | 1M | 12.22 发布 / 原生图文视频极速推理 | \`$0.30 / $1.20\` (缓存 \`$0.006\`) |
 
 ---
 
@@ -375,6 +375,72 @@ const renderedHtml = computed(() => {
   }
 });
 
+let mermaidTimer = null;
+let mermaidModulePromise = null;
+
+function loadMermaidRenderer() {
+  if (!mermaidModulePromise) {
+    mermaidModulePromise = import('../../assets/js/mermaid-init.js');
+  }
+  return mermaidModulePromise;
+}
+
+async function runMermaidRender() {
+  if (typeof window === 'undefined') return;
+  if (viewMode.value === 'edit') return;
+  await nextTick();
+  const container = previewBoxRef.value;
+  if (!container) return;
+  const targets = container.querySelectorAll('pre.mermaid:not([data-mermaid-rendered="true"])');
+  if (!targets.length) return;
+  try {
+    const { renderMermaidInContainer } = await loadMermaidRenderer();
+    await renderMermaidInContainer(container, {
+      enableLightbox: true,
+      validateFirst: true,
+    });
+  } catch (e) {
+    console.warn('Mermaid preview render failed:', e);
+  }
+}
+
+function scheduleMermaidRender(immediate = false) {
+  if (typeof window === 'undefined') return;
+  if (mermaidTimer) {
+    clearTimeout(mermaidTimer);
+    mermaidTimer = null;
+  }
+  if (immediate) {
+    runMermaidRender();
+  } else {
+    mermaidTimer = setTimeout(() => {
+      mermaidTimer = null;
+      runMermaidRender();
+    }, 160);
+  }
+}
+
+onMounted(() => {
+  scheduleMermaidRender(true);
+});
+
+onBeforeUnmount(() => {
+  if (mermaidTimer) {
+    clearTimeout(mermaidTimer);
+    mermaidTimer = null;
+  }
+});
+
+watch(renderedHtml, () => {
+  scheduleMermaidRender(false);
+});
+
+watch(viewMode, (mode) => {
+  if (mode !== 'edit') {
+    scheduleMermaidRender(true);
+  }
+});
+
 const wordCount = computed(() => {
   const text = markdownSource.value || '';
   const cjk = (text.match(/[\u4e00-\u9fa5]/g) || []).length;
@@ -448,6 +514,13 @@ function copyMarkdown() {
 }
 
 function downloadHtml() {
+  const previewBody = previewBoxRef.value?.querySelector('.markdown-body');
+  const exportBody = (viewMode.value !== 'edit' && previewBody && previewBody.querySelector('svg'))
+    ? previewBody.innerHTML
+    : renderedHtml.value;
+  const hasUnrenderedMermaid = /<pre\s+class="mermaid"/.test(exportBody) && !/<pre[^>]*data-mermaid-rendered="true"/.test(exportBody);
+  const mermaidStyles = `    pre.mermaid { background: #0f172a; color: #e2e8f0; padding: 16px; border-radius: 8px; overflow-x: auto; text-align: center; }
+    pre.mermaid svg { max-width: 100%; height: auto; }`;
   const standalone = `<!DOCTYPE html>
 <html>
 <head>
@@ -458,6 +531,7 @@ function downloadHtml() {
   <style>
     body { max-width: 860px; margin: 40px auto; padding: 0 20px; font-family: -apple-system, sans-serif; line-height: 1.7; color: #1e293b; }
     pre { background: #0f172a; color: #f8fafc; padding: 16px; border-radius: 8px; overflow-x: auto; }
+${mermaidStyles}
     blockquote { border-left: 4px solid #6366f1; margin: 0; padding-left: 16px; color: #64748b; }
     table { width: 100%; border-collapse: collapse; margin: 20px 0; }
     th, td { border: 1px solid #cbd5e1; padding: 10px; }
@@ -465,7 +539,7 @@ function downloadHtml() {
   </style>
 </head>
 <body>
-  ${renderedHtml.value}
+  ${exportBody}${hasUnrenderedMermaid ? `\n  <script type="module">\n    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@12.0.0/dist/mermaid.esm.min.mjs';\n    mermaid.initialize({ startOnLoad: false, theme: 'dark' });\n    mermaid.run({ querySelector: 'pre.mermaid', suppressErrors: true });\n  <\\/script>` : ''}
 </body>
 </html>`;
 
@@ -669,6 +743,26 @@ function printPdf() {
   padding: 24px;
   overflow-y: auto;
   max-height: 700px;
+}
+
+.preview-scroll-box :deep(pre.mermaid) {
+  background: #09090b;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 16px;
+  margin: 16px 0;
+  text-align: center;
+  overflow-x: auto;
+}
+
+.preview-scroll-box :deep(pre.mermaid svg) {
+  max-width: 100%;
+  height: auto;
+}
+
+.preview-scroll-box :deep(pre.mermaid.mermaid-wide svg) {
+  max-width: none !important;
+  height: auto;
 }
 
 .toast-popup {

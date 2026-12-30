@@ -28,12 +28,12 @@ sequenceDiagram
     participant S as "发送端网卡 (RP)"
     participant SW as "交换机 (CP)"
     participant R as "接收端网卡 (NP)"
-    S->>SW: "RoCEv2 数据包 (DSCP=26)"
-    Note over SW: "队列排队超过 K_min / K_max -> 在 IP 头打 ECN=CE 标记"
-    SW->>R: "带 CE 标记的数据包"
-    R-->>S: "发 CNP 降速通知 (走更高优先级且不开 PFC 的队列)"
-    Note over S: "发送端马上松油门降速, 路通后再慢慢提速"
-    Note over SW: "真快溢出了超过 XOFF -> 才朝上游发 PFC PAUSE 帧"
+    S->>SW: RoCEv2 数据包 (DSCP=26)
+    Note over SW: 队列排队超过 K_min / K_max -> 在 IP 头打 ECN=CE 标记
+    SW->>R: 带 CE 标记的数据包
+    R-->>S: 发 CNP 降速通知 (走更高优先级且不开 PFC 的队列)
+    Note over S: 发送端马上松油门降速, 路通后再慢慢提速
+    Note over SW: 真快溢出了超过 XOFF -> 才朝上游发 PFC PAUSE 帧
 ```
 
 ---

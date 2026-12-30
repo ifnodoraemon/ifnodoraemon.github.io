@@ -246,20 +246,6 @@ document.addEventListener('DOMContentLoaded', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
-  // — Medium Zoom —
-  const initMediumZoom = () => {
-    if (typeof mediumZoom !== 'undefined') {
-      mediumZoom('.article-detail-content img', {
-        margin: 24,
-        background: '#0a0a1a'
-      });
-    }
-  };
-  initMediumZoom();
-  window.addEventListener('load', initMediumZoom, { once: true });
-
-
-
 });
 
 

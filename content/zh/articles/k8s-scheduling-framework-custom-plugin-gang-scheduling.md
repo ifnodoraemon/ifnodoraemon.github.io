@@ -270,7 +270,7 @@ flowchart LR
 
     subgraph DeschedulerEngine["Descheduler 重调度守护进程 (CronJob / Loop)"]
         direction TB
-        Strat1["<b>LowNodeUtilization 策略</b><br/>找出水位 >70% 的热点节点<br/>找出水位 <20% 的空闲节点"]
+        Strat1["<b>LowNodeUtilization 策略</b><br/>找出水位 > 70% 的热点节点<br/>找出水位 < 20% 的空闲节点"]
         Strat2["<b>RemoveDuplicates 策略</b><br/>驱逐同一 Deployment 聚集在同节点的 Pod"]
         Strat3["<b>RemovePodsViolatingTopologySpread</b><br/>修复拓扑分布偏斜"]
         Strat1 --> Strat2 --> Strat3

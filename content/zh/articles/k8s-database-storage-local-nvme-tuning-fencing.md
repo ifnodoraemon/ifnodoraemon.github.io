@@ -55,6 +55,8 @@ flowchart TD
         VFS2 --> PCIe["宿主机 PCIe 5.0 / NVMe 控制器"]
         PCIe --> Disk2["<b>本地企业级 NVMe 裸盘 (P99 延迟: 50~100 μs)</b>"]
     end
+
+    NetStorage ~~~ LocalStorage
 ```
 
 | 存储方案 | 典型实现 | 物理传输链路 | 随机写 P99 延迟 | 故障恢复模式 | 适用业务场景 |

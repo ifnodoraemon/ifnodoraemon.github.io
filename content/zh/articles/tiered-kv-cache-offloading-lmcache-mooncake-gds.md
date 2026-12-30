@@ -221,32 +221,32 @@ sequenceDiagram
     participant Copy as "异步拷贝流 (Copy / RDMA Stream)"
     participant Tier as "外部缓存池 (DRAM / GDS / RDMA)"
 
-    Sched->>Sched: "1. get_num_new_matched_tokens()<br/>命中 96K 前缀并预留 HBM 块"
-    Sched->>Comp: "2. build_connector_meta()<br/>下发块映射与远端元数据"
-    Comp->>Copy: "3. start_load_kv()<br/>批量入队 Layer 0..L-1 异步拉取"
+    Sched->>Sched: 1. get_num_new_matched_tokens()<br/>命中 96K 前缀并预留 HBM 块
+    Sched->>Comp: 2. build_connector_meta()<br/>下发块映射与远端元数据
+    Comp->>Copy: 3. start_load_kv()<br/>批量入队 Layer 0..L-1 异步拉取
 
     par Layer 0 拉取与 Layer 1 预取
-        Copy->>Tier: "异步读取 Layer 0 KV 块"
-        Tier-->>Copy: "DMA/RDMA 写入 HBM"
-        Copy->>Copy: "cudaEventRecord(evt_L0)"
+        Copy->>Tier: 异步读取 Layer 0 KV 块
+        Tier-->>Copy: DMA/RDMA 写入 HBM
+        Copy->>Copy: cudaEventRecord(evt_L0)
     and 预取流水启动
-        Copy->>Tier: "紧接预取 Layer 1 KV 块"
+        Copy->>Tier: 紧接预取 Layer 1 KV 块
     end
 
-    Comp->>Comp: "4. wait_for_layer_load(L0)<br/>cudaStreamWaitEvent(evt_L0)"
+    Comp->>Comp: 4. wait_for_layer_load(L0)<br/>cudaStreamWaitEvent(evt_L0)
 
     par Layer 0 计算与 Layer 1 传输重叠
-        Comp->>Comp: "执行 Layer 0 Attention (4K 后缀)"
-        Comp->>Copy: "5. save_kv_layer(L0) 异步回写新后缀"
-        Comp->>Comp: "执行 Layer 0 FFN"
+        Comp->>Comp: 执行 Layer 0 Attention (4K 后缀)
+        Comp->>Copy: 5. save_kv_layer(L0) 异步回写新后缀
+        Comp->>Comp: 执行 Layer 0 FFN
     and 拷贝流零空转
-        Tier-->>Copy: "Layer 1 KV 抵达 HBM"
-        Copy->>Copy: "cudaEventRecord(evt_L1)"
-        Copy->>Tier: "预取 Layer 2 KV 块"
+        Tier-->>Copy: Layer 1 KV 抵达 HBM
+        Copy->>Copy: cudaEventRecord(evt_L1)
+        Copy->>Tier: 预取 Layer 2 KV 块
     end
 
-    Comp->>Comp: "6. wait_for_layer_load(L1) 零停顿进入 Layer 1"
-    Comp->>Copy: "7. wait_for_save() 收尾并释放租约"
+    Comp->>Comp: 6. wait_for_layer_load(L1) 零停顿进入 Layer 1
+    Comp->>Copy: 7. wait_for_save() 收尾并释放租约
 ```
 
 在 **`96K 命中前缀 + 4K 新后缀`**（`45 GB/s` RDMA）的典型多轮场景中：Llama-3-70B 单层拉取仅 `2.18 ms` 而后缀计算需 `9.12 ms`，逐层流水线直接掩盖 **`172.6 ms`** I/O 延迟（总 TTFT 从同步 `904.9 ms` 降至 **`732.3 ms`**，较 `12.46 s` 重算提速 **`17.0×`**）；DeepSeek-V3 MLA 同样掩盖 **`147.5 ms`**（TTFT 降至 **`319.5 ms`**）。

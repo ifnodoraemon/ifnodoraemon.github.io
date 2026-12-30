@@ -20,11 +20,13 @@ description: "从向量数据库选型到 Embedding 策略，深度剖析 Naive 
 RAG（Retrieval-Augmented Generation，检索增强生成）是一种通过**外部知识检索**来增强大模型输出质量的技术范式。简单来说：
 
 ```mermaid
-graph LR
+flowchart TD
     subgraph 传统 LLM
+        direction LR
         A1["用户提问"] --> A2["模型记忆"] --> A3["回答 - 可能幻觉"]
     end
     subgraph RAG 增强
+        direction LR
         B1["用户提问"] --> B2["检索文档"] --> B3["文档+提问"] --> B4["模型生成"] --> B5["有据可查"]
     end
 ```
@@ -38,11 +40,13 @@ graph LR
 一个完整的 RAG 系统包含以下流水线：
 
 ```mermaid
-graph LR
+flowchart TD
     subgraph 索引阶段
+        direction LR
         A1["数据源"] --> A2["文档加载"] --> A3["文本切分"] --> A4["Embedding"] --> A5["向量存储"]
     end
     subgraph 查询阶段
+        direction LR
         B1["用户查询"] --> B2["Query Embedding"] --> B3["相似度检索"] --> B4["上下文组装"] --> B5["LLM 生成"]
     end
     B3 --> A5

@@ -62,14 +62,14 @@ extraTags:
 
 ```mermaid
 flowchart LR
-    HBM["片外高带宽显存 HBM2e\n(Global Memory)"] -->|"MTE2 异步搬入"| L1["L1 Buffer\n(片上暂存区)"]
-    L1 -->|"MTE1 切分装填"| L0AB["L0A / L0B 专用缓存\n(分形矩阵 Fractal Z/NZ)"]
-    L0AB --> Cube["Cube 矩阵计算单元\n(16x16x16 FP16 / 16x32x16 INT8)"]
-    Cube --> L0C["L0C 累加器缓存\n(FP32 / INT32 累加结果)"]
-    L0C -->|"FixPipe / MTE 搬运"| UB["Unified Buffer (UB)\n(Vector 单元专属高速读写区)"]
+    HBM["片外高带宽显存 HBM2e<br/>(Global Memory)"] -->|"MTE2 异步搬入"| L1["L1 Buffer<br/>(片上暂存区)"]
+    L1 -->|"MTE1 切分装填"| L0AB["L0A / L0B 专用缓存<br/>(分形矩阵 Fractal Z/NZ)"]
+    L0AB --> Cube["Cube 矩阵计算单元<br/>(16x16x16 FP16 / 16x32x16 INT8)"]
+    Cube --> L0C["L0C 累加器缓存<br/>(FP32 / INT32 累加结果)"]
+    L0C -->|"FixPipe / MTE 搬运"| UB["Unified Buffer (UB)<br/>(Vector 单元专属高速读写区)"]
     HBM <-->|"MTE2 / MTE3"| UB
-    UB <--> Vec["Vector 向量计算单元\n(RMSNorm / RoPE / SwiGLU / Softmax)"]
-    Scalar["Scalar 标量控制单元\n(地址计算 + MTE 事件同步锁)"] -.->|"指令调度与流水栅栏"| Cube
+    UB <--> Vec["Vector 向量计算单元<br/>(RMSNorm / RoPE / SwiGLU / Softmax)"]
+    Scalar["Scalar 标量控制单元<br/>(地址计算 + MTE 事件同步锁)"] -.->|"指令调度与流水栅栏"| Cube
     Scalar -.->|"指令调度与流水栅栏"| Vec
 ```
 
@@ -304,15 +304,15 @@ export HCCL_CONNECT_TIMEOUT=1200          # 大模型冷启动分片加载较慢
 
 ```mermaid
 flowchart TD
-    Client["企业应用 / Coding Agent / 批处理流水线\n(统一标准 OpenAI v1 API 接入)"] --> GW["统一异构 AI 推理网关\n(GPUStack / Envoy Inference Gateway: SLO 分类 + 前缀亲和)"]
+    Client["企业应用 / Coding Agent / 批处理流水线<br/>(统一标准 OpenAI v1 API 接入)"] --> GW["统一异构 AI 推理网关<br/>(GPUStack / Envoy Inference Gateway: SLO 分类 + 前缀亲和)"]
 
-    GW -->|"1. 超低延迟交互 / 原生 FP8 旗舰推理\n(TTFT < 300ms, 高频 Tool Calling)"| PoolNV["NVIDIA H800 / H20 算力池\n引擎: vLLM V1 / SGLang (FP8 Tensor Core + EAGLE-3)"]
-    GW -->|"2. 高并发主力模型 / 政企信创合规流量\n(W8A8 极致性价比在线服务)"| PoolAscend["华为昇腾 Ascend 910B / 910C 算力池\n引擎: MindIE / vllm-ascend (W8A8 + ACLGraph + HCCL)"]
-    GW -->|"3. 64K~128K 长文档解析 / 大显存驻留\n(单卡 96GB HBM2e 宽裕 KV 容量)"| PoolPPU["阿里平头哥 真武 PPU 810E 算力池\n引擎: 定制推理运行时 (96GB 大显存 + 700GB/s ICN 互联)"]
+    GW -->|"1. 超低延迟交互 / 原生 FP8 旗舰推理<br/>(TTFT < 300ms, 高频 Tool Calling)"| PoolNV["NVIDIA H800 / H20 算力池<br/>引擎: vLLM V1 / SGLang (FP8 Tensor Core + EAGLE-3)"]
+    GW -->|"2. 高并发主力模型 / 政企信创合规流量<br/>(W8A8 极致性价比在线服务)"| PoolAscend["华为昇腾 Ascend 910B / 910C 算力池<br/>引擎: MindIE / vllm-ascend (W8A8 + ACLGraph + HCCL)"]
+    GW -->|"3. 64K~128K 长文档解析 / 大显存驻留<br/>(单卡 96GB HBM2e 宽裕 KV 容量)"| PoolPPU["阿里平头哥 真武 PPU 810E 算力池<br/>引擎: 定制推理运行时 (96GB 大显存 + 700GB/s ICN 互联)"]
 
     subgraph ControlPlane["统一运维与质量门禁闭环"]
-        Reg["多格式模型仓库 (OCI / HuggingFace)\n自动管理 BF16 / FP8 / msModelSlim-W8A8 多制品变体"]
-        Mon["统一 Prometheus 遥测采集\n归一化 DCGM + npu-exporter + PPU 指标 (TTFT / TPOT / KV Usage)"]
+        Reg["多格式模型仓库 (OCI / HuggingFace)<br/>自动管理 BF16 / FP8 / msModelSlim-W8A8 多制品变体"]
+        Mon["统一 Prometheus 遥测采集<br/>归一化 DCGM + npu-exporter + PPU 指标 (TTFT / TPOT / KV Usage)"]
     end
 
     Reg -.->|"按节点芯片标签自动拉取对应精度权重"| PoolNV

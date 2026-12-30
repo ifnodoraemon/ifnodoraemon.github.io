@@ -184,20 +184,20 @@ sequenceDiagram
     participant Copy as "CUDA H2D/D2H Copy Stream"
     participant GPU as "GPU Compute Stream (Transformer + Sampler)"
 
-    Note over GPU: "Step t 完成采样, 产出 token_ids(t)"
-    GPU->>Copy: "异步 D2H 拷贝 token_ids(t) (1 KiB)"
+    Note over GPU: Step t 完成采样, 产出 token_ids(t)
+    GPU->>Copy: 异步 D2H 拷贝 token_ids(t) (1 KiB)
     activate GPU
-    Note over GPU: "立即发射 Step t+1 Transformer Forward (8~12 ms, 零等待)"
-    Copy->>CPU: "token_ids(t) 就绪"
+    Note over GPU: 立即发射 Step t+1 Transformer Forward (8~12 ms, 零等待)
+    Copy->>CPU: token_ids(t) 就绪
     activate CPU
-    Note over CPU: "并行 accept_token + fill_next_token_bitmask (~1.0 ms)"
-    CPU->>Copy: "提交 Pinned Memory 紧凑位图 (3.91 MiB)"
+    Note over CPU: 并行 accept_token + fill_next_token_bitmask (~1.0 ms)
+    CPU->>Copy: 提交 Pinned Memory 紧凑位图 (3.91 MiB)
     deactivate CPU
     activate Copy
-    Note over Copy: "异步 H2D DMA (小于 80 us) + Record Event"
-    Copy-->>GPU: "Event Signaled (已提前落入 HBM)"
+    Note over Copy: 异步 H2D DMA (小于 80 us) + Record Event
+    Copy-->>GPU: Event Signaled (已提前落入 HBM)
     deactivate Copy
-    Note over GPU: "lm_head 完成 -> StreamWaitEvent(0 us) -> Bitmask Kernel -> 采样"
+    Note over GPU: lm_head 完成 -> StreamWaitEvent(0 us) -> Bitmask Kernel -> 采样
     deactivate GPU
 ```
 

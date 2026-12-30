@@ -55,6 +55,8 @@ flowchart TD
         VFS2 --> PCIe["Host PCIe 5.0 / NVMe Controller"]
         PCIe --> Disk2["<b>Local Enterprise NVMe SSD (P99: 50~100 μs)</b>"]
     end
+
+    NetStorage ~~~ LocalStorage
 ```
 
 | Storage Paradigm | Reference Implementations | Hardware Transit Path | Random Write P99 Latency | Failure Recovery Model | Recommended Workload |

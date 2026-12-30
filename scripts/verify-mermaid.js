@@ -81,6 +81,47 @@ async function verifyAllMermaid() {
             continue;
           }
 
+          // Detect HTML-entity-encoded tag names (&lt;eos&gt;, &lt;think&gt;) that Mermaid entityDecode + DOMPurify strip silently
+          const entityTags = code.match(/&lt;\/?[a-zA-Z][^&]*?&gt;/g) || [];
+          if (entityTags.length > 0) {
+            failures.push({
+              file: relPath,
+              line: startLine,
+              diagramIndex,
+              error: `Entity-encoded HTML tag(s) ${JSON.stringify(entityTags)} detected! Mermaid entityDecode turns these into tags that DOMPurify strips. Use [TAG] instead.`,
+              snippet: code.slice(0, 160) + (code.length > 160 ? '...' : '')
+            });
+            continue;
+          }
+
+          // Detect literal \n escape sequences which render as raw "\n" text instead of line breaks
+          if (code.includes('\\n')) {
+            failures.push({
+              file: relPath,
+              line: startLine,
+              diagramIndex,
+              error: 'Literal "\\n" detected inside Mermaid block! Use <br/> for line breaks in Mermaid labels.',
+              snippet: code.slice(0, 160) + (code.length > 160 ? '...' : '')
+            });
+            continue;
+          }
+
+          // Detect light background fills without explicit dark text color
+          const badLightFills = code
+            .split('\n')
+            .map(l => l.trim())
+            .filter(l => /fill:\s*(?:#[defDEF][0-9a-fA-F]{5}\b|#[defDEF][0-9a-fA-F]{2}\b|(?:white|#fff)\b)/i.test(l) && !/\bcolor:/i.test(l));
+          if (badLightFills.length > 0) {
+            failures.push({
+              file: relPath,
+              line: startLine,
+              diagramIndex,
+              error: `Light background fill without explicit text color detected: ${JSON.stringify(badLightFills)}. Set dark-theme fills or explicit color:#... for contrast.`,
+              snippet: code.slice(0, 160) + (code.length > 160 ? '...' : '')
+            });
+            continue;
+          }
+
           try {
             await mermaid.parse(code);
           } catch (err) {

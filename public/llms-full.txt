@@ -629,7 +629,7 @@
     A: 普通哈希分流将请求按客户端哈希直接映射到单一固定队列。如果恶意客户端命中了队列 3，那么所有同样被哈希到队列 3 的无辜客户端都会 100% 跟着被堵死陪葬。 Shuffle Sharding（洗牌分片）的突破：它不是给客户端分配单一队列，而是为每个客户端按哈希分配一组队列组合（如 64 个队列中任选 4 个）。只有当两个客户端分配的全部 4 个队列完全相同时，才会产生完全冲突；只要无辜客户端有哪怕 1 个队列未被污染，其请求就能被正常调度执行，从而将单点恶意流量对其他租户的附带伤害降低了数个数量级。...
 
 ### [K8s 上的数据库：Local NVMe 与 Fencing](https://blog.llmgo.top/articles/k8s-database-storage-local-nvme-tuning-fencing/)
-- 发布日期: 2026-09-25 | 标签: 业务存储实战 | 预计阅读: 预计阅读 17 分钟 | 字数: 约 4123 字
+- 发布日期: 2026-09-25 | 标签: 业务存储实战 | 预计阅读: 预计阅读 17 分钟 | 字数: 约 4126 字
 - 概述: 说明在 Kubernetes 上用本地 NVMe 跑数据库时，如何调整 RocksDB 与 WAL 刷盘，并用 Fencing 避免旧主继续写入。
 - 核心 FAQ 解答:
   * Q: Q1: 为什么像 TiDB (TiKV)、Kafka 和 ElasticSearch 这种分布式系统，在 Kubernetes 生产环境中强烈推荐使用 Local PV 而非 Ceph 或公有云网络云盘？
@@ -684,7 +684,7 @@
     A: 在 Linux cgroups 体系中，memory.max（对应 K8s 的 hard memory limit）是一个硬断崖：一旦进程内存触顶，内核立即无情触发 OOM Killer 强杀进程，造成业务突发中断。 而 memory.high 是一个软限制与缓冲降速带：当内存跨过此阈值时，内核不会杀进程，而是启动激进的主动内存回收（Page Cache Reclaim），并对过度申请内存的进程施加 CPU 调度延迟惩罚（Throttling）。这让应用在面临短时内存毛刺时得以苟活，同时给监控指标报警、Pod 水平伸缩（HPA）或流量降级留出了宝贵的缓冲介入时间。...
 
 ### [K8s 调度扩展：Framework 插件与 Gang](https://blog.llmgo.top/articles/k8s-scheduling-framework-custom-plugin-gang-scheduling/)
-- 发布日期: 2026-09-25 | 标签: 调度内核定制 | 预计阅读: 预计阅读 17 分钟 | 字数: 约 4249 字
+- 发布日期: 2026-09-25 | 标签: 调度内核定制 | 预计阅读: 预计阅读 18 分钟 | 字数: 约 4251 字
 - 概述: 说明 Scheduling Framework 的扩展点如何接入自定义插件，以及 Gang Scheduling 与 Descheduler 处理 Pod。
 - 核心 FAQ 解答:
   * Q: Q1: 在 Scheduling Framework 中，为什么说 Scheduling Cycle 和 Binding Cycle 的区分是极其关键的架构设计？
@@ -1157,7 +1157,7 @@
     A: 因为大模型生成的代码工具调用极易受到提示注入（Prompt Injection）诱导而执行高危破坏指令。生产环境必须通过进程外隔离机制（如受限容器边车或轻量级 MicroVM 微虚拟机沙箱，详见 [AI Agent 安全沙箱终极架构](/articles/agent-sandbox-firecracker-microvm-snapshot-isolation/)）执行不可信代码，将潜在逃逸与破坏半径严格收敛在一次性沙箱生命周期内。...
 
 ### [RAG 检索增强生成实战：企业级检索策略与高并发工程最佳实践](https://blog.llmgo.top/articles/rag-in-practice/)
-- 发布日期: 2026-03-03 | 标签: RAG 检索 | 预计阅读: 预计阅读 19 分钟 | 字数: 约 4686 字
+- 发布日期: 2026-03-03 | 标签: RAG 检索 | 预计阅读: 预计阅读 19 分钟 | 字数: 约 4694 字
 - 概述: 从向量数据库选型到 Embedding 策略，深度剖析 Naive RAG、混合检索、HyDE 与 GraphRAG 架构选型矩阵，总结 7 大企业级检索增强生成最佳实践，含 Pinecone 与 Weaviate 性能实测。
 - 核心 FAQ 解答:
   * Q: Q1: 如何科学选型和使用检索增强生成策略？
@@ -1610,7 +1610,7 @@
     A: Standard modulo hashing maps a client flow to a single deterministic queue. If a rogue tenant saturates queue 3, all innocent tenants hashed into queue 3 are completely blocked. Shuffle Sharding hashes each client into a combination of multiple queues (e.g., 4 out of 64). A rogue tenant can only sat...
 
 ### [Databases on Kubernetes: Local NVMe and Fencing](https://blog.llmgo.top/en/articles/k8s-database-storage-local-nvme-tuning-fencing/)
-- Date: 2026-09-25 | Tag: Database Storage | Read: 8 min read | Words: 1892 words
+- Date: 2026-09-25 | Tag: Database Storage | Read: 8 min read | Words: 1895 words
 - Summary: How to place a database on Kubernetes local NVMe, tune RocksDB and WAL flushes, and fence an old primary so it cannot keep writing after a failover event.
 - Key FAQ Insights:
   * Q: Q1: Why do distributed systems like TiDB, Kafka, and Elasticsearch prefer Local PVs over network block storage (Ceph or AWS EBS)?
@@ -1665,7 +1665,7 @@
     A: memory.max (Kubernetes hard limit) acts as an operational cliff: the moment memory consumption crosses the boundary, the Linux kernel invokes the OOM Killer, terminating processes without warning. memory.high introduces a resilient throttling buffer: crossing this threshold triggers aggressive kerne...
 
 ### [Kubernetes Scheduling: Plugins and Gang Scheduling](https://blog.llmgo.top/en/articles/k8s-scheduling-framework-custom-plugin-gang-scheduling/)
-- Date: 2026-09-25 | Tag: Scheduler Customization | Read: 9 min read | Words: 2139 words
+- Date: 2026-09-25 | Tag: Scheduler Customization | Read: 9 min read | Words: 2141 words
 - Summary: How the Scheduling Framework loads custom plugins, and how gang scheduling plus the descheduler place a batch job and move pods when the cluster shifts.
 - Key FAQ Insights:
   * Q: Q1: Why is separating the Scheduling Cycle from the Binding Cycle critical in the Scheduling Framework?
@@ -2138,7 +2138,7 @@
     A: LLM-generated tool invocations are inherently exposed to prompt injection payloads capable of triggering destructive shell or filesystem operations. Production deployments must isolate untrusted code execution inside disposable out-of-process sandboxes—such as restricted container sidecars or lightw...
 
 ### [Retrieval-Augmented Generation (RAG) in Practice: Strategies & Production Best Practices](https://blog.llmgo.top/en/articles/rag-in-practice/)
-- Date: 2026-03-03 | Tag: RAG Architecture | Read: 10 min read | Words: 2452 words
+- Date: 2026-03-03 | Tag: RAG Architecture | Read: 10 min read | Words: 2460 words
 - Summary: A complete guide on how to use retrieval-augmented generation strategies and production best practices. Covers vector databases, semantic chunking, ColBERT reranking, GraphRAG, and automated Ragas evaluation.
 - Key FAQ Insights:
   * Q: Q1: How do I choose and use retrieval-augmented generation strategies effectively?

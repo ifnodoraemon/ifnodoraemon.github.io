@@ -27,14 +27,14 @@ updated: 2026-11-18
 ```mermaid
 flowchart LR
     subgraph GQA["传统 GQA (O(L) 宽缓存)"]
-        G1["每层每 Token 缓存\n2 × n_kv × d_h"]
+        G1["每层每 Token 缓存<br/>2 × n_kv × d_h"]
     end
     subgraph MLA["DeepSeek MLA (O(L) 窄潜变量)"]
-        M1["每层每 Token 缓存\nc_KV (512) + k_R (64)"]
+        M1["每层每 Token 缓存<br/>c_KV (512) + k_R (64)"]
     end
     subgraph KDA["Kimi K3/K3.1 混合架构"]
-        K1["69 层 KDA 循环状态\nO(d_v × d_k) 定长矩阵"]
-        K2["24 层 Gated MLA / DSA\n保留精确全局检索缓存"]
+        K1["69 层 KDA 循环状态<br/>O(d_v × d_k) 定长矩阵"]
+        K2["24 层 Gated MLA / DSA<br/>保留精确全局检索缓存"]
     end
     subgraph CSA["DeepSeek-V4 CSA + HCA"]
         C1["块压缩粗粒度表示 + 稀疏高优 Token 选择"]

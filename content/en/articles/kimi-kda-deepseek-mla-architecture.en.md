@@ -27,14 +27,14 @@ Serving million-token (`1M`) contexts hits two physical walls simultaneously: th
 ```mermaid
 flowchart LR
     subgraph GQA["Standard GQA (Wide O(L) Cache)"]
-        G1["Per-layer per-token\n2 × n_kv × d_h"]
+        G1["Per-layer per-token<br/>2 × n_kv × d_h"]
     end
     subgraph MLA["DeepSeek MLA (Narrow O(L) Latent)"]
-        M1["Per-layer per-token\nc_KV (512) + k_R (64)"]
+        M1["Per-layer per-token<br/>c_KV (512) + k_R (64)"]
     end
     subgraph KDA["Kimi K3 / K3.1 Hybrid Stack"]
-        K1["69 KDA Recurrent Layers\nFixed O(d_v × d_k) Matrix State"]
-        K2["24 Gated MLA / DSA Layers\nExact Global Retrieval Cache"]
+        K1["69 KDA Recurrent Layers<br/>Fixed O(d_v × d_k) Matrix State"]
+        K2["24 Gated MLA / DSA Layers<br/>Exact Global Retrieval Cache"]
     end
     subgraph CSA["DeepSeek-V4 CSA + HCA"]
         C1["Coarse Block Compression + Sparse Top-k Selection"]

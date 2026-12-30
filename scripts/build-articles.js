@@ -199,10 +199,7 @@ marked.setOptions({
 const renderer = new marked.Renderer();
 renderer.code = function ({ text, lang }) {
   if (lang === 'mermaid') {
-    return `<pre class="mermaid">
-${text}
-</pre>
-`;
+    return `<pre class="mermaid">\n${escapeHtml(text)}\n</pre>\n`;
   }
 
   const validLang = hljs.getLanguage(lang) ? lang : 'plaintext';
@@ -616,31 +613,7 @@ function writeArticles(list, isEn) {
       }` : '';
 
     const hasMermaid = article.htmlContent.includes('class="mermaid"');
-    const mermaidScript = hasMermaid ? `  <script type="module">
-    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@12.0.0/dist/mermaid.esm.min.mjs';
-    mermaid.initialize({
-      startOnLoad: true,
-      theme: 'dark',
-      themeVariables: {
-        darkMode: true,
-        background: '#0a0a1a',
-        mainBkg: '#1a1a2e',
-        nodeBorder: '#6366f1',
-        clusterBkg: 'rgba(99,102,241,0.06)',
-        clusterBorder: 'rgba(99,102,241,0.2)',
-        titleColor: '#a5b4fc',
-        nodeTextColor: '#e2e8f0',
-        primaryColor: '#1e1e3a',
-        primaryTextColor: '#e2e8f0',
-        primaryBorderColor: '#6366f1',
-        lineColor: '#818cf8',
-        secondaryColor: '#1a1a2e',
-        tertiaryColor: '#1a1a2e',
-        fontFamily: 'Inter, Noto Sans SC, sans-serif',
-        fontSize: '14px',
-      }
-    });
-  </script>` : '';
+    const mermaidScript = hasMermaid ? '  <script type="module" src="/src/assets/js/mermaid-init.js"></script>' : '';
 
     const tagList = [article.tag, article.category, ...(article.extraTags || []), article.slug.replace(/-/g, ' ')]
       .filter(Boolean);

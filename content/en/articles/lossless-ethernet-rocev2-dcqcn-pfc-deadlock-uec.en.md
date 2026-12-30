@@ -26,12 +26,12 @@ sequenceDiagram
     participant S as "Sender RNIC (RP)"
     participant SW as "Switch (CP)"
     participant R as "Receiver RNIC (NP)"
-    S->>SW: "RoCEv2 Packet (DSCP=26)"
-    Note over SW: "Queue passes K_min / K_max -> mark ECN=CE"
-    SW->>R: "Marked Packet (CE)"
-    R-->>S: "CNP Packet (higher-priority NON-PFC queue)"
-    Note over S: "Tap the brakes smoothly, recover later"
-    Note over SW: "Only if queue hits XOFF -> emit PFC PAUSE"
+    S->>SW: RoCEv2 Packet (DSCP=26)
+    Note over SW: Queue passes K_min / K_max -> mark ECN=CE
+    SW->>R: Marked Packet (CE)
+    R-->>S: CNP Packet (higher-priority NON-PFC queue)
+    Note over S: Tap the brakes smoothly, recover later
+    Note over SW: Only if queue hits XOFF -> emit PFC PAUSE
 ```
 
 ---

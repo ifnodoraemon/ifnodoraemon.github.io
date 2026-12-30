@@ -542,5 +542,19 @@ test('build outputs include visible breadcrumbs, twitter card attribution, speak
   assert.match(feedZh, /<enclosure url="https:\/\/blog\.llmgo\.top\/og\//);
 });
 
+test('diagrams and models radar chart are bundled locally without external CDN scripts', () => {
+  const mermaidArticleHtml = fs.readFileSync(path.join(ROOT, 'dist', 'articles', 'mcp-guide', 'index.html'), 'utf-8');
+  assert.ok(!mermaidArticleHtml.includes('cdn.jsdelivr.net/npm/mermaid'), 'article must not import Mermaid from external CDN');
+  assert.ok(!mermaidArticleHtml.includes('cdn.jsdelivr.net/npm/medium-zoom'), 'article must not load medium-zoom from external CDN');
+  assert.match(mermaidArticleHtml, /<script[^>]*type="module"[^>]*src="\/assets\/mermaid-init-[^"]+\.js"/, 'article should load locally bundled mermaid-init module');
+
+  for (const route of ['models', 'en/models']) {
+    const modelsHtml = fs.readFileSync(path.join(ROOT, 'dist', route, 'index.html'), 'utf-8');
+    assert.ok(!modelsHtml.includes('cdn.jsdelivr.net/npm/chart.js'), `${route} must not load Chart.js from external CDN`);
+    assert.ok(modelsHtml.includes('id="models-radar-data"'), `${route} must embed radar data payload`);
+    assert.match(modelsHtml, /<script[^>]*type="module"[^>]*src="\/assets\/models-radar-[^"]+\.js"/, `${route} should load locally bundled radar module`);
+  }
+});
+
 
 

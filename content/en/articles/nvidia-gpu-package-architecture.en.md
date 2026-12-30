@@ -47,18 +47,18 @@ With the mantras memorized, let's look at how a signal travels from running a li
 
 ```mermaid
 flowchart TD
-    App["Your App / Container\n(PyTorch, vLLM, TensorRT, CUDA App)"] --> Lib["libnvidia-*\n【Layer 2: Userspace Driver Libs】\n(compute, gl, encode, fbc, etc.)"]
+    App["Your App / Container<br/>(PyTorch, vLLM, TensorRT, CUDA App)"] --> Lib["libnvidia-*<br/>【Layer 2: Userspace Driver Libs】<br/>(compute, gl, encode, fbc, etc.)"]
     
     subgraph Userspace
-    Utils["nvidia-utils-*\n【Layer 3: Monitoring Tools】\n(nvidia-smi, nvidia-debugdump)"]
+    Utils["nvidia-utils-*<br/>【Layer 3: Monitoring Tools】<br/>(nvidia-smi, nvidia-debugdump)"]
     Lib -.- Utils
-    Meta["nvidia-driver-* / *-server\n【Layer 4: Metapackage Entry】\nHard-locks all major component versions"]
+    Meta["nvidia-driver-* / *-server<br/>【Layer 4: Metapackage Entry】<br/>Hard-locks all major component versions"]
     end
     
     subgraph KernelSpace
-    ModPre["linux-modules-nvidia-*\nPre-compiled modules distributed with Ubuntu Kernels\n(Strictly bound to specific Linux versions)"]
-    ModDKMS["nvidia-dkms-*\n(Dynamic Kernel Module Support)\nCompiled on-the-fly for your exact machine kernel"]
-    Kernel["NVIDIA Kernel Modules Entity\n(nvidia.ko, nvidia-uvm.ko, etc.)"]
+    ModPre["linux-modules-nvidia-*<br/>Pre-compiled modules distributed with Ubuntu Kernels<br/>(Strictly bound to specific Linux versions)"]
+    ModDKMS["nvidia-dkms-*<br/>(Dynamic Kernel Module Support)<br/>Compiled on-the-fly for your exact machine kernel"]
+    Kernel["NVIDIA Kernel Modules Entity<br/>(nvidia.ko, nvidia-uvm.ko, etc.)"]
     
     ModPre --> Kernel
     ModDKMS --> Kernel
@@ -74,8 +74,8 @@ flowchart TD
     
     Kernel --> GPU["【Physical Layer: NVIDIA GPU Hardware】"]
     
-    classDef space fill:#f9f9f9,stroke:#333,stroke-width:2px;
-    classDef meta fill:#e0f7fa,stroke:#006064,stroke-width:2px;
+    classDef space fill:#111322,stroke:#6366f1,stroke-width:1.5px,color:#e2e8f0;
+    classDef meta fill:#163142,stroke:#22d3ee,stroke-width:2px,color:#ecfeff;
     class Userspace space
     class KernelSpace space
     class Meta meta

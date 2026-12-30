@@ -5,7 +5,7 @@
   <link>https://blog.llmgo.top/</link>
   <description>本站是大模型推理架构与系统工程笔记（更新至 2026.12）：覆盖 vLLM/SGLang/DeepInfer 推理、DeepSeek MLA、分布式 RL (GRPO/verl)、Firecracker 沙箱、InfiniBand/NVL72/UEC 网络与前沿模型选型。</description>
   <language>zh-CN</language>
-  <pubDate>Tue, 29 Dec 2026 09:45:41 GMT</pubDate>
+  <pubDate>Wed, 30 Dec 2026 08:26:27 GMT</pubDate>
   <atom:link href="https://blog.llmgo.top/feed.xml" rel="self" type="application/rss+xml" />
   <item>
     <title>K8s 批调度 GPU：用 Kueue 防死锁，用 DRA 告别“nvidia.com/gpu: 8”黑盒</title>

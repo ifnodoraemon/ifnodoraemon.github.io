@@ -204,20 +204,20 @@ sequenceDiagram
     participant Copy as "CUDA H2D/D2H Copy Stream"
     participant GPU as "GPU Compute Stream (Transformer + Sampler)"
 
-    Note over GPU: "Step t Sampling Complete -> token_ids(t)"
-    GPU->>Copy: "Async D2H token_ids(t) (1 KiB)"
+    Note over GPU: Step t Sampling Complete -> token_ids(t)
+    GPU->>Copy: Async D2H token_ids(t) (1 KiB)
     activate GPU
-    Note over GPU: "Launch Step t+1 Transformer Forward Immediately (8~12 ms)"
-    Copy->>CPU: "token_ids(t) Ready on Host"
+    Note over GPU: Launch Step t+1 Transformer Forward Immediately (8~12 ms)
+    Copy->>CPU: token_ids(t) Ready on Host
     activate CPU
-    Note over CPU: "Parallel accept_token + fill_next_token_bitmask (~1.0 ms)"
-    CPU->>Copy: "Submit Pinned int32 Bitmask (3.91 MiB)"
+    Note over CPU: Parallel accept_token + fill_next_token_bitmask (~1.0 ms)
+    CPU->>Copy: Submit Pinned int32 Bitmask (3.91 MiB)
     deactivate CPU
     activate Copy
-    Note over Copy: "Async H2D DMA (under 80 us) + Record CUDA Event"
-    Copy-->>GPU: "Event Signaled (Bitmask Already in HBM)"
+    Note over Copy: Async H2D DMA (under 80 us) + Record CUDA Event
+    Copy-->>GPU: Event Signaled (Bitmask Already in HBM)
     deactivate Copy
-    Note over GPU: "lm_head Done -> StreamWaitEvent(0 us) -> Bitmask Kernel -> Sample"
+    Note over GPU: lm_head Done -> StreamWaitEvent(0 us) -> Bitmask Kernel -> Sample
     deactivate GPU
 ```
 

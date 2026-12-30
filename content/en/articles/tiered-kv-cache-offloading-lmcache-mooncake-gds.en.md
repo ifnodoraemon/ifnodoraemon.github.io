@@ -221,32 +221,32 @@ sequenceDiagram
     participant Copy as "Async Copy / RDMA Stream"
     participant Tier as "External Pool (DRAM / GDS / RDMA)"
 
-    Sched->>Sched: "1. get_num_new_matched_tokens()<br/>Match 96K Prefix & Reserve HBM Blocks"
-    Sched->>Comp: "2. build_connector_meta()<br/>Dispatch Block Maps & Remote Keys"
-    Comp->>Copy: "3. start_load_kv()<br/>Enqueue Async Loads for Layers 0..L-1"
+    Sched->>Sched: 1. get_num_new_matched_tokens()<br/>Match 96K Prefix & Reserve HBM Blocks
+    Sched->>Comp: 2. build_connector_meta()<br/>Dispatch Block Maps & Remote Keys
+    Comp->>Copy: 3. start_load_kv()<br/>Enqueue Async Loads for Layers 0..L-1
 
     par Layer 0 Fetch & Layer 1 Prefetch
-        Copy->>Tier: "Async Read Layer 0 KV Slabs"
-        Tier-->>Copy: "DMA/RDMA Write into HBM"
-        Copy->>Copy: "cudaEventRecord(evt_L0)"
+        Copy->>Tier: Async Read Layer 0 KV Slabs
+        Tier-->>Copy: DMA/RDMA Write into HBM
+        Copy->>Copy: cudaEventRecord(evt_L0)
     and Prefetch Pipeline Active
-        Copy->>Tier: "Prefetch Layer 1 KV Slabs"
+        Copy->>Tier: Prefetch Layer 1 KV Slabs
     end
 
-    Comp->>Comp: "4. wait_for_layer_load(L0)<br/>cudaStreamWaitEvent(evt_L0)"
+    Comp->>Comp: 4. wait_for_layer_load(L0)<br/>cudaStreamWaitEvent(evt_L0)
 
     par Layer 0 Compute Overlapped with Layer 1 I/O
-        Comp->>Comp: "Run Layer 0 Attention (4K Suffix)"
-        Comp->>Copy: "5. save_kv_layer(L0) Async Offload Suffix"
-        Comp->>Comp: "Run Layer 0 FFN GEMMs"
+        Comp->>Comp: Run Layer 0 Attention (4K Suffix)
+        Comp->>Copy: 5. save_kv_layer(L0) Async Offload Suffix
+        Comp->>Comp: Run Layer 0 FFN GEMMs
     and Copy Stream Saturated
-        Tier-->>Copy: "Layer 1 KV Arrives in HBM"
-        Copy->>Copy: "cudaEventRecord(evt_L1)"
-        Copy->>Tier: "Prefetch Layer 2 KV Slabs"
+        Tier-->>Copy: Layer 1 KV Arrives in HBM
+        Copy->>Copy: cudaEventRecord(evt_L1)
+        Copy->>Tier: Prefetch Layer 2 KV Slabs
     end
 
-    Comp->>Comp: "6. wait_for_layer_load(L1) Zero Stall into Layer 1"
-    Comp->>Copy: "7. wait_for_save() Sync & Release Leases"
+    Comp->>Comp: 6. wait_for_layer_load(L1) Zero Stall into Layer 1
+    Comp->>Copy: 7. wait_for_save() Sync & Release Leases
 ```
 
 On a **`96K cached prefix + 4K new suffix`** request over `45 GB/s` RDMA: Llama-3-70B fetches each layer in `2.18 ms` while suffix compute takes `9.12 ms/layer`, hiding **`172.6 ms`** of network latency (dropping TTFT from `904.9 ms` sync to **`732.3 ms`**, **`17.0×`** faster than `12.46 s` recompute). DeepSeek-V3 MLA similarly hides **`147.5 ms`**, compressing TTFT to **`319.5 ms`**.
