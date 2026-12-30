@@ -1,6 +1,9 @@
 // Verified, public work samples only. Marketplace links must be confirmed
-// live and explicitly approved before adding them here. Keep empty while pending.
-export const marketplaceLinks = [];
+// live and explicitly approved before adding them here.
+export const marketplaceLinks = [
+  { id: 'upwork', label: 'Upwork', href: 'https://www.upwork.com/services/product/development-it-a-targeted-fix-for-failing-python-or-go-tests-and-ci-2138090440368167099' },
+];
+export const primaryMarketplace = marketplaceLinks.find(link => link.id === 'upwork');
 
 export const services = {
   en: {
@@ -9,11 +12,12 @@ export const services = {
     eyebrow: 'INDEPENDENT SOFTWARE ENGINEERING',
     headline: 'Get your backend and CI working again.',
     intro: 'I help software teams reproduce failures, ship focused fixes and verify them with regression tests. My focus is Python, Go, AI APIs and LLM serving infrastructure.',
-    primary: 'Discuss a scoped repair',
+    primary: 'Book a repair on Upwork',
+    briefCta: 'What to prepare',
     secondary: 'See the evidence',
     proofSignals: ['Small, reviewable patches', 'Reproducible tests', 'Clear acceptance criteria'],
     offersHeading: 'Choose a starting scope',
-    offersIntro: 'Example fixed-price packages for one repository. We agree on the exact failure, access requirements and acceptance criteria before starting.',
+    offersIntro: 'Choose a fixed-price Upwork package for one repository. We agree on the exact failure, access requirements and acceptance criteria before starting.',
     offers: [
       { name: 'Root cause diagnosis', price: '$99', duration: '3 days', summary: 'One reproducible failure', points: ['Reproduce the issue', 'Identify the root cause', 'Deliver a written report and repair plan'], note: 'Diagnosis only; no code patch.' },
       { name: 'One scoped repair', price: '$249', duration: '5 days', summary: 'One backend or CI issue', points: ['Focused source-code patch', 'Regression test and before/after evidence', 'One revision for agreed scope'], note: 'Best starting point for a concrete bug.', featured: true },
@@ -83,7 +87,7 @@ export const services = {
     dataNote: 'Please do not send credentials, private data or source code in an initial inquiry. AI-assisted tools may be used only with your permission and subject to your confidentiality and data-location requirements.',
     platformNote: 'If you found me on Upwork, Fiverr or Freelancer, please keep messages, contracts and payment on that platform.',
     directCta: 'Email about an independently sourced project',
-    marketplaceHeading: 'Book through a marketplace',
+    marketplaceHeading: 'Order through Upwork',
     bioCta: 'Read the engineering background'
   },
   zh: {
@@ -92,11 +96,12 @@ export const services = {
     eyebrow: '面向海外客户 · 独立软件工程服务',
     headline: '让后端和 CI 恢复正常。',
     intro: '我帮助海外软件团队复现故障、提供范围明确的代码修复，并用回归测试验证。主要关注 Python、Go、AI API 和大模型推理基础设施。',
-    primary: '讨论修复任务',
+    primary: '通过 Upwork 预约修复',
+    briefCta: '项目需求准备',
     secondary: '查看真实证据',
     proofSignals: ['小范围、可审查的补丁', '可复现测试', '明确验收标准'],
     offersHeading: '从一个明确范围开始',
-    offersIntro: '以下是面向海外团队、同一代码仓库的参考固定价服务。在开始前确认故障、访问权限与验收标准。',
+    offersIntro: '可在 Upwork 选择面向海外团队、同一代码仓库的固定价服务。在开始前确认故障、访问权限与验收标准。',
     offers: [
       { name: '根因诊断', price: '$99', duration: '3 天', summary: '一个可复现故障', points: ['复现问题', '定位根因', '交付诊断报告与修复方案'], note: '仅诊断，不含代码补丁。' },
       { name: '单项修复', price: '$249', duration: '5 天', summary: '一个后端或 CI 问题', points: ['范围明确的源代码补丁', '回归测试及修复前后证据', '约定范围内一次修改'], note: '适合从具体故障开始。', featured: true },
@@ -132,7 +137,7 @@ export const services = {
     dataNote: '请勿在首次咨询中发送凭证、私密数据或源代码。仅在明确授权并满足保密、数据存放地等约束时使用 AI 辅助工具。',
     platformNote: '如果你通过 Upwork、Fiverr 或 Freelancer 找到我，请在相应平台内完成沟通、签约及支付。',
     directCta: '邮件咨询独立来源的海外项目',
-    marketplaceHeading: '通过平台预约',
+    marketplaceHeading: '在 Upwork 下单',
     bioCta: '查看工程技术背景'
   }
 };

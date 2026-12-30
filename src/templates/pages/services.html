@@ -60,8 +60,9 @@
         <h1>{{services.headline}}</h1>
         <p class="service-lede">{{services.intro}}</p>
         <div class="service-actions">
-          <a class="btn-primary" href="#project-brief">{{services.primary}}</a>
+          <a class="btn-primary" href="{{primaryMarketplace.href}}" target="_blank" rel="noopener noreferrer">{{services.primary}}</a>
           <a class="btn-ghost" href="#work-samples">{{services.secondary}}</a>
+          <a class="service-evidence-link" href="#project-brief">{{services.briefCta}}</a>
         </div>
       </div>
       <ul class="service-signals" aria-label="{{#if isEn}}Engineering approach{{else}}工程交付方式{{/if}}">
@@ -86,6 +87,7 @@
         {{/each}}
       </div>
       <p class="service-fine-print">{{services.scopeNote}}</p>
+      <div class="service-actions"><a class="btn-primary" href="{{primaryMarketplace.href}}" target="_blank" rel="noopener noreferrer">{{services.primary}}</a></div>
     </section>
 
     <section class="container service-section" aria-labelledby="specialties-heading">
@@ -143,15 +145,9 @@
           <h3>{{services.workflowHeading}}</h3>
           <ol class="service-brief-list">{{#each services.workflow}}<li>{{this}}</li>{{/each}}</ol>
           <p class="service-platform-note">{{services.platformNote}}</p>
-          {{#if marketplaceLinks}}
           <h3>{{services.marketplaceHeading}}</h3>
-          <div class="service-actions">
-            {{#each marketplaceLinks}}
-            <a href="{{href}}" class="btn-secondary" target="_blank" rel="noopener noreferrer">{{label}}</a>
-            {{/each}}
-          </div>
-          {{/if}}
-          <a class="btn-primary service-contact" href="mailto:ifnodoraemon@gmail.com?subject=Scoped%20engineering%20project%20inquiry">{{services.directCta}}</a>
+          <div class="service-actions"><a class="btn-primary" href="{{primaryMarketplace.href}}" target="_blank" rel="noopener noreferrer">{{services.primary}}</a></div>
+          <a class="service-evidence-link service-contact" href="mailto:ifnodoraemon@gmail.com?subject=Scoped%20engineering%20project%20inquiry">{{services.directCta}}</a>
         </div>
       </div>
     </section>

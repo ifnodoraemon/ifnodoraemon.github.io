@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractMarkdownTargets } from '../scripts/markdown-targets.js';
-import { services } from '../src/locales/services.js';
+import { services, marketplaceLinks, primaryMarketplace } from '../src/locales/services.js';
 
 import {
   getPageState,
@@ -553,6 +553,9 @@ test('build outputs include visible breadcrumbs, twitter card attribution, speak
 
 
 test('engineering services are discoverable without inventing marketplace links', () => {
+  const verifiedListing = 'https://www.upwork.com/services/product/development-it-a-targeted-fix-for-failing-python-or-go-tests-and-ci-2138090440368167099';
+  assert.equal(primaryMarketplace.href, verifiedListing);
+  assert.deepEqual(marketplaceLinks.map(({href}) => href), [verifiedListing]);
   const sitemap = fs.readFileSync(path.join(ROOT, 'dist', 'sitemap.xml'), 'utf-8');
   for (const prefix of ['', '/en']) {
     const html = fs.readFileSync(path.join(ROOT, 'dist', prefix, 'services', 'index.html'), 'utf-8');
@@ -573,7 +576,12 @@ test('engineering services are discoverable without inventing marketplace links'
       assert.ok(html.includes(`href="${prefix}/articles/${slug}/"`), slug);
       assert.ok(fs.existsSync(path.join(ROOT, 'dist', prefix, 'articles', slug, 'index.html')), slug);
     }
-    assert.doesNotMatch(html, /href="https?:\/\/(?:www\.)?(?:upwork\.com|fiverr\.com|freelancer\.com)/);
+    const marketplaceHrefs = [...html.matchAll(/href="(https?:\/\/(?:www\.)?(?:upwork\.com|fiverr\.com|freelancer\.com)[^"]*)"/g)].map(match => match[1]);
+    assert.equal(marketplaceHrefs.length, 3);
+    assert.ok(marketplaceHrefs.every(href => href === verifiedListing));
+    const hero = html.slice(html.indexOf('class="container service-hero"'), html.indexOf('id="packages"'));
+    assert.ok(hero.includes(`class="btn-primary" href="${verifiedListing}"`));
+    assert.ok(hero.includes(prefix ? 'Book a repair on Upwork' : '通过 Upwork 预约修复'));
     assert.match(html, /href="mailto:ifnodoraemon@gmail.com\?subject=/);
   }
   const home = fs.readFileSync(path.join(ROOT, 'dist', 'en', 'index.html'), 'utf-8');
