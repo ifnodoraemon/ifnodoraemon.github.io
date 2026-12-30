@@ -61,6 +61,11 @@ test('route helpers normalize zh and en paths consistently', () => {
     footerStyle: 'simple',
     normalizedPath: '/tools/',
   });
+  assert.deepEqual(getPageState('/en/services/'), {
+    activePage: 'services',
+    footerStyle: 'full',
+    normalizedPath: '/services/',
+  });
   assert.deepEqual(getPageState('/en/articles/agent-runtime-practices/'), {
     activePage: '',
     footerStyle: 'simple',
@@ -544,3 +549,36 @@ test('build outputs include visible breadcrumbs, twitter card attribution, speak
 
 
 
+
+
+test('engineering services are discoverable without inventing marketplace links', () => {
+  const sitemap = fs.readFileSync(path.join(ROOT, 'dist', 'sitemap.xml'), 'utf-8');
+  for (const prefix of ['', '/en']) {
+    const html = fs.readFileSync(path.join(ROOT, 'dist', prefix, 'services', 'index.html'), 'utf-8');
+    const canonical = `https://blog.llmgo.top${prefix}/services/`;
+    assert.ok(html.includes(`rel="canonical" href="${canonical}"`));
+    assert.ok(sitemap.includes(`<loc>${canonical}</loc>`));
+    assert.match(html, /href="#project-brief"/);
+    assert.match(html, /href="#work-samples"/);
+    assert.match(html, /id="project-brief"/);
+    assert.match(html, /id="work-samples"/);
+    assert.match(html, /\$99/);
+    assert.match(html, /\$249/);
+    assert.match(html, /\$499/);
+    for (const pr of ['gpustack/gpustack/pull/7387', 'ifnodoraemon/airoute/pull/49', 'ifnodoraemon/agent-bench/pull/1', 'ifnodoraemon/openDataAnalysis/pull/1']) {
+      assert.ok(html.includes(`href="https://github.com/${pr}"`), pr);
+    }
+    for (const slug of ['vllm-serving-guide', 'llm-inference-slo-goodput-capacity-planning', 'advanced-agent-tool-use-and-function-calling']) {
+      assert.ok(html.includes(`href="${prefix}/articles/${slug}/"`), slug);
+      assert.ok(fs.existsSync(path.join(ROOT, 'dist', prefix, 'articles', slug, 'index.html')), slug);
+    }
+    assert.doesNotMatch(html, /href="https?:\/\/(?:www\.)?(?:upwork\.com|fiverr\.com|freelancer\.com)/);
+    assert.match(html, /href="mailto:ifnodoraemon@gmail.com\?subject=/);
+  }
+  const home = fs.readFileSync(path.join(ROOT, 'dist', 'en', 'index.html'), 'utf-8');
+  assert.match(home, /href="\/en\/services\/"/);
+  const english = fs.readFileSync(path.join(ROOT, 'dist', 'en', 'services', 'index.html'), 'utf-8');
+  assert.match(english, /Merged upstream/);
+  assert.match(english, /Draft PR/);
+  assert.match(english, /keep messages, contracts and payment on that platform/);
+});

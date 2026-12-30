@@ -2561,6 +2561,9 @@ mark {
     --section-gap: 3.5rem;
   }
 
+}
+
+@media (max-width: 1023px) {
   .nav-container {
     height: 60px;
     padding: 0 1.25rem;
@@ -2750,6 +2753,9 @@ mark {
     font-weight: 700;
   }
 
+}
+
+@media (max-width: 768px) {
   .hero {
     min-height: auto;
     padding: 4.5rem 1rem 2.5rem;

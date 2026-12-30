@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="{{langAttr}}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{services.title}}</title>
+  <meta name="description" content="{{services.description}}">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://blog.llmgo.top{{linkPrefix}}/services/">
+  <link rel="alternate" hreflang="zh" href="https://blog.llmgo.top/services/">
+  <link rel="alternate" hreflang="en" href="https://blog.llmgo.top/en/services/">
+  <link rel="alternate" hreflang="x-default" href="https://blog.llmgo.top/services/">
+  <link rel="alternate" type="application/rss+xml" title="{{meta.siteName}} RSS Feed" href="{{linkPrefix}}/feed.xml">
+  <meta name="theme-color" content="#090a0f">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://blog.llmgo.top{{linkPrefix}}/services/">
+  <meta property="og:title" content="{{services.title}}">
+  <meta property="og:description" content="{{services.description}}">
+  <meta property="og:image" content="https://blog.llmgo.top/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{services.title}}">
+  <meta property="og:locale" content="{{#if isEn}}en_US{{else}}zh_CN{{/if}}">
+  <meta property="og:site_name" content="{{meta.siteName}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@ifnodoraemon">
+  <meta name="twitter:title" content="{{services.title}}">
+  <meta name="twitter:description" content="{{services.description}}">
+  <meta name="twitter:image" content="https://blog.llmgo.top/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "{{services.title}}",
+    "description": "{{services.description}}",
+    "url": "https://blog.llmgo.top{{linkPrefix}}/services/",
+    "inLanguage": "{{langAttr}}"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "{{meta.siteName}}", "item": "https://blog.llmgo.top{{linkPrefix}}/"},
+      {"@type": "ListItem", "position": 2, "name": "{{#if isEn}}Services{{else}}服务{{/if}}", "item": "https://blog.llmgo.top{{linkPrefix}}/services/"}
+    ]
+  }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/src/assets/css/style.css">
+  <link rel="stylesheet" href="/src/assets/css/services.css">
+</head>
+<body>
+  <nav id="navbar" class="navbar" aria-label="{{#if isEn}}Main navigation{{else}}主导航{{/if}}"></nav>
+  <main class="page-main service-page" id="main-content">
+    <section class="container service-hero">
+      <div>
+        <span class="section-tag">{{services.eyebrow}}</span>
+        <h1>{{services.headline}}</h1>
+        <p class="service-lede">{{services.intro}}</p>
+        <div class="service-actions">
+          <a class="btn-primary" href="#project-brief">{{services.primary}}</a>
+          <a class="btn-ghost" href="#work-samples">{{services.secondary}}</a>
+        </div>
+      </div>
+      <ul class="service-signals" aria-label="{{#if isEn}}Engineering approach{{else}}工程交付方式{{/if}}">
+        {{#each services.proofSignals}}
+        <li><span aria-hidden="true">✓</span>{{this}}</li>
+        {{/each}}
+      </ul>
+    </section>
+
+    <section class="container service-section" id="packages" aria-labelledby="packages-heading">
+      <h2 id="packages-heading">{{services.offersHeading}}</h2>
+      <p class="service-section-intro">{{services.offersIntro}}</p>
+      <div class="service-grid service-grid-three">
+        {{#each services.offers}}
+        <article class="service-card{{#if featured}} service-card-featured{{/if}}">
+          <h3>{{name}}</h3>
+          <div class="service-price">{{price}} <span>{{duration}}</span></div>
+          <p class="service-summary">{{summary}}</p>
+          <ul>{{#each points}}<li>{{this}}</li>{{/each}}</ul>
+          <p class="service-card-note">{{note}}</p>
+        </article>
+        {{/each}}
+      </div>
+      <p class="service-fine-print">{{services.scopeNote}}</p>
+    </section>
+
+    <section class="container service-section" aria-labelledby="specialties-heading">
+      <h2 id="specialties-heading">{{services.specialtiesHeading}}</h2>
+      <div class="service-grid service-grid-three">
+        {{#each services.specialties}}
+        <article class="service-card service-specialty">
+          <h3>{{title}}</h3><p>{{desc}}</p>
+        </article>
+        {{/each}}
+      </div>
+    </section>
+
+    <section class="container service-section" id="work-samples" aria-labelledby="proof-heading">
+      <h2 id="proof-heading">{{services.proofHeading}}</h2>
+      <p class="service-section-intro">{{services.proofIntro}}</p>
+      <div class="service-grid service-grid-two">
+        {{#each services.evidence}}
+        <article class="service-card proof-card">
+          <div class="service-proof-top">
+            <span>{{name}}</span>
+            <span class="service-status{{#if merged}} is-merged{{/if}}">{{status}}</span>
+          </div>
+          <h3>{{title}}</h3>
+          <p>{{desc}}</p>
+          <p class="service-validation">{{validation}}</p>
+          <a href="{{href}}" class="service-evidence-link" target="_blank" rel="noopener noreferrer">{{linkText}} <span aria-hidden="true">↗</span></a>
+        </article>
+        {{/each}}
+      </div>
+    </section>
+
+    <section class="container service-section" aria-labelledby="notes-heading">
+      <h2 id="notes-heading">{{services.notesHeading}}</h2>
+      <p class="service-section-intro">{{services.notesIntro}}</p>
+      <div class="service-grid service-grid-three">
+        {{#each services.notes}}
+        <a class="service-card service-note-link" href="{{../linkPrefix}}/articles/{{slug}}/">
+          <h3>{{title}} <span aria-hidden="true">↗</span></h3><p>{{desc}}</p>
+        </a>
+        {{/each}}
+      </div>
+      <a class="service-evidence-link" href="{{linkPrefix}}/about/">{{services.bioCta}} →</a>
+    </section>
+
+    <section class="container service-section" id="project-brief" aria-labelledby="request-heading">
+      <div class="service-brief">
+        <div>
+          <h2 id="request-heading">{{services.requestHeading}}</h2>
+          <p>{{services.requestIntro}}</p>
+          <ul class="service-brief-list">{{#each services.requestItems}}<li>{{this}}</li>{{/each}}</ul>
+          <p class="service-fine-print">{{services.dataNote}}</p>
+        </div>
+        <div>
+          <h3>{{services.workflowHeading}}</h3>
+          <ol class="service-brief-list">{{#each services.workflow}}<li>{{this}}</li>{{/each}}</ol>
+          <p class="service-platform-note">{{services.platformNote}}</p>
+          {{#if marketplaceLinks}}
+          <h3>{{services.marketplaceHeading}}</h3>
+          <div class="service-actions">
+            {{#each marketplaceLinks}}
+            <a href="{{href}}" class="btn-secondary" target="_blank" rel="noopener noreferrer">{{label}}</a>
+            {{/each}}
+          </div>
+          {{/if}}
+          <a class="btn-primary service-contact" href="mailto:ifnodoraemon@gmail.com?subject=Scoped%20engineering%20project%20inquiry">{{services.directCta}}</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer" class="footer"></footer>
+  <script type="module" src="/src/assets/js/main.js"></script>
+</body>
+</html>

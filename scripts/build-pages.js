@@ -6,6 +6,7 @@ import Handlebars from 'handlebars';
 import matter from 'gray-matter';
 import { getToolsSsgHtml } from './prerender-tools.js';
 import { renderStaticNav, renderStaticFooter } from './render-components.js';
+import { services, marketplaceLinks } from '../src/locales/services.js';
 
 Handlebars.registerHelper('json', function(context) {
     return JSON.stringify(context);
@@ -76,6 +77,8 @@ const enFeatured = enArticles.find(a => a.featured) || enArticles[0];
 
 const zhData = {
   ...readLocale('zh'),
+  services: services.zh,
+  marketplaceLinks,
   isEn: false,
   articleCount: zhArticles.length,
   featuredArticle: zhFeatured,
@@ -258,6 +261,8 @@ zhData.models.relatedArticles = getModelsRelatedArticles(zhArticles, false);
 
 const enData = {
   ...readLocale('en'),
+  services: services.en,
+  marketplaceLinks,
   isEn: true,
   articleCount: enArticles.length,
   featuredArticle: enFeatured,

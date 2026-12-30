@@ -124,6 +124,11 @@
           <p class="hero-description">
             {{home.heroDesc}}
           </p>
+          {{#if isEn}}
+          <div class="hero-actions">
+            <a href="/en/services/" class="btn-secondary">Need a backend or CI fix? See services →</a>
+          </div>
+          {{/if}}
           
           <!-- Hero Search & Query Bar -->
           <form action="{{linkPrefix}}/articles/" method="GET" class="hero-search-bar" role="search">
