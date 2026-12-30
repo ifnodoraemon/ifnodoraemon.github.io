@@ -604,3 +604,14 @@ test('openDataAnalysis is accurately labeled as a draft in both locales', () => 
     assert.ok(!evidence.merged);
   }
 });
+
+
+test('literal comparison signs in article headings are escaped in both heading and TOC', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'dist', 'en', 'articles', 'lossless-ethernet-rocev2-dcqcn-pfc-deadlock-uec', 'index.html'), 'utf-8');
+  const id = '1-keep-yellow-lights-well-before-the-gate-k-min-k-max-pfc-xoff';
+  const text = 'K_min &lt; K_max &lt; PFC XOFF';
+  assert.ok(html.includes(`href="#${id}"`));
+  assert.ok(html.includes(`id="${id}"`));
+  assert.ok(html.split(text).length === 3, 'expected escaped comparison in the heading and TOC');
+  assert.doesNotMatch(html, /K_min < K_max < PFC XOFF/);
+});

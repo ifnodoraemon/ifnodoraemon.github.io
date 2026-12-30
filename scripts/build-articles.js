@@ -257,11 +257,14 @@ renderer.heading = function ({ text, depth }) {
   headingIdCounts.set(baseId, count);
   const id = count === 1 ? baseId : `${baseId}-${count}`;
 
+  // Heading text is raw Markdown, not trusted HTML. Escape comparison signs
+  // and other HTML metacharacters in both the visible heading and its TOC.
+  const safeText = escapeHtml(text);
   if (depth === 2 || depth === 3) {
-    currentToc.push({ text, depth, id });
+    currentToc.push({ text: safeText, depth, id });
   }
 
-  return `<h${depth} id="${id}">${text}</h${depth}>\n`;
+  return `<h${depth} id="${id}">${safeText}</h${depth}>\n`;
 };
 
 renderer.blockquote = function (token) {
