@@ -23,6 +23,9 @@ export function getPageState(pathname = '/') {
   } else if (normalizedPath === '/projects' || normalizedPath.startsWith('/projects/')) {
     activePage = 'projects';
     footerStyle = 'simple';
+  } else if (normalizedPath === '/services' || normalizedPath.startsWith('/services/')) {
+    activePage = 'services';
+    footerStyle = 'full';
   } else if (normalizedPath === '/tools' || normalizedPath.startsWith('/tools/')) {
     activePage = 'tools';
     footerStyle = 'simple';

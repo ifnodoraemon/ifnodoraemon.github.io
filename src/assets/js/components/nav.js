@@ -29,6 +29,7 @@ export function renderNav(activePage = '') {
     { id: 'articles', title: 'Articles', href: '/en/articles/' },
     { id: 'models', title: 'Models', href: '/en/models/' },
     { id: 'projects', title: 'Projects', href: '/en/projects/' },
+    { id: 'services', title: 'Services', href: '/en/services/' },
     { id: 'tools', title: 'Tools', href: '/en/tools/' },
     { id: 'about', title: 'About', href: '/en/about/' }
   ] : [
@@ -36,6 +37,7 @@ export function renderNav(activePage = '') {
     { id: 'articles', title: '文章', href: '/articles/' },
     { id: 'models', title: '模型', href: '/models/' },
     { id: 'projects', title: '作品', href: '/projects/' },
+    ...(activePage === 'services' ? [{ id: 'services', title: '海外服务', href: '/services/' }] : []),
     { id: 'tools', title: '工具', href: '/tools/' },
     { id: 'about', title: '关于', href: '/about/' }
   ];
@@ -154,7 +156,7 @@ function bindMenuEvents(nav, isEn) {
     });
 
     window.addEventListener('resize', () => {
-      if (window.innerWidth > 768 && navLinks.classList.contains('open')) {
+      if (window.innerWidth > 1023 && navLinks.classList.contains('open')) {
         closeMenu();
       }
     }, { passive: true });
